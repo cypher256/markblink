@@ -1,0 +1,85 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "short_name": "Markblink",
+  "description": "__MSG_description__",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "minimum_chrome_version": "123",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["file:///*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["file:///*"],
+      "include_globs": [
+        "*.md",
+        "*.MD",
+        "*.markdown",
+        "*.MARKDOWN",
+        "*.mdown",
+        "*.MDOWN",
+        "*.mkd",
+        "*.MKD",
+        "*.mkdn",
+        "*.MKDN",
+        "*.mdx",
+        "*.MDX"
+      ],
+      "js": ["viewer.js", "code.js"],
+      "css": ["viewer.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["file:///*"],
+      "exclude_globs": [
+        "*.md",
+        "*.MD",
+        "*.markdown",
+        "*.MARKDOWN",
+        "*.mdown",
+        "*.MDOWN",
+        "*.mkd",
+        "*.MKD",
+        "*.mkdn",
+        "*.MKDN",
+        "*.mdx",
+        "*.MDX"
+      ],
+      "js": ["detect.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["file:///*"],
+      "include_globs": ["*/"],
+      "js": ["folder.js"],
+      "css": ["viewer.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "matches": ["file:///*", "https://*/*", "http://*/*"],
+      "resources": ["fonts/*"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' file:"
+  }
+}

@@ -1,0 +1,65 @@
+# Security and enterprise use
+
+## At a glance
+
+|                  |                                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| Cost and license | Free, MIT. The licenses of all libraries come with the extension in `THIRD_PARTY_LICENSES.txt`            |
+| Sends documents? | Never. There is no server. The [privacy policy](PRIVACY.md) lists everything that is stored               |
+| Remote code      | None. All code is bundled with the extension                                                              |
+| Connections      | The background script can reach only the extension itself and local files. Chrome enforces this           |
+| Tests            | [Tests](tests/browser/privacy.test.ts) run in a real browser on Linux, macOS and Windows for every change |
+
+## Permissions, and why
+
+| Permission              | When it is requested        | Why                                                                                                          |
+| ----------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `file:///*`             | At installation             | To show local Markdown files. It has no effect until the user turns on “Allow access to file URLs”           |
+| `activeTab`             | At installation             | To show the current page when the user presses the toolbar button. Access ends when the user leaves the page |
+| `scripting`             | At installation             | To run the viewer on the pages listed here                                                                   |
+| `storage`               | At installation             | To keep the settings and, if turned on, the list of recent files                                             |
+| Websites, one at a time | When the user allows a site | To always show Markdown on that site. The user can revoke it in Chrome                                       |
+
+## Protection against malicious documents
+
+A document can come from anyone. Its HTML goes through [DOMPurify](https://github.com/cure53/DOMPurify) and further checks that keep only what is needed for reading: no scripts, event handlers, forms or style sheets, and only styles that cannot load files or reposition text. Mermaid runs at its strictest security level, and KaTeX runs with trusted commands disabled.
+
+## Deploy Markblink across your organization
+
+Administrators can use the [`ExtensionSettings`](https://support.google.com/chrome/a/answer/9867568) policy. The extension ID will be listed here once Markblink is in the Chrome Web Store.
+
+```json
+{
+  "<extension ID>": {
+    "installation_mode": "force_installed",
+    "update_url": "https://clients2.google.com/service/update2/crx"
+  }
+}
+```
+
+To read local files, each user must turn on “Allow access to file URLs” once. Markblink takes them to the switch.
+
+## Verify a release
+
+Releases are built by [a public workflow](.github/workflows/release.yml) from the source tagged with the same version. The same source is meant to produce exactly the same file on every computer, so you can verify a release in two ways.
+
+Build it yourself, with the Node.js version in `.node-version`, and compare the checksum with the one in the release:
+
+```sh
+git clone --branch v1.0.0 https://github.com/cypher256/markblink
+cd markblink
+npm ci --ignore-scripts
+npm run package
+```
+
+Or ask GitHub where the file came from:
+
+```sh
+gh attestation verify markblink-1.0.0.zip --repo cypher256/markblink
+```
+
+The Chrome Web Store adds its own signature (`_metadata`) to what it delivers. All other files are the same as in the release.
+
+## Report a security problem
+
+Please [report it privately](https://github.com/cypher256/markblink/security/advisories/new) rather than in a public issue.

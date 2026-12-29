@@ -1,0 +1,251 @@
+{
+  "name": {
+    "message": "Markblink – Markdown ビューア"
+  },
+  "description": {
+    "message": "Markdown ファイルを瞬く間に開き、読みやすく表示します。文書は端末の外に出ません。"
+  },
+  "frontMatter": {
+    "message": "文書の設定"
+  },
+  "alert_note": {
+    "message": "補足"
+  },
+  "alert_tip": {
+    "message": "ヒント"
+  },
+  "alert_important": {
+    "message": "重要"
+  },
+  "alert_warning": {
+    "message": "警告"
+  },
+  "alert_caution": {
+    "message": "注意"
+  },
+  "fileAccessHelp": {
+    "message": "今は、パソコンの中の Markdown ファイルを開いても、ただの文字のまま表示されます。拡張機能の詳細画面で「ファイルの URL へのアクセスを許可する」をオンにしてください。"
+  },
+  "fileAccessMissing": {
+    "message": "パソコンの中のファイルを読む許可が、まだありません。クリックすると設定できます。"
+  },
+  "fileAccessOpen": {
+    "message": "詳細画面を開く"
+  },
+  "show": {
+    "message": "このページを Markdown として表示"
+  },
+  "showOnSite": {
+    "message": "このサイトでは、いつも Markdown として表示"
+  },
+  "nothingToShow": {
+    "message": "このページには、Markdown として表示できる内容がありません。Markdown ファイルか、Markdown の記号がそのまま表示されているページを開いてください。"
+  },
+  "welcomeTitle": {
+    "message": "あと1つ、設定をオンにすると使えます"
+  },
+  "welcomeHelp": {
+    "message": "オンにするまでは、パソコンの中の Markdown ファイルを開いても、ただの文字のまま表示されます。Chrome の仕様上、この許可はご自身で出していただく必要があります。"
+  },
+  "welcomeStep": {
+    "message": "開いた画面で「ファイルの URL へのアクセスを許可する」をオンにしてください。"
+  },
+  "readyTitle": {
+    "message": "準備ができました"
+  },
+  "readyHelp": {
+    "message": "Markdown ファイルを Chrome にドラッグすると、読みやすく表示されます。"
+  },
+  "headingLink": {
+    "message": "「$TITLE$」へのリンク",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "copyCode": {
+    "message": "コピー"
+  },
+  "zoomDiagram": {
+    "message": "図を拡大"
+  },
+  "zoomed": {
+    "message": "拡大した画像"
+  },
+  "zoomIn": {
+    "message": "大きく"
+  },
+  "zoomOut": {
+    "message": "小さく"
+  },
+  "close": {
+    "message": "閉じる"
+  },
+  "diagramError": {
+    "message": "この図を表示できませんでした。"
+  },
+  "source": {
+    "message": "元の Markdown を表示"
+  },
+  "save": {
+    "message": "HTML で保存"
+  },
+  "parentFolder": {
+    "message": "上のフォルダへ"
+  },
+  "otherFiles": {
+    "message": "ほかのファイル（$TITLE$）",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "recent": {
+    "message": "最近開いたファイル"
+  },
+  "recentEmpty": {
+    "message": "開いたファイルがここに並びます。"
+  },
+  "recentOff": {
+    "message": "オンにすると、開いたファイルがここに並びます。タイトル、場所、開いた時刻を、この端末の中だけに記録します。"
+  },
+  "recentKeep": {
+    "message": "開いたファイルを記録する"
+  },
+  "recentClear": {
+    "message": "すべて消す"
+  },
+  "recentRemove": {
+    "message": "「$TITLE$」を一覧から消す",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin": {
+    "message": "「$TITLE$」を上に固定",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "unpin": {
+    "message": "「$TITLE$」の固定をやめる",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "look": {
+    "message": "見た目"
+  },
+  "lookBefore": {
+    "message": "変更前"
+  },
+  "lookReset": {
+    "message": "デフォルトに戻す"
+  },
+  "theme": {
+    "message": "配色"
+  },
+  "theme_auto": {
+    "message": "OS に合わせる"
+  },
+  "theme_light": {
+    "message": "ライト"
+  },
+  "theme_dark": {
+    "message": "ダーク"
+  },
+  "font": {
+    "message": "字体"
+  },
+  "font_sans": {
+    "message": "ゴシック"
+  },
+  "font_serif": {
+    "message": "明朝"
+  },
+  "font_mono": {
+    "message": "等幅"
+  },
+  "fontSize": {
+    "message": "文字の大きさ"
+  },
+  "textWidth": {
+    "message": "本文の幅"
+  },
+  "sidebar": {
+    "message": "サイドバー"
+  },
+  "tab_outline": {
+    "message": "目次"
+  },
+  "tab_folder": {
+    "message": "フォルダ"
+  },
+  "tab_recent": {
+    "message": "最近"
+  },
+  "outlineEmpty": {
+    "message": "この文書には見出しがありません。"
+  },
+  "wholeFolder": {
+    "message": "フォルダ全体を表示"
+  },
+  "saveFailed": {
+    "message": "文書が大きすぎて、このページからは保存できませんでした。"
+  },
+  "ownCss": {
+    "message": "自分の CSS"
+  },
+  "lookThisFile": {
+    "message": "このファイル"
+  },
+  "lookAllFiles": {
+    "message": "すべてのファイル"
+  },
+  "layoutHelp": {
+    "message": "本文の幅と、サイドバーの開閉は、ファイルごとに記憶します。同じ設定をほかのファイルにも適用するには:"
+  },
+  "layoutFolder": {
+    "message": "このフォルダに適用"
+  },
+  "layoutAll": {
+    "message": "すべてのファイルに適用"
+  },
+  "sidebarWidth": {
+    "message": "ドラッグで幅を変更"
+  },
+  "treeFilter": {
+    "message": "ファイルを絞り込む"
+  },
+  "treeEmpty": {
+    "message": "Markdown ファイルはありません"
+  },
+  "treeUnreadable": {
+    "message": "このフォルダは空か、読む権限がありません。"
+  },
+  "treeSearching": {
+    "message": "探しています…"
+  },
+  "treeNothing": {
+    "message": "一致するファイルはありません"
+  },
+  "treeLimit": {
+    "message": "最初の $COUNT$ 個のフォルダだけを探しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "crumbs": {
+    "message": "ファイルの場所"
+  }
+}

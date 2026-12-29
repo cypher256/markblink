@@ -1,0 +1,71 @@
+# Privacy policy
+
+[日本語](#プライバシーポリシー)
+
+Last updated: 29 December 2026
+
+Markblink shows Markdown documents on your device. **It never sends your documents, or anything about you, to us or anyone else.** It has no server, needs no account, and does not track how you use it. What it keeps is listed below: it stays on your device, except for settings that Chrome syncs for you.
+
+## What it reads
+
+- The documents you open, to show them. It can read local files only if you turn on “Allow access to file URLs”, and web pages only if you allow the site or press the toolbar button on the page.
+- The names of files and folders around a local document, when you open the folder tree in the sidebar. To find your project, Markblink looks in the document’s folder and up to eight folders above it. It also reads the folders you open in the tree. When you type in the filter, it looks through the folders inside the one at the top of the tree.
+- Local images in a document, when you save it as HTML.
+
+## What it stores
+
+| What                                                                                                                                                                            | Where                                                        | How to remove it                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Titles and addresses of recently opened documents, and when you opened them. Only if you turn the list on                                                                       | On this device only. Not in Incognito windows                | Remove them one by one, clear them all, or turn the list off                                                                                                                                                                                                                                                                                                                                 |
+| Your own CSS                                                                                                                                                                    | On this device only                                          | Clear the field                                                                                                                                                                                                                                                                                                                                                                              |
+| The text width, and whether the sidebar is open, for each document or folder whose settings you change. A short code is stored instead of the address of the document or folder | On this device only. Not in Incognito windows                | When a document’s settings match those of its folder again, or of all documents if the folder has none of its own, its entry is removed. To remove a folder’s entry, open one of its documents, choose the settings of all documents and press “Apply to this folder”. If there are more than 500 entries, the oldest are removed when Chrome starts. Removing Markblink removes all entries |
+| Settings such as theme, font and width                                                                                                                                          | In Chrome. If you use Chrome sync, Google syncs them for you | Reset to defaults                                                                                                                                                                                                                                                                                                                                                                            |
+| A document being saved from a protected web page                                                                                                                                | Briefly, in Chrome’s memory                                  | Removed automatically                                                                                                                                                                                                                                                                                                                                                                        |
+
+Removing Markblink from Chrome removes all of this from the device.
+
+## What other websites can see
+
+When a document includes images from the web, Chrome loads them from there, as on any web page. The site that hosts an image can see that request. Markblink adds nothing to it.
+
+## Chrome Web Store
+
+The use of information received from Google APIs will adhere to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), including the Limited Use requirements.
+
+Questions? [Open an issue](https://github.com/cypher256/markblink/issues).
+
+---
+
+# プライバシーポリシー
+
+最終更新: 2026年12月29日
+
+Markblink は、Markdown の文書を端末の中で表示します。**文書の内容も、使う人の情報も、開発者やほかの誰かに送ることはありません。** サーバーもアカウントもなく、使い方の計測もしません。保存する情報は下の表のとおりで、Chrome が同期する設定を除いて、端末の外に出ません。
+
+## 読み取る情報
+
+- 表示するために、開いた文書を読みます。ローカルのファイルは、「ファイルの URL へのアクセスを許可する」をオンにしたときだけ読みます。Web のページは、そのサイトを許可したときか、ツールバーのボタンを押したときだけ読みます。
+- サイドバーでフォルダのツリーを開くと、フォルダの中のファイルとフォルダの名前を読みます。プロジェクトのフォルダを探すときは、文書のあるフォルダと、その上の最大8つのフォルダの一覧を読みます。ツリーで開いたフォルダの一覧も読みます。絞り込みの文字を入力したときは、ツリーの一番上に表示しているフォルダの中を、下の階層まで調べます。
+- HTML で保存するときに、文書の中のローカルの画像を読みます。
+
+## 保存する情報
+
+| 保存する情報                                                                                                                 | 場所                                                          | 消し方                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 最近開いた文書のタイトル、場所、開いた時刻（記録をオンにしたときだけ）                                                       | この端末の中だけ。シークレット ウィンドウでは残しません       | 一覧で1件ずつ、またはまとめて消せます。記録しない設定にもできます                                                                                                                                                                                                                                                                       |
+| 自分の CSS                                                                                                                   | この端末の中だけ                                              | 欄を空にする                                                                                                                                                                                                                                                                                                                            |
+| 本文の幅とサイドバーの開閉（変更した文書とフォルダの分だけ）。場所そのものではなく、場所から作った短い符号と一緒に保存します | この端末の中だけ。シークレット ウィンドウでは残しません       | 文書の設定を、フォルダの設定（なければ、すべてのファイルに共通の設定）と同じに戻すと、その文書の記録が消えます。フォルダの記録は、フォルダの中の文書を開いて共通の設定に戻し、「このフォルダに適用」を押すと消えます。記録が500件を超えると、次に Chrome を起動したときに、古いものから消えます。Markblink を削除すると、すべて消えます |
+| 配色（ライト・ダーク）、字体、本文の幅などの設定                                                                             | Chrome の中。Chrome の同期を使っていれば、Google が同期します | デフォルトに戻す                                                                                                                                                                                                                                                                                                                        |
+| ファイルの保存が制限されている Web ページで、HTML として保存する文書の内容                                                   | 保存が終わるまでの間だけ、Chrome のメモリの中                 | 自動で消えます                                                                                                                                                                                                                                                                                                                          |
+
+Chrome から Markblink を削除すると、端末からすべて消えます。
+
+## 画像の読み込みで、ほかのサイトに伝わること
+
+文書が Web 上の画像を使っているときは、普通のページと同じく、Chrome がその画像を読み込みます。画像を置いているサイトには、画像が読み込まれたことが伝わります。Markblink が付け足す情報はありません。
+
+## Chrome ウェブストア
+
+Google の API から受け取る情報は、Chrome ウェブストアの[ユーザーデータに関するポリシー](https://developer.chrome.com/docs/webstore/program-policies/)と、その「Limited Use（限定的な使用）」の要件に従って扱います。
+
+お問い合わせは [Issues](https://github.com/cypher256/markblink/issues) へお寄せください。

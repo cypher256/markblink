@@ -1,0 +1,87 @@
+<img src="assets/icon.svg" width="96" alt="" />
+
+# Markblink – Markdown Viewer
+
+**English** · [日本語](README.ja.md)
+
+Opens Markdown files in a blink. Your documents stay on your device.
+
+![A plan with a diagram, a task list and a table, next to its table of contents](store/images/en-1.png)
+
+Markblink is a free, open source extension that shows Markdown files in Chrome, ready to read. It is for anyone who works with `.md` files: developers reading READMEs, teams sharing documentation, and people reading what an AI has written.
+
+> Markblink is in early development and is not in the Chrome Web Store yet. To try it now, [build it from source](#try-it).
+
+## Fast
+
+- A 100 KB document is readable in about 0.15 seconds, and a 1 MB one in about 0.25. That is the time from opening a local file until its first text appears, measured with Chrome 151 on a Mac. Your times will vary with the computer and the document.
+- The text appears first. Colors, math and diagrams follow, starting with what is on your screen.
+- Changes to the theme, font and width apply instantly, so you see them on your own text.
+- When a file changes, only the edited paragraphs are updated, and you keep your place.
+
+![The panel for width, theme, font and text size, open next to the text it changes](store/images/en-3.png)
+
+## Safe
+
+- **Nothing you open is sent anywhere.** There is no server, no account and no tracking. Markblink’s [content security policy](static/manifest.json) makes Chrome itself block its background script from connecting to the web.
+- **It reads only what you allow:** local files after you turn on a switch, and a website only after you allow that site.
+- **Documents cannot run code.** Scripts, forms and page styles inside a document are removed.
+- **You can verify all of this yourself.** The source is here under the MIT license, [tests](tests/browser/privacy.test.ts) cover these guarantees, and you can [rebuild any release and compare it](SECURITY.md#verify-a-release) with the published file.
+
+One thing to know: if a document includes images from the web, Chrome loads them from there, as on any web page. See the [privacy policy](PRIVACY.md).
+
+## What it shows
+
+- GitHub Flavored Markdown: tables, task lists, footnotes, alerts and emoji names. Also `==marked text==` and YAML or TOML front matter.
+- Syntax-highlighted code with a copy button, math with KaTeX, and Mermaid diagrams. Diagrams and images can be enlarged.
+- A sidebar with a table of contents, a tree of your project’s Markdown files that you can filter and, if you turn it on, a list of recent files. You can pin the ones you use most. Drag its edge to change its width.
+- The Markdown source with line numbers and colors, one click away.
+- The file’s path above the text, with a link to each folder.
+- Each document remembers its own width, and whether the sidebar is open. One click applies the same settings to the whole folder or to all documents.
+- Text from around the world: right-to-left languages, line breaks in Chinese and Japanese, and older encodings.
+
+![The sidebar with the Markdown files of a project as a tree, a field to filter them, and the path of the open file above the text](store/images/en-2.png)
+
+![The same document in light and in dark colors](store/images/en-4.png)
+
+Find in page, translate, the back button and links to headings work as on any page. You can also print a document, or save it as a single HTML file.
+
+## Questions
+
+**How do I open a Markdown file?** Drag it into Chrome, or open a folder in Chrome and choose the file.
+
+**Why do I have to turn on “Allow access to file URLs”?** In Chrome, only you can decide whether an extension may read files on your computer. Markblink takes you to the switch when you install it. While the switch is off, Markdown files on your computer open as plain text and the toolbar button shows a “!”. Click the button to get back to the switch.
+
+**Does it work with files on GitHub?** GitHub already shows them well. On a page that shows raw text, press the toolbar button to view it as Markdown, either just this once or always on that site.
+
+**Can I change how it looks?** Press <kbd>Aa</kbd> in the corner to change the theme, font, size and width, or to add your own CSS. Your CSS overrides the built-in styles, without `!important`.
+
+**Can my company use it?** Yes, for free. The [enterprise page](SECURITY.md) lists the permissions, why each is needed, and how to deploy Markblink across your organization.
+
+## Shortcuts
+
+| Shortcut (on a Mac, ⌥⇧ instead of Alt+Shift) | Action                    |
+| -------------------------------------------- | ------------------------- |
+| <kbd>Alt+Shift+S</kbd>                       | Show or hide the sidebar  |
+| <kbd>Alt+Shift+L</kbd>                       | Open the appearance panel |
+| <kbd>Alt+Shift+U</kbd>                       | Show the source           |
+| <kbd>Alt+Shift+H</kbd>                       | Save as HTML              |
+
+## Try it
+
+You need Node.js 22.12 or later.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+```
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Choose **Load unpacked** and select the `dist` folder.
+3. Drag a Markdown file into Chrome.
+
+Please [open an issue](https://github.com/cypher256/markblink/issues) to share an idea or report a problem. To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). The bundled libraries keep [their own licenses](CONTRIBUTING.md#libraries), and the extension includes the full list.

@@ -1,0 +1,53 @@
+import { request } from '../messages'
+import { loadedParts } from '../parts'
+import { readCss } from '../settings'
+import { download } from './download'
+
+/**
+ * Saves the document as one HTML file that needs neither the extension nor other files. Answers
+ * whether it worked.
+ */
+export async function savePage(article: HTMLElement): Promise<boolean> {
+  const copy = article.cloneNode(true) as HTMLElement
+  for (const element of copy.querySelectorAll('.ui')) element.remove()
+  for (const opener of copy.querySelectorAll('.image-button'))
+    opener.replaceWith(...opener.childNodes)
+  await Promise.all([...copy.querySelectorAll('img')].map(keepPicture))
+
+  const page = document.implementation.createHTMLDocument(document.title)
+  const { lang } = document.documentElement
+  if (lang) page.documentElement.lang = lang
+  const charset = page.createElement('meta')
+  charset.setAttribute('charset', 'utf-8')
+  const viewport = page.createElement('meta')
+  viewport.name = 'viewport'
+  viewport.content = 'width=device-width'
+  const style = page.createElement('style')
+  style.textContent = await request('styles', { parts: loadedParts() })
+  const own = page.createElement('style')
+  own.textContent = await readCss()
+  page.head.prepend(charset, viewport)
+  page.head.append(style)
+  if (own.textContent) page.head.append(own)
+  page.body.append(page.adoptNode(copy))
+
+  const html = `<!doctype html>\n${page.documentElement.outerHTML}\n`
+  const name = `${document.title.replace(/[\\/:*?"<>|\p{Cc}\s]+/gu, ' ').trim() || 'document'}.html`
+  // A sandboxed page, such as a raw file on GitHub, may not save files.
+  const sandboxed = origin === 'null' && location.protocol !== 'file:'
+  // The extension has room for 10 MB on the way.
+  if (sandboxed) return (await request('save', { name, html })) !== null
+  download(name, html)
+  return true
+}
+
+/** Puts a local picture into the file, and gives one from the web its full address. */
+async function keepPicture(image: HTMLImageElement): Promise<void> {
+  image.removeAttribute('srcset')
+  const url = image.src
+  if (!url) return
+  const data = url.startsWith('file:') ? await request('picture', { url }) : null
+  // Without the picture, keep what the document says rather than the reader's own folders.
+  if (data) image.src = data
+  else if (!url.startsWith('file:')) image.src = url
+}

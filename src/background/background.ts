@@ -1,0 +1,80 @@
+import { forgetOldLayouts } from '../layout'
+import type { RequestMessage } from '../messages'
+import { readRecent, rememberOpened } from '../recent/store'
+import { readFile, readFolder, readModified, readPicture } from '../source/file'
+import { answerSaved, isSaved, saveFile } from './save'
+import { syncSites } from './sites'
+import { readStyles } from './styles'
+import { loadPartInto, openViewer } from './viewer'
+import { markMissingAccess, remindOnce, welcome } from './welcome'
+
+async function answer(
+  message: RequestMessage,
+  { tab, url = '' }: chrome.runtime.MessageSender,
+): Promise<unknown> {
+  if (tab?.id === undefined) return null
+  switch (message.request) {
+    case 'view':
+      await openViewer(tab.id)
+      return true
+    case 'load':
+      await loadPartInto(tab.id, message.part)
+      return true
+    case 'read':
+      return readFile(url, message.encoding)
+    case 'modified':
+      return readModified(url)
+    case 'picture':
+      return url.startsWith('file:') ? readPicture(message.url) : null
+    case 'styles':
+      return readStyles(message.parts)
+    case 'folder':
+      return url.startsWith('file:') ? readFolder(message.url) : null
+    case 'open':
+      if (!(await readRecent()).some((file) => file.url === message.url)) return null
+      await chrome.tabs.update(tab.id, { url: message.url })
+      return true
+    case 'opened':
+      if (!tab.incognito) await rememberOpened(url, message.title)
+      return true
+    case 'save':
+      await saveFile(message)
+      return true
+  }
+}
+
+chrome.runtime.onMessage.addListener((message: RequestMessage, sender, sendResponse) => {
+  answer(message, sender).then(sendResponse, (error: unknown) => {
+    // A file that is being saved cannot be read for a moment. The page asks again.
+    if (message.request !== 'modified' && message.request !== 'read')
+      console.error(message.request, error)
+    sendResponse(null)
+  })
+  return true
+})
+
+addEventListener('fetch', (event) => {
+  const asked = event as Event & FetchEvent
+  if (isSaved(asked.request.url)) asked.respondWith(answerSaved(asked.request.url))
+})
+
+// One at a time: adding and removing sites in quick succession must not overlap.
+let syncing = Promise.resolve()
+const sync = () => {
+  syncing = syncing.then(syncSites).catch(console.error)
+}
+
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  sync()
+  welcome(reason).catch(console.error)
+})
+chrome.runtime.onStartup.addListener(() => {
+  sync()
+  remindOnce().catch(console.error)
+  forgetOldLayouts().catch(console.error)
+})
+chrome.permissions.onAdded.addListener(sync)
+chrome.permissions.onRemoved.addListener(sync)
+
+// Chrome forgets the mark when it closes or reloads the extension, so it is set at every start.
+markMissingAccess().catch(console.error)

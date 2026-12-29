@@ -1,0 +1,73 @@
+.recent {
+  & ul {
+    margin: 0 0 0.6rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  & li {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+  }
+
+  & li a {
+    flex: 1;
+    min-width: 0;
+    padding: 0.25rem 0.4rem;
+    border-radius: 0.4rem;
+    color: var(--text);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--surface);
+    }
+  }
+
+  & li :is(strong, small) {
+    display: block;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & small,
+  & p {
+    color: var(--muted);
+  }
+
+  & li small {
+    font-weight: 400;
+  }
+
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  & button {
+    flex: none;
+    padding: 0.2rem 0.45rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+
+    &:is(:hover, :focus-visible) {
+      border-color: var(--border);
+      color: var(--text);
+    }
+  }
+}
+
+.recent-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}

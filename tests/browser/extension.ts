@@ -1,0 +1,212 @@
+import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { test as base, chromium, expect, type BrowserContext, type Page } from '@playwright/test'
+
+export { expect }
+
+interface Options {
+  /**
+   * Chrome's question about access to a site cannot be answered in a test. With this on, the test
+   * build asks for all sites up front, and `settings` holds that access back until it is allowed.
+   */
+  siteAccess: boolean
+}
+
+interface Fixtures {
+  /** A browser with the extension, allowed to read local files. */
+  context: BrowserContext
+  settings: ExtensionSettings
+  /** Where Chrome puts the files that a page saves. */
+  downloads: string
+  /** Writes a file to a temporary folder and returns its address. */
+  file: (name: string, content: string | Uint8Array) => Promise<string>
+  /** Serves pages with the given headers and returns the address of the site. */
+  site: (pages: Record<string, SitePage>) => Promise<string>
+}
+
+interface SitePage {
+  type: string
+  body: string
+  headers?: Record<string, string>
+}
+
+/** The switches a user has on Chrome's own extensions page. */
+export class ExtensionSettings {
+  constructor(
+    readonly id: string,
+    private readonly page: Page,
+  ) {}
+
+  /** Turns the switch over. Chrome then reloads the extension, and answers before it has. */
+  async allowFiles(fileAccess: boolean): Promise<void> {
+    await this.page.evaluate(
+      async ([extensionId, fileAccess]) => {
+        const { developerPrivate } = chrome as any
+        const loaded = new Promise<void>((resolve) =>
+          developerPrivate.onItemStateChanged.addListener(function listen(change: any) {
+            if (change.item_id !== extensionId || change.event_type !== 'LOADED') return
+            developerPrivate.onItemStateChanged.removeListener(listen)
+            resolve()
+          }),
+        )
+        await developerPrivate.updateExtensionConfiguration({ extensionId, fileAccess })
+        await loaded
+      },
+      [this.id, fileAccess] as const,
+    )
+  }
+
+  holdBackSites(): Promise<void> {
+    return this.call('updateExtensionConfiguration', {
+      extensionId: this.id,
+      hostAccess: 'ON_SPECIFIC_SITES',
+    })
+  }
+
+  allowSite(origin: string): Promise<void> {
+    return this.call('addHostPermission', this.id, `${origin}/*`)
+  }
+
+  removeSite(origin: string): Promise<void> {
+    return this.call('removeHostPermission', this.id, `${origin}/*`)
+  }
+
+  private async call(method: string, ...args: unknown[]): Promise<void> {
+    await this.page.evaluate(
+      ([method, args]) => (chrome as any).developerPrivate[method as string](...(args as [])),
+      [method, args] as const,
+    )
+  }
+}
+
+async function temporaryFolder(): Promise<string> {
+  return mkdtemp(join(tmpdir(), 'markblink-'))
+}
+
+/** What is in the files that pages have saved so far. */
+export async function readDownloads(folder: string): Promise<string[]> {
+  const names = await readdir(folder)
+  return Promise.all(names.map((name) => readFile(join(folder, name), 'utf8')))
+}
+
+async function buildWithSiteAccess(): Promise<string> {
+  const folder = await temporaryFolder()
+  await cp('dist', folder, { recursive: true })
+  const path = join(folder, 'manifest.json')
+  const manifest = JSON.parse(await readFile(path, 'utf8'))
+  manifest.host_permissions.push(...manifest.optional_host_permissions)
+  delete manifest.optional_host_permissions
+  await writeFile(path, JSON.stringify(manifest))
+  return folder
+}
+
+/** Opens the popup with the toolbar button, as a user does, and gives access to its page. */
+export async function openPopup(context: BrowserContext, page: Page, extensionId: string) {
+  await page.bringToFront()
+  const browser = await context.browser()!.newBrowserCDPSession()
+  const send = browser.send.bind(browser) as (method: string, params?: object) => Promise<any>
+  const { targetInfos: tabs } = await send('Target.getTargets', { filter: [{ type: 'tab' }] })
+  const { targetId } = tabs.find(({ url }: { url: string }) => url === page.url())
+  await send('Extensions.triggerAction', { id: extensionId, targetId })
+
+  const isPopup = ({ url }: { url: string }) => url.endsWith('/popup.html')
+  let popup: { targetId: string } | undefined
+  await expect
+    .poll(async () => (popup = (await send('Target.getTargets')).targetInfos.find(isPopup)))
+    .toBeDefined()
+  const { sessionId } = await send('Target.attachToTarget', {
+    targetId: popup!.targetId,
+    flatten: false,
+  })
+
+  const evaluate = (expression: string) =>
+    new Promise<unknown>((resolve, reject) => {
+      browser.once('Target.receivedMessageFromTarget', ({ message }) =>
+        resolve(JSON.parse(message).result?.result?.value),
+      )
+      const params = { expression, returnByValue: true, userGesture: true }
+      const message = JSON.stringify({ id: 1, method: 'Runtime.evaluate', params })
+      send('Target.sendMessageToTarget', { sessionId, message }).catch(reject)
+    })
+
+  return {
+    buttonCount: () => evaluate(`document.querySelectorAll('main button').length`),
+    text: () => evaluate(`document.body.querySelector('section').innerText`),
+    turnRecentOn: () => evaluate(`document.querySelector('section input').click()`),
+    clickButton: (index: number) =>
+      evaluate(`document.querySelectorAll('main button')[${index}].click()`),
+  }
+}
+
+export const test = base.extend<Fixtures & Options>({
+  siteAccess: [false, { option: true }],
+
+  downloads: async ({}, use) => {
+    const folder = await temporaryFolder()
+    await use(folder)
+    await rm(folder, { recursive: true, force: true })
+  },
+
+  context: async ({ siteAccess, downloads }, use) => {
+    const profile = await temporaryFolder()
+    const extension = siteAccess ? await buildWithSiteAccess() : resolve('dist')
+    const context = await chromium.launchPersistentContext(profile, {
+      // Set this to test with another Chrome for Testing than the one Playwright installs.
+      executablePath: process.env.MARKBLINK_CHROME || undefined,
+      headless: false,
+      downloadsPath: downloads,
+      args: [
+        '--headless=new',
+        `--disable-extensions-except=${extension}`,
+        `--load-extension=${extension}`,
+      ],
+    })
+    await use(context)
+    await context.close()
+    await rm(profile, { recursive: true, force: true })
+    if (siteAccess) await rm(extension, { recursive: true, force: true })
+  },
+
+  settings: async ({ context }, use) => {
+    const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'))
+    const page = await context.newPage()
+    await page.goto('chrome://extensions/')
+    // Without developer mode, any change here turns an unpacked extension off.
+    await page.evaluate(() =>
+      (chrome as any).developerPrivate.updateProfileConfiguration({ inDeveloperMode: true }),
+    )
+    await use(new ExtensionSettings(new URL(worker.url()).host, page))
+  },
+
+  file: async ({}, use) => {
+    const folder = await temporaryFolder()
+    await use(async (name, content) => {
+      const path = join(folder, name)
+      await writeFile(path, content)
+      return pathToFileURL(path).href
+    })
+    await rm(folder, { recursive: true, force: true })
+  },
+
+  site: async ({}, use) => {
+    const servers: Server[] = []
+    await use(async (pages) => {
+      const server = createServer((request, response) => {
+        const page = pages[new URL(request.url ?? '/', 'http://localhost').pathname]
+        response.writeHead(page ? 200 : 404, {
+          'content-type': page?.type ?? 'text/plain',
+          ...page?.headers,
+        })
+        response.end(page?.body)
+      })
+      servers.push(server)
+      await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready))
+      return `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    })
+    for (const server of servers) server.close()
+  },
+})

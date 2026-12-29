@@ -1,0 +1,44 @@
+:root {
+  --text: light-dark(#1f2329, #dfe3e8);
+  --background: light-dark(#ffffff, #14171c);
+  --action: light-dark(#0b61c4, #79b4ff);
+}
+
+body {
+  display: grid;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font:
+    1.0625rem / 1.75 system-ui,
+    sans-serif;
+}
+
+main {
+  max-width: 34rem;
+  margin: auto;
+  padding: 2rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+  line-height: 1.35;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+button {
+  margin-top: 0.5rem;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--action);
+  color: var(--background);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

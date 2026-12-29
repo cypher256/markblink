@@ -1,0 +1,251 @@
+{
+  "name": {
+    "message": "Markblink – Markdown Viewer"
+  },
+  "description": {
+    "message": "Opens Markdown files in a blink, ready to read. Your documents stay on your device."
+  },
+  "frontMatter": {
+    "message": "Front matter"
+  },
+  "alert_note": {
+    "message": "Note"
+  },
+  "alert_tip": {
+    "message": "Tip"
+  },
+  "alert_important": {
+    "message": "Important"
+  },
+  "alert_warning": {
+    "message": "Warning"
+  },
+  "alert_caution": {
+    "message": "Caution"
+  },
+  "fileAccessHelp": {
+    "message": "Markdown files on this computer open as plain text until you turn on “Allow access to file URLs” on the extension’s page."
+  },
+  "fileAccessMissing": {
+    "message": "Markblink can’t read files on this computer yet. Click to fix this."
+  },
+  "fileAccessOpen": {
+    "message": "Open the extension’s page"
+  },
+  "show": {
+    "message": "Show this page as Markdown"
+  },
+  "showOnSite": {
+    "message": "Always show Markdown on this site"
+  },
+  "nothingToShow": {
+    "message": "There is no plain text to show here. Open a Markdown file, or a page that shows its raw text."
+  },
+  "welcomeTitle": {
+    "message": "One switch and you’re ready"
+  },
+  "welcomeHelp": {
+    "message": "Until you turn this on, Markdown files on this computer open as plain text. Chrome requires you to do it yourself."
+  },
+  "welcomeStep": {
+    "message": "On the page that opens, turn on “Allow access to file URLs”."
+  },
+  "readyTitle": {
+    "message": "You’re all set"
+  },
+  "readyHelp": {
+    "message": "Drag a Markdown file into Chrome to read it."
+  },
+  "headingLink": {
+    "message": "Link to “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "copyCode": {
+    "message": "Copy"
+  },
+  "zoomDiagram": {
+    "message": "Enlarge the diagram"
+  },
+  "zoomed": {
+    "message": "Enlarged image"
+  },
+  "zoomIn": {
+    "message": "Zoom in"
+  },
+  "zoomOut": {
+    "message": "Zoom out"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "diagramError": {
+    "message": "This diagram could not be drawn."
+  },
+  "source": {
+    "message": "Show the source"
+  },
+  "save": {
+    "message": "Save as HTML"
+  },
+  "parentFolder": {
+    "message": "Up to the parent folder"
+  },
+  "otherFiles": {
+    "message": "Other files ($TITLE$)",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "recent": {
+    "message": "Recent files"
+  },
+  "recentEmpty": {
+    "message": "Files you open appear here."
+  },
+  "recentOff": {
+    "message": "Turn this on to list the files you open here. Their titles, addresses and when you opened them stay on this device."
+  },
+  "recentKeep": {
+    "message": "Remember opened files"
+  },
+  "recentClear": {
+    "message": "Clear all"
+  },
+  "recentRemove": {
+    "message": "Remove “$TITLE$” from the list",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin": {
+    "message": "Pin “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "unpin": {
+    "message": "Unpin “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "look": {
+    "message": "Appearance"
+  },
+  "lookBefore": {
+    "message": "Show previous look"
+  },
+  "lookReset": {
+    "message": "Reset to defaults"
+  },
+  "theme": {
+    "message": "Theme"
+  },
+  "theme_auto": {
+    "message": "System"
+  },
+  "theme_light": {
+    "message": "Light"
+  },
+  "theme_dark": {
+    "message": "Dark"
+  },
+  "font": {
+    "message": "Font"
+  },
+  "font_sans": {
+    "message": "Sans"
+  },
+  "font_serif": {
+    "message": "Serif"
+  },
+  "font_mono": {
+    "message": "Mono"
+  },
+  "fontSize": {
+    "message": "Text size"
+  },
+  "textWidth": {
+    "message": "Width"
+  },
+  "sidebar": {
+    "message": "Sidebar"
+  },
+  "tab_outline": {
+    "message": "Contents"
+  },
+  "tab_folder": {
+    "message": "Folder"
+  },
+  "tab_recent": {
+    "message": "Recent"
+  },
+  "outlineEmpty": {
+    "message": "This document has no headings."
+  },
+  "wholeFolder": {
+    "message": "Show the whole folder"
+  },
+  "saveFailed": {
+    "message": "This document is too large to save from this page."
+  },
+  "ownCss": {
+    "message": "Your own CSS"
+  },
+  "lookThisFile": {
+    "message": "This document"
+  },
+  "lookAllFiles": {
+    "message": "All documents"
+  },
+  "layoutHelp": {
+    "message": "Markblink remembers the text width, and whether the sidebar is open, for each document. To use the same settings elsewhere:"
+  },
+  "layoutFolder": {
+    "message": "Apply to this folder"
+  },
+  "layoutAll": {
+    "message": "Apply to all documents"
+  },
+  "sidebarWidth": {
+    "message": "Drag to change the width"
+  },
+  "treeFilter": {
+    "message": "Filter files"
+  },
+  "treeEmpty": {
+    "message": "No Markdown files"
+  },
+  "treeUnreadable": {
+    "message": "This folder is empty, or you don’t have permission to read it."
+  },
+  "treeSearching": {
+    "message": "Searching…"
+  },
+  "treeNothing": {
+    "message": "No matching files"
+  },
+  "treeLimit": {
+    "message": "Searched the first $COUNT$ folders.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "crumbs": {
+    "message": "Location of the file"
+  }
+}

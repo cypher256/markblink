@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Soft Winking M</title>
+  <desc>A rounded violet M creature with one open eye and one gentle wink.</desc>
+  <path fill="#6d4aff" d="M8 114V61C8 34 21 14 40 14c11 0 19 7 24 20 5-13 13-20 24-20 19 0 32 20 32 47v53H78c-4 0-7-2-9-6l-5-15-5 15c-2 4-5 6-9 6z"/>
+  <circle cx="39" cy="53" r="17" fill="#fff"/>
+  <circle cx="39" cy="53" r="9" fill="#202124"/>
+  <path d="M71 53Q89 69 107 53" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+</svg>

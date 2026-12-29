@@ -1,0 +1,17 @@
+name: Something looks or works wrong
+description: Tell us about a document or a feature that does not work.
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: The smallest Markdown that shows it
+      description: Please leave out anything private.
+      render: markdown
+  - type: input
+    attributes:
+      label: Markblink and Chrome versions, and your system
+      placeholder: Markblink 1.0.0, Chrome 151, Windows 11
