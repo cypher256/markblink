@@ -195,6 +195,9 @@
   "outlineEmpty": {
     "message": "This document has no headings."
   },
+  "topFolder": {
+    "message": "Make this the top folder"
+  },
   "wholeFolder": {
     "message": "Show the whole folder"
   },

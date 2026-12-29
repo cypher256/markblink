@@ -125,8 +125,7 @@ export class FolderTree {
     up.disabled = root === 'file:///'
     up.addEventListener('click', () => {
       this.#state.open.push(root)
-      this.#state.root = new URL('../', root).href
-      void this.#draw()
+      this.#startAt(new URL('../', root).href)
     })
     const name = document.createElement('a')
     name.href = root
@@ -134,6 +133,23 @@ export class FolderTree {
     name.textContent = nameOf(root)
     name.dir = 'auto'
     this.#head.replaceChildren(up, name)
+  }
+
+  #startAt(folder: string): void {
+    this.#state.root = folder
+    void this.#draw()
+    this.element.parentElement?.scrollTo(0, 0)
+  }
+
+  /** On the row of a folder, the way down that the arrow above the tree is for the way up. */
+  #topButton(name: string, href: string): HTMLButtonElement {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'tree-top'
+    button.title = text('topFolder')
+    button.setAttribute('aria-label', `${text('topFolder')}: ${name}`)
+    button.addEventListener('click', () => this.#startAt(href))
+    return button
   }
 
   async #buildFolder(folder: string): Promise<HTMLElement> {
@@ -177,7 +193,7 @@ export class FolderTree {
       }
     })
     const row = document.createElement('li')
-    row.append(details)
+    row.append(details, this.#topButton(name, href))
     return row
   }
 
@@ -251,7 +267,7 @@ export class FolderTree {
       details.open = true
       details.append(summary, inside)
       const row = document.createElement('li')
-      row.append(details)
+      row.append(details, this.#topButton(name, href))
       return [row]
     })
     for (const { name, href } of content.documents) {

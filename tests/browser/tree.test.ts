@@ -143,7 +143,7 @@ test('keeps the filter for the documents it finds, and drops it for others', asy
   await expect(tree.locator('[aria-current]')).toHaveText('other.md')
 })
 
-test('goes up from the folder of a document', async ({ page, file }) => {
+test('goes up from the folder of a document, and down again', async ({ page, file }) => {
   const root = new URL('.', await file('top.md', '# Top\n'))
   await mkdir(fileURLToPath(new URL('sub/.git', root)), { recursive: true })
   await writeFile(fileURLToPath(new URL('sub/a.md', root)), '# A\n')
@@ -153,6 +153,14 @@ test('goes up from the folder of a document', async ({ page, file }) => {
   await expect(documents).toHaveText(['a.md'])
   await page.locator('.tree-head button').click()
   await expect(documents).toHaveText(['a.md', 'top.md'])
+
+  const down = page.locator('.tree-top')
+  await expect(down).toHaveCSS('opacity', '0')
+  await page.locator('.tree summary', { hasText: 'sub' }).hover()
+  await expect(down).toHaveCSS('opacity', '1')
+  await down.click()
+  await expect(page.locator('.tree-head a')).toHaveText('sub')
+  await expect(documents).toHaveText(['a.md'])
 })
 
 test('opens a folder that is pressed just before the tree is drawn anew', async ({

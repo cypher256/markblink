@@ -195,6 +195,9 @@
   "outlineEmpty": {
     "message": "この文書には見出しがありません。"
   },
+  "topFolder": {
+    "message": "このフォルダを一番上にする"
+  },
   "wholeFolder": {
     "message": "フォルダ全体を表示"
   },
