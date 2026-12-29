@@ -82,6 +82,10 @@ npm run build
 
 Please [open an issue](https://github.com/cypher256/markblink/issues) to share an idea or report a problem. To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Author
+
+[Shinji Kashihara](https://github.com/cypher256), who also makes [Pleiades](https://willbrains.jp/), the Japanese localization of Eclipse.
+
 ## License
 
 [MIT](LICENSE). The bundled libraries keep [their own licenses](CONTRIBUTING.md#libraries), and the extension includes the full list.

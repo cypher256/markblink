@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "A fast and safe Markdown viewer for Chrome.",
+  "author": "Shinji Kashihara",
   "license": "MIT",
   "type": "module",
   "engines": {

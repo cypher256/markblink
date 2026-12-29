@@ -82,6 +82,10 @@ npm run build
 
 ご要望や不具合は [Issues](https://github.com/cypher256/markblink/issues) へ、日本語でもお寄せください。
 
+## 作者
+
+[Shinji Kashihara](https://github.com/cypher256)。Eclipse を日本語化する [Pleiades](https://willbrains.jp/) の作者です。
+
 ## ライセンス
 
 [MIT](LICENSE)。中で使っているライブラリの一覧とライセンスは、拡張機能に同梱しています。
