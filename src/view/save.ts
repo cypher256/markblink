@@ -2,6 +2,7 @@ import { request } from '../messages'
 import { loadedParts } from '../parts'
 import { readCss } from '../settings'
 import { download } from './download'
+import { isSandboxed } from './location'
 
 /**
  * Saves the document as one HTML file that needs neither the extension nor other files. Answers
@@ -34,9 +35,8 @@ export async function savePage(article: HTMLElement): Promise<boolean> {
   const html = `<!doctype html>\n${page.documentElement.outerHTML}\n`
   const name = `${document.title.replace(/[\\/:*?"<>|\p{Cc}\s]+/gu, ' ').trim() || 'document'}.html`
   // A sandboxed page, such as a raw file on GitHub, may not save files.
-  const sandboxed = origin === 'null' && location.protocol !== 'file:'
   // The extension has room for 10 MB on the way.
-  if (sandboxed) return (await request('save', { name, html })) !== null
+  if (isSandboxed()) return (await request('save', { name, html })) !== null
   download(name, html)
   return true
 }

@@ -36,3 +36,6 @@ export function pathOf(address: string): string {
   const start = host ? `//${host}/` : steps[0] === '~' || steps[0] === '/' ? '' : '/'
   return start + steps.join('/')
 }
+
+/** Whether the site has put the page in a sandbox, as GitHub does with raw files. */
+export const isSandboxed = (): boolean => origin === 'null' && location.protocol !== 'file:'

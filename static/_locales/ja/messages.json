@@ -180,6 +180,9 @@
   "textWidth": {
     "message": "本文の幅"
   },
+  "openStore": {
+    "message": "Chrome ウェブストアで Markblink を見る"
+  },
   "sidebar": {
     "message": "サイドバー"
   },

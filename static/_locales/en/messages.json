@@ -180,6 +180,9 @@
   "textWidth": {
     "message": "Width"
   },
+  "openStore": {
+    "message": "Markblink in the Chrome Web Store"
+  },
   "sidebar": {
     "message": "Sidebar"
   },

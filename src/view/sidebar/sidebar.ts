@@ -2,7 +2,24 @@ import { FolderTree } from '../../folder/tree'
 import { request } from '../../messages'
 import { showRecent } from '../../recent/list'
 import type { SidebarTab } from '../../settings'
+import { isSandboxed } from '../location'
 import { Outline } from './outline'
+
+/** Not `chrome.runtime.id`, which is another one when the extension is built from source. */
+const STORE = 'https://chromewebstore.google.com/detail/gedabfjogljejpplkeimpjnlmmdphkil'
+
+/** The page of this extension in the Chrome Web Store. */
+function buildStoreLink(): HTMLAnchorElement {
+  const link = document.createElement('a')
+  link.href = STORE
+  link.textContent = 'Markblink'
+  link.title = chrome.i18n.getMessage('openStore')
+  // The store must not learn which document is open.
+  link.rel = 'noreferrer'
+  // A sandboxed page may not open tabs.
+  if (!isSandboxed()) link.target = '_blank'
+  return link
+}
 
 const isLocal = location.protocol === 'file:'
 const TABS: SidebarTab[] = isLocal ? ['outline', 'folder', 'recent'] : ['outline', 'recent']
@@ -41,7 +58,7 @@ export class Sidebar {
     }
     const brand = document.createElement('div')
     brand.className = 'brand'
-    brand.textContent = 'Markblink'
+    brand.append(buildStoreLink())
     this.element.append(brand, tabs, this.#panel)
   }
 

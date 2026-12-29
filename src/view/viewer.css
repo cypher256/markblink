@@ -659,11 +659,6 @@
       }
     }
 
-    & .outline li {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 1.8rem;
-    }
-
     & .outline a {
       padding-inline-start: calc(0.6em + var(--depth) * 0.9em);
     }
@@ -787,13 +782,24 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
     height: 2.1rem;
     padding: 0.6rem 0.8rem 0.7rem 3.4rem;
     font-size: 1rem;
     font-weight: 700;
 
-    &::before {
+    & a {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    & a::before {
       content: '';
       width: 1.35rem;
       height: 1.35rem;

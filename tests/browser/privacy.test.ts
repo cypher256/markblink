@@ -11,6 +11,8 @@ test('sends nothing, whatever the document contains', async ({ page, context, fi
   )
   await expect(page.locator('.diagram')).toBeVisible()
   await expect(page.locator('.katex')).toBeVisible()
+  // The store opens only when the reader presses the name, and never learns where from.
+  await expect(page.locator('.brand a')).toHaveAttribute('rel', 'noreferrer')
   await page.keyboard.press('Alt+Shift+L')
   await page.locator('.look-slider input').first().fill('1000')
   await page.locator('.look-share button').first().click()
