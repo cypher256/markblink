@@ -1,0 +1,197 @@
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import type { Page } from '@playwright/test'
+import { expect, test as base } from './extension'
+
+/** Two projects next to each other. Each has a folder that its document is not in. */
+const FILES = [
+  'book/.git/HEAD',
+  'book/en/x.md',
+  'book/ja/y.md',
+  'book/ja/z.md',
+  'book/note.md',
+  'other/.git/HEAD',
+  'other/deep/w.md',
+  'other/v.md',
+]
+
+const test = base.extend<{ at: (path: string) => string }>({
+  at: async ({ file }, use) => {
+    const root = fileURLToPath(new URL('.', await file('top.md', '# Top\n')))
+    for (const name of FILES) {
+      await mkdir(dirname(root + name), { recursive: true })
+      await writeFile(root + name, `# ${name}\n`)
+    }
+    await use((path) => pathToFileURL(root + path).href)
+  },
+})
+test.use({ viewport: { width: 1300, height: 800 } })
+
+const showTree = (page: Page) => page.locator('.sidebar-tabs button').nth(1).click()
+const documents = (page: Page) => page.locator('.tree li a')
+const top = (page: Page) => page.locator('.tree-head a')
+const filter = (page: Page) => page.locator('.tree').getByRole('searchbox')
+const folder = (page: Page, name: string) =>
+  page.locator('.tree summary').filter({ hasText: new RegExp(`^${name}$`) })
+const makeTop = async (page: Page, name: string) => {
+  await folder(page, name).hover()
+  await page.locator(`.tree-top[aria-label$=": ${name}"]`).click()
+}
+
+test('two tabs do not share folders, top or filter', async ({ page, context, at }) => {
+  await page.goto(at('book/ja/y.md'))
+  await showTree(page)
+  await expect(documents(page)).toHaveText(['y.md', 'z.md', 'note.md'])
+  const other = await context.newPage()
+  await other.goto(at('book/ja/z.md'))
+  await showTree(other)
+  await expect(documents(other)).toHaveCount(3)
+
+  await folder(page, 'en').click()
+  await expect(documents(page)).toHaveCount(4)
+  await filter(other).fill('note')
+  await expect(documents(other)).toHaveText(['note.md'])
+  await other.locator('.tree-head button').click()
+  await expect(top(other)).not.toHaveText('book')
+  await page.reload()
+  await other.reload()
+  await expect(top(page)).toHaveText('book')
+  await expect(top(other)).not.toHaveText('book')
+  await expect(documents(page)).toHaveText(['x.md', 'y.md', 'z.md', 'note.md'])
+  await expect(filter(page)).toHaveValue('')
+  await expect(documents(other)).toHaveText(['note.md'])
+})
+
+test('open and closed folders stay so in every way to another document', async ({ page, at }) => {
+  await page.goto(at('book/note.md'))
+  await showTree(page)
+  await expect(documents(page)).toHaveText(['note.md'])
+  await folder(page, 'en').click()
+  await folder(page, 'ja').click()
+  const all = ['x.md', 'y.md', 'z.md', 'note.md']
+  await expect(documents(page)).toHaveText(all)
+
+  await documents(page).filter({ hasText: 'x.md' }).click()
+  await expect(page.locator('h1')).toHaveText('book/en/x.md')
+  await expect(documents(page)).toHaveText(all)
+  await page.goBack()
+  await expect(page.locator('h1')).toHaveText('book/note.md')
+  await expect(documents(page)).toHaveText(all)
+  await page.goForward()
+  await expect(page.locator('h1')).toHaveText('book/en/x.md')
+  await expect(documents(page)).toHaveText(all)
+
+  await folder(page, 'ja').click()
+  await expect(folder(page, 'ja').locator('..')).not.toHaveAttribute('open')
+  await page.goto(at('book/note.md'))
+  await expect(page.locator('h1')).toHaveText('book/note.md')
+  await expect(folder(page, 'en').locator('..')).toHaveAttribute('open')
+  await expect(folder(page, 'ja').locator('..')).not.toHaveAttribute('open')
+  await page.reload()
+  await expect(folder(page, 'en').locator('..')).toHaveAttribute('open')
+  await expect(folder(page, 'ja').locator('..')).not.toHaveAttribute('open')
+})
+
+test('the way to the document is open, even through a folder that was closed', async ({
+  page,
+  at,
+}) => {
+  await page.goto(at('book/ja/y.md'))
+  await showTree(page)
+  await expect(documents(page)).toHaveCount(3)
+  await folder(page, 'ja').click()
+  await page.goto(at('book/ja/z.md'))
+  await expect(page.locator('.tree [aria-current]')).toHaveText('z.md')
+  await expect(page.locator('.tree [aria-current]')).toBeVisible()
+})
+
+test('a higher top stays for the documents below it', async ({ page, at }) => {
+  await page.goto(at('book/ja/y.md'))
+  await showTree(page)
+  await expect(top(page)).toHaveText('book')
+  const above = await top(page).evaluate(
+    (link: HTMLAnchorElement) => new URL('../', link.href).href,
+  )
+  await page.locator('.tree-head button').click()
+  await expect(top(page)).toHaveAttribute('href', above)
+  await folder(page, 'other').click()
+  await expect(documents(page).filter({ hasText: 'v.md' })).toBeVisible()
+
+  await page.goto(at('other/deep/w.md'))
+  await expect(top(page)).toHaveAttribute('href', above)
+  await expect(page.locator('.tree [aria-current]')).toHaveText('w.md')
+  await expect(documents(page).filter({ hasText: 'y.md' })).toBeVisible()
+})
+
+test('a top without the document lasts until the next page', async ({ page, at }) => {
+  await page.goto(at('book/ja/y.md'))
+  await showTree(page)
+  await expect(documents(page)).toHaveCount(3)
+  await makeTop(page, 'en')
+  await expect(top(page)).toHaveText('en')
+  await expect(documents(page)).toHaveText(['x.md'])
+  await page.reload()
+  await expect(top(page)).toHaveText('book')
+  await expect(page.locator('.tree [aria-current]')).toHaveText('y.md')
+
+  await makeTop(page, 'en')
+  await expect(top(page)).toHaveText('en')
+  await page.goto(at('other/v.md'))
+  await expect(top(page)).toHaveText('other')
+})
+
+test('the filter goes on below another top, and ends in another project', async ({ page, at }) => {
+  await page.goto(at('book/ja/y.md'))
+  await showTree(page)
+  await expect(documents(page)).toHaveCount(3)
+  await filter(page).fill('.md')
+  await expect(documents(page)).toHaveText(['x.md', 'y.md', 'z.md', 'note.md'])
+  await makeTop(page, 'ja')
+  await expect(top(page)).toHaveText('ja')
+  await expect(filter(page)).toHaveValue('.md')
+  await expect(documents(page)).toHaveText(['y.md', 'z.md'])
+
+  // This name fits the filter, too, but it is not below the top.
+  await page.goto(at('other/v.md'))
+  await expect(filter(page)).toHaveValue('')
+  await expect(top(page)).toHaveText('other')
+  await expect(documents(page)).toHaveText(['v.md'])
+})
+
+test('folders with unusual names are remembered, too', async ({ page, at }) => {
+  const windows = process.platform === 'win32'
+  const names = [
+    'a b',
+    '100% #1',
+    "it's (new) [x]",
+    'A&B;c=d,e+f@g!$~',
+    '日本語 が',
+    '%20',
+    '{x}^`',
+  ]
+  if (!windows) names.push('q?*"<|>', 'back\\slash')
+  const base = fileURLToPath(at('book/'))
+  for (const name of names) {
+    await mkdir(`${base}names/${name}`, { recursive: true })
+    await writeFile(`${base}names/${name}/in ${name}.md`, '# In\n')
+  }
+  await writeFile(`${base}names/first.md`, '# First\n')
+  await page.goto(at('book/names/first.md'))
+  await showTree(page)
+  const inside = page.locator('.tree details details > summary')
+  await expect(inside).toHaveCount(names.length)
+  for (let i = 0; i < names.length; i++) await inside.nth(i).click()
+  await expect(documents(page)).toHaveCount(names.length + 2)
+
+  await page.goto(at('book/note.md'))
+  await expect(documents(page)).toHaveCount(names.length + 2)
+  // Each one can be opened, is marked in the tree, and leaves the others open.
+  for (const name of names) {
+    const link = documents(page).filter({ hasText: `in ${name}.md` })
+    await link.click()
+    await expect(page.locator('h1')).toHaveText('In')
+    await expect(page.locator('.tree [aria-current]')).toHaveText(`in ${name}.md`)
+    await expect(documents(page)).toHaveCount(names.length + 2)
+  }
+})
