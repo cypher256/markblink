@@ -86,9 +86,8 @@ for (const [language, name] of [
 
   await showTab(0)
   await page.keyboard.press('Alt+Shift+L')
-  await page.locator('.look-slider input').first().fill('700')
+  await page.locator('.look-slider input').fill('700')
   await page.locator('.look-panel input[type=radio]').nth(4).check()
-  await page.locator('.look-slider input').last().fill('18')
   await shoot(3)
   await page.locator('.look-reset').click()
   await page.keyboard.press('Alt+Shift+L')

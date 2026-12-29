@@ -5,8 +5,6 @@ export type SidebarTab = 'outline' | 'folder' | 'recent'
 export interface Settings {
   theme: Theme
   font: Font
-  /** The size of the text, in pixels. */
-  fontSize: number
   /** The most the text may take of a wide window, in pixels. */
   textWidth: number
   sidebar: boolean
@@ -21,7 +19,6 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   theme: 'auto',
   font: 'sans',
-  fontSize: 16,
   textWidth: 800,
   sidebar: true,
   sidebarWidth: 272,
@@ -30,19 +27,13 @@ export const DEFAULTS: Settings = {
 }
 
 export const LIMITS = {
-  fontSize: { min: 12, max: 28, step: 1 },
   textWidth: { min: 480, max: 1760, step: 20 },
   sidebarWidth: { min: 220, max: 560 },
 }
 
-export type Look = Pick<Settings, 'theme' | 'font' | 'fontSize' | 'textWidth'>
+export type Look = Pick<Settings, 'theme' | 'font' | 'textWidth'>
 
-export const lookOf = ({ theme, font, fontSize, textWidth }: Look): Look => ({
-  theme,
-  font,
-  fontSize,
-  textWidth,
-})
+export const lookOf = ({ theme, font, textWidth }: Look): Look => ({ theme, font, textWidth })
 
 export const readSettings = (): Promise<Settings> =>
   chrome.storage.sync.get({ ...DEFAULTS }) as Promise<unknown> as Promise<Settings>

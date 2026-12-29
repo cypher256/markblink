@@ -66,8 +66,8 @@ export class LookPanel {
 
   /** Saves what is still waiting to be saved. */
   #save(): void {
-    const { theme, font, fontSize } = this.#look
-    if (this.#timer) void saveSettings({ theme, font, fontSize })
+    const { theme, font } = this.#look
+    if (this.#timer) void saveSettings({ theme, font })
     if (this.#cssTimer) void saveCss(this.#css)
     clearTimeout(this.#timer)
     clearTimeout(this.#cssTimer)
@@ -138,12 +138,11 @@ export class LookPanel {
     footer.append(compare, reset)
     this.element.replaceChildren(
       this.#heading('lookThisFile'),
-      this.#slider('textWidth'),
+      this.#widthSlider(),
       this.#share(),
       this.#heading('lookAllFiles'),
       this.#choice('theme', ['auto', 'light', 'dark']),
       this.#choice('font', ['sans', 'serif', 'mono']),
-      this.#slider('fontSize'),
       this.#cssEditor(),
       footer,
     )
@@ -218,21 +217,23 @@ export class LookPanel {
     return details
   }
 
-  #slider(name: 'fontSize' | 'textWidth'): HTMLElement {
+  #widthSlider(): HTMLElement {
     const label = document.createElement('label')
     label.className = 'look-slider'
     const input = document.createElement('input')
     input.type = 'range'
-    for (const [key, value] of Object.entries(LIMITS[name])) input.setAttribute(key, String(value))
-    input.value = String(this.#look[name])
+    for (const [key, value] of Object.entries(LIMITS.textWidth)) {
+      input.setAttribute(key, String(value))
+    }
+    input.value = String(this.#look.textWidth)
     const shown = document.createElement('output')
     const show = () => (shown.textContent = `${input.value}px`)
     show()
     input.addEventListener('input', () => {
       show()
-      this.#change({ [name]: Number(input.value) })
+      this.#change({ textWidth: Number(input.value) })
     })
-    label.append(text(name), input, shown)
+    label.append(text('textWidth'), input, shown)
     return label
   }
 }

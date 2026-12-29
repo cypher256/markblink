@@ -174,9 +174,6 @@
   "font_mono": {
     "message": "Mono"
   },
-  "fontSize": {
-    "message": "Text size"
-  },
   "textWidth": {
     "message": "Width"
   },

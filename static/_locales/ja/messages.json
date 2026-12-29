@@ -174,9 +174,6 @@
   "font_mono": {
     "message": "等幅"
   },
-  "fontSize": {
-    "message": "文字の大きさ"
-  },
   "textWidth": {
     "message": "本文の幅"
   },

@@ -13,7 +13,7 @@ Markblink shows .md files in Chrome in a blink, even very long ones, and your do
 FAST
 • The first text of a 100 KB document appears in about 0.15 seconds (opening a local file, Chrome 151 on a Mac).
 • The text appears first. Colors, math and diagrams follow, starting with what is on your screen.
-• Change theme, font, size and width while you look at your own text. Compare before and after with one click.
+• Change theme, font and width while you look at your own text. Compare before and after with one click.
 • Save the file in your editor, and only the changed paragraphs update. You keep your place.
 
 SAFE
@@ -47,7 +47,7 @@ Markblink は、.md ファイルを Chrome で瞬く間に表示します。と�
 速い
 • 100KB の文書を、約 0.15 秒で読み始められます（パソコンの中のファイルを Mac の Chrome 151 で開いて測定）。
 • まず本文を表示。コードの色分け、数式、図は、見えている部分から順に表示します。
-• 配色（ライト・ダーク）、字体、文字の大きさ、本文の幅を、自分の文書を見ながら変更できます。変更前の見た目と、ワンクリックで見比べられます。
+• 配色（ライト・ダーク）、字体、本文の幅を、自分の文書を見ながら変更できます。変更前の見た目と、ワンクリックで見比べられます。
 • エディターで保存すると、変更した段落だけが更新されます。読んでいる場所は動きません。
 
 安全

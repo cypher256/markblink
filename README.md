@@ -19,7 +19,7 @@ Markblink is a free, open source extension that shows Markdown files in Chrome, 
 - Changes to the theme, font and width apply instantly, so you see them on your own text.
 - When a file changes, only the edited paragraphs are updated, and you keep your place.
 
-![The panel for width, theme, font and text size, open next to the text it changes](store/images/en-3.png)
+![The panel for width, theme and font, open next to the text it changes](store/images/en-3.png)
 
 ## Safe
 
@@ -54,7 +54,7 @@ Find in page, translate, the back button and links to headings work as on any pa
 
 **Does it work with files on GitHub?** GitHub already shows them well. On a page that shows raw text, press the toolbar button to view it as Markdown, either just this once or always on that site.
 
-**Can I change how it looks?** Press <kbd>Aa</kbd> in the corner to change the theme, font, size and width, or to add your own CSS. Your CSS overrides the built-in styles, without `!important`.
+**Can I change how it looks?** Press <kbd>Aa</kbd> in the corner to change the theme, font and width, or to add your own CSS. Your CSS overrides the built-in styles, without `!important`. To make everything larger, use Chrome’s zoom.
 
 **Can my company use it?** Yes, for free. The [enterprise page](SECURITY.md) lists the permissions, why each is needed, and how to deploy Markblink across your organization.
 

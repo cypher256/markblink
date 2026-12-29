@@ -7,7 +7,7 @@ const text = `# Title\n\n${'Words to fill a line of text. '.repeat(40)}\n`
 const widthOf = (page: Page) =>
   page.locator('article p').evaluate((element) => element.getBoundingClientRect().width)
 const setWidth = (page: Page, width: number) =>
-  page.locator('.look-slider input').first().fill(String(width))
+  page.locator('.look-slider input').fill(String(width))
 
 test('each document keeps its own width and sidebar', async ({ page, context, file }) => {
   const [a, b] = [await file('a.md', text), await file('b.md', text)]
