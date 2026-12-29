@@ -60,6 +60,11 @@ export class ExtensionSettings {
     )
   }
 
+  /** Starts the extension again, which is what an update does. */
+  reload(): Promise<void> {
+    return this.call('reload', this.id)
+  }
+
   holdBackSites(): Promise<void> {
     return this.call('updateExtensionConfiguration', {
       extensionId: this.id,

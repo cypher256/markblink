@@ -34,13 +34,16 @@ export const hasPlace = () =>
 
 /** Remembers the place in this entry of the history, for the back button and for reloading. */
 export function rememberPlace(article: HTMLElement): void {
-  addEventListener('pagehide', () => {
+  const remember = () => {
     const { value: first } = blocksFrom(article, 0).next()
     const block = first ? blocksOf(article).indexOf(first) : -1
     const offset = first?.getBoundingClientRect().top ?? 0
     const markblinkPlace: Place | undefined = scrollY > 0 ? { block, offset } : undefined
     history.replaceState({ ...(history.state as object | null), markblinkPlace }, '')
-  })
+  }
+  addEventListener('pagehide', remember)
+  // A page that an update cut off from the extension is not told when it is left.
+  addEventListener('scrollend', remember)
 }
 
 /** Blocks get their real height only when they come near, which moves the ones after them. */

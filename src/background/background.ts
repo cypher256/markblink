@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION } from '../detect/detect'
 import { forgetOldLayouts } from '../layout'
 import type { RequestMessage } from '../messages'
 import { readRecent, rememberOpened } from '../recent/store'
@@ -67,7 +68,20 @@ const sync = () => {
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   sync()
   welcome(reason).catch(console.error)
+  if (reason === 'update') reopenDocuments().catch(console.error)
 })
+/**
+ * An update cuts open pages off from the extension: they no longer follow their file, and changes to
+ * the look are lost. Only this new version knows when it is ready to show them again.
+ */
+async function reopenDocuments(): Promise<void> {
+  const tabs = await chrome.tabs.query({ url: 'file:///*' })
+  const documents = tabs.filter(
+    ({ url, discarded }) => !discarded && MARKDOWN_EXTENSION.test(new URL(url!).pathname),
+  )
+  await Promise.all(documents.map(({ id }) => chrome.tabs.reload(id!)))
+}
+
 chrome.runtime.onStartup.addListener(() => {
   sync()
   remindOnce().catch(console.error)

@@ -69,3 +69,27 @@ test('returns to the same place with the back button', async ({ page, file }) =>
   await page.goBack()
   await expect(page.getByRole('link', { name: 'next' })).toBeInViewport()
 })
+
+test('opens a document again at its place after an update', async ({ page, settings, file }) => {
+  const text = (line: string) => `# A\n\n${line}\n\n${'Text.\n\n'.repeat(200)}`
+  await page.bringToFront()
+  await page.goto(await file('a.md', text('Before')))
+  await expect(page.locator('article p').first()).toHaveText('Before')
+  // The page starts to remember its place a moment after the text is there.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        scrollTo({ top: scrollY === 3000 ? 3001 : 3000, behavior: 'instant' })
+        return history.state?.markblinkPlace
+      }),
+    )
+    .toBeTruthy()
+
+  const loaded = page.waitForEvent('load')
+  await settings.reload()
+  await loaded
+  await expect.poll(() => page.evaluate(() => Math.abs(scrollY - 3000) < 5)).toBe(true)
+  // It follows the file again.
+  await file('a.md', text('After'))
+  await expect(page.locator('article p').first()).toHaveText('After')
+})
