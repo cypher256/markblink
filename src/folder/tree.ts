@@ -78,7 +78,6 @@ export class FolderTree {
       const found = await findRoot(this.#current)
       if (search !== this.#searches) return
       this.#state.root = found
-      this.#state.open = []
       this.#state.scroll = 0
     }
     await this.#draw()

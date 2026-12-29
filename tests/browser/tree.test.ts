@@ -184,3 +184,25 @@ test('opens a folder that is pressed just before the tree is drawn anew', async 
   })
   await expect(page.locator('.tree li a')).toHaveText(['guide.md', 'README.md'])
 })
+
+test('keeps the open folders while the tab shows another project', async ({ page, file }) => {
+  const root = new URL('.', await file('top.md', '# Top\n'))
+  const files = ['book/.git/HEAD', 'book/en/x.md', 'book/ja/y.md', 'other/.git/HEAD', 'other/z.md']
+  for (const name of files) {
+    const path = fileURLToPath(new URL(name, root))
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, `# ${name}\n`)
+  }
+  const book = new URL('book/ja/y.md', root).href
+  await page.goto(book)
+  await page.locator('.sidebar-tabs button').nth(1).click()
+  const documents = page.locator('.tree li a')
+  await expect(documents).toHaveText(['y.md'])
+  await page.locator('.tree summary', { hasText: 'en' }).click()
+  await expect(documents).toHaveText(['x.md', 'y.md'])
+
+  await page.goto(new URL('other/z.md', root).href)
+  await expect(documents).toHaveText(['z.md'])
+  await page.goto(book)
+  await expect(documents).toHaveText(['x.md', 'y.md'])
+})

@@ -42,7 +42,7 @@ export function rememberPlace(article: HTMLElement): void {
     history.replaceState({ ...(history.state as object | null), markblinkPlace }, '')
   }
   addEventListener('pagehide', remember)
-  // A page that an update cut off from the extension is not told when it is left.
+  // When a page is loaded again, what it writes while it is left comes too late.
   addEventListener('scrollend', remember)
 }
 
