@@ -116,3 +116,25 @@ test('goes up from the folder of a document', async ({ page, file }) => {
   await page.locator('.tree-head button').click()
   await expect(documents).toHaveText(['a.md', 'top.md'])
 })
+
+test('opens a folder that is pressed just before the tree is drawn anew', async ({
+  page,
+  file,
+}) => {
+  const root = new URL('.', await file('README.md', '# Read me\n'))
+  await mkdir(fileURLToPath(new URL('.git/', root)))
+  await mkdir(fileURLToPath(new URL('docs/', root)))
+  await writeFile(fileURLToPath(new URL('docs/guide.md', root)), '# Guide\n')
+  await page.goto(new URL('README.md', root).href)
+  const tab = page.locator('.sidebar-tabs button').nth(1)
+  await tab.click()
+  await expect(page.locator('.tree summary')).toHaveText(['docs'])
+  await page.evaluate(async () => {
+    const folder = document.querySelector<HTMLElement>('.tree summary')!
+    document.querySelectorAll<HTMLElement>('.sidebar-tabs button')[1]!.click()
+    while (folder.isConnected) await new Promise(requestAnimationFrame)
+    // Chrome tells about a press a moment later, when the old tree may be gone.
+    folder.click()
+  })
+  await expect(page.locator('.tree li a')).toHaveText(['guide.md', 'README.md'])
+})

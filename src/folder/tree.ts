@@ -148,10 +148,15 @@ export class FolderTree {
     details.append(summary)
     if (content) details.append(content)
     details.open = content !== null
+    let wasOpen = details.open
     details.addEventListener('toggle', async () => {
       const { open } = details
+      const isChange = open !== wasOpen
+      wasOpen = open
       this.#state.open = this.#state.open.filter((other) => other !== href)
       if (open) this.#state.open.push(href)
+      // The tree was drawn anew while the reader pressed this folder.
+      if (isChange && !details.isConnected) return void this.#draw()
       if (open && details.childElementCount === 1) {
         const built = await this.#buildFolder(href)
         if (details.childElementCount === 1) details.append(built)
