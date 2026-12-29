@@ -211,7 +211,7 @@
     "message": "All documents"
   },
   "layoutHelp": {
-    "message": "Markblink remembers the text width, and whether the sidebar is open, for each document. To use the same settings elsewhere:"
+    "message": "Markblink remembers the theme, the width, and whether the sidebar is open, for each document. To use the same settings elsewhere:"
   },
   "layoutFolder": {
     "message": "Apply to this folder"

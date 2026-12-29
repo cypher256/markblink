@@ -19,7 +19,7 @@ Markblink is a free, open source extension that shows Markdown files in Chrome, 
 - Changes to the theme, font and width apply instantly, so you see them on your own text.
 - When a file changes, only the edited paragraphs are updated, and you keep your place.
 
-![The panel for width, theme and font, open next to the text it changes](store/images/en-3.png)
+![The panel for theme, width and font, open next to the text it changes](store/images/en-3.png)
 
 ## Safe
 
@@ -37,7 +37,7 @@ One thing to know: if a document includes images from the web, Chrome loads them
 - A sidebar with a table of contents, a tree of your project’s Markdown files that you can filter and, if you turn it on, a list of recent files. You can pin the ones you use most. Drag its edge to change its width.
 - The Markdown source with line numbers and colors, one click away.
 - The file’s path above the text, with a link to each folder.
-- Each document remembers its own width, and whether the sidebar is open. One click applies the same settings to the whole folder or to all documents.
+- Each document remembers its own theme and width, and whether the sidebar is open. One click applies the same settings to the whole folder or to all documents.
 - Text from around the world: right-to-left languages, line breaks in Chinese and Japanese, and older encodings.
 
 ![The sidebar with the Markdown files of a project as a tree, a field to filter them, and the path of the open file above the text](store/images/en-2.png)

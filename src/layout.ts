@@ -1,9 +1,10 @@
 import { saveSettings, type Settings } from './settings'
 
 /** What suits one document but not the next, so each document keeps its own. */
-export type Layout = Pick<Settings, 'textWidth' | 'sidebar'>
+export type Layout = Pick<Settings, 'theme' | 'textWidth' | 'sidebar'>
 
-type Entry = Layout & { time: number }
+/** Version 0.1.0 saved no theme. */
+type Entry = Omit<Layout, 'theme'> & Partial<Layout> & { time: number }
 
 export interface FoundLayout {
   layout: Layout
@@ -20,8 +21,13 @@ export interface FoundLayout {
 const PREFIX = 'layout:'
 const LIMIT = 500
 
-export const layoutOf = ({ textWidth, sidebar }: Layout): Layout => ({ textWidth, sidebar })
-const isSame = (a: Layout, b: Layout) => a.textWidth === b.textWidth && a.sidebar === b.sidebar
+export const layoutOf = ({ theme, textWidth, sidebar }: Layout): Layout => ({
+  theme,
+  textWidth,
+  sidebar,
+})
+const isSame = (a: Layout, b: Layout) =>
+  a.theme === b.theme && a.textWidth === b.textWidth && a.sidebar === b.sidebar
 
 /** The keys for a document and the folders around it, the nearest first. */
 export const keysOf = (address: string) => placesOf(address).map((place) => PREFIX + codeOf(place))
@@ -35,11 +41,11 @@ export function findLayout(
   address: string,
   all: Layout,
 ): FoundLayout {
-  const [page, ...folders] = keysOf(address).map((key) => saved[key])
-  const above = folders.slice(1).find((entry) => entry)
-  const aroundFolder = layoutOf(above ?? all)
-  const around = folders[0] ? layoutOf(folders[0]) : aroundFolder
-  return { layout: page ? layoutOf(page) : around, around, aroundFolder }
+  const entries = keysOf(address).map((key) => saved[key])
+  /** Laid over each other from the outside in, so that what one lacks comes from around it. */
+  const from = (start: number) =>
+    layoutOf(Object.assign({}, all, ...entries.slice(start).toReversed()))
+  return { layout: from(0), around: from(1), aroundFolder: from(2) }
 }
 
 /** A document that looks like the ones around it needs nothing of its own, and follows them. */

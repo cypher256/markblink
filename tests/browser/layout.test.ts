@@ -65,6 +65,35 @@ test('one button uses the layout for the folder or for all', async ({ page, cont
   await expect.poll(() => widthOf(page)).toBe(600)
 })
 
+test('each document keeps its own theme, and a folder can have one', async ({ page, file }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  const [a, b] = [await file('a.md', text), await file('b.md', text)]
+  const dark = 'rgb(20, 23, 28)'
+  const background = (color: string) =>
+    expect(page.locator('body')).toHaveCSS('background-color', color)
+  await page.goto(a)
+  await expect(page.locator('article')).toBeVisible()
+  await page.keyboard.press('Alt+Shift+L')
+  await page.locator('.look-panel input[name=markblink-theme]').last().check()
+  await background(dark)
+
+  // Leaves at once, before the change would be saved on its own.
+  await page.goto(b)
+  await expect(page.locator('article')).toBeVisible()
+  await background('rgb(255, 255, 255)')
+  await page.goto(a)
+  await background(dark)
+
+  await page.keyboard.press('Alt+Shift+L')
+  await page.locator('.look-share button').first().click()
+  await page.goto(b)
+  await background(dark)
+  // The list of the files in the folder looks the same.
+  await page.goto(new URL('./', a).href)
+  await expect(page.locator('article h1')).toBeVisible()
+  await background(dark)
+})
+
 test('the edge of the sidebar can be dragged', async ({ page, context, file }) => {
   const url = await file('a.md', text)
   await page.goto(url)

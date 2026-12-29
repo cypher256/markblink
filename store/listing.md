@@ -24,7 +24,7 @@ SAFE
 COMPLETE
 • GitHub-style tables, task lists, footnotes, alerts and emoji
 • Syntax highlighting with a copy button, KaTeX math, Mermaid diagrams
-• Each document remembers its own width, and whether the sidebar is open. One click applies the current settings to a folder or to all documents
+• Each document remembers its own theme and width, and whether the sidebar is open. One click applies the current settings to a folder or to all documents
 • Sidebar with a table of contents, a tree of your Markdown files with a filter, and, if you turn it on, a list of recent files that stays on your device
 • Enlarged view for diagrams and images, printing, and saving as a single HTML file
 • Right-to-left languages, Chinese and Japanese line breaks, older encodings
@@ -58,7 +58,7 @@ Markblink は、.md ファイルを Chrome で瞬く間に表示します。と�
 主な機能
 • GitHub の表、チェック欄、脚注、注意書き、絵文字
 • コードの色分けとコピーボタン、KaTeX の数式、Mermaid の図
-• 本文の幅とサイドバーの開閉を、ファイルごとに記憶。フォルダ全体や、すべてのファイルに同じ設定を使うことも可能
+• 配色、本文の幅、サイドバーの開閉を、ファイルごとに記憶。フォルダ全体や、すべてのファイルに同じ設定を使うことも可能
 • 目次、絞り込みのできる Markdown ファイルのツリー、最近開いたファイルを、切り替えて表示できるサイドバー（最近開いたファイルは、オンにしたときだけ、端末の中に記録）
 • 図と画像の拡大、印刷、1つの HTML ファイルでの保存
 • 日本語や中国語の改行、右から左に書く言語、古い文字コード

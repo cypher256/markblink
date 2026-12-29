@@ -1,8 +1,8 @@
 import '../view/viewer.css'
 import { buildCrumbs } from '../view/crumbs'
 import { stepsTo } from '../view/location'
-import { readSettings } from '../settings'
 import { applyLook } from '../view/look'
+import { readSaved } from '../view/saved'
 import { arrangeFolder, buildFileList, type Entry } from './list'
 
 /** The rows of the list that Chrome makes for a local folder. */
@@ -39,6 +39,6 @@ function showFolder(): void {
 
 // Chrome's own list, and not a page that happens to have such an address.
 if (document.getElementById('tbody') && document.getElementById('parentDirLinkBox')) {
-  void readSettings().then(applyLook)
+  void readSaved().then(({ settings, found }) => applyLook({ ...settings, ...found.layout }))
   showFolder()
 }

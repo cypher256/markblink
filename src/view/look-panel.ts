@@ -66,8 +66,7 @@ export class LookPanel {
 
   /** Saves what is still waiting to be saved. */
   #save(): void {
-    const { theme, font } = this.#look
-    if (this.#timer) void saveSettings({ theme, font })
+    if (this.#timer) void saveSettings({ font: this.#look.font })
     if (this.#cssTimer) void saveCss(this.#css)
     clearTimeout(this.#timer)
     clearTimeout(this.#cssTimer)
@@ -93,13 +92,13 @@ export class LookPanel {
     this.#look = { ...this.#look, ...changes }
     this.#compare.disabled = false
     this.#show(false)
-    const { textWidth, ...others } = changes
-    if (textWidth !== undefined) {
-      this.layout.change({ textWidth })
+    const { font, ...layout } = changes
+    if (Object.keys(layout).length > 0) {
+      this.layout.change(layout)
       this.layoutChanged()
     }
-    if (Object.keys(others).length === 0) return
-    // Dragging makes many changes, and Chrome limits how often synced settings are saved.
+    if (font === undefined) return
+    // Chrome limits how often synced settings are saved.
     clearTimeout(this.#timer)
     this.#timer = window.setTimeout(() => this.#save(), 400)
   }
@@ -138,10 +137,10 @@ export class LookPanel {
     footer.append(compare, reset)
     this.element.replaceChildren(
       this.#heading('lookThisFile'),
+      this.#choice('theme', ['auto', 'light', 'dark']),
       this.#widthSlider(),
       this.#share(),
       this.#heading('lookAllFiles'),
-      this.#choice('theme', ['auto', 'light', 'dark']),
       this.#choice('font', ['sans', 'serif', 'mono']),
       this.#cssEditor(),
       footer,
