@@ -105,6 +105,44 @@ test('takes a filter that is typed before the tree is there', async ({ page, fil
   await expect(page.locator('.tree li a').first()).toHaveText('other.md')
 })
 
+test('keeps the filter for the documents it finds, and drops it for others', async ({
+  page,
+  file,
+}) => {
+  await file('note 1.md', '# One\n')
+  await file('note 2.md', '# Two\n')
+  const other = await file('other.md', '# Other\n')
+  // The top of a project, so that the tree goes no further up.
+  await mkdir(fileURLToPath(new URL('.git', other)))
+  await page.goto(other)
+  await page.locator('.sidebar-tabs button').nth(1).click()
+  const tree = page.locator('.tree')
+  const filter = tree.getByRole('searchbox')
+  await expect(tree.locator('li a')).toHaveCount(3)
+  await filter.fill('note')
+  await page.reload()
+  await expect(filter).toHaveValue('note')
+  for (const [name, title] of [
+    ['note 1.md', 'One'],
+    ['note 2.md', 'Two'],
+  ] as const) {
+    await tree.locator('li a', { hasText: name }).click()
+    await expect(page.locator('h1')).toHaveText(title)
+    await expect(filter).toHaveValue('note')
+    await expect(tree.locator('li a')).toHaveCount(2)
+  }
+  // Going back is part of the same search, even to a document that the filter hides.
+  await page.goBack()
+  await page.goBack()
+  await expect(page.locator('h1')).toHaveText('Other')
+  await expect(filter).toHaveValue('note')
+  await page.goForward()
+  await expect(page.locator('h1')).toHaveText('One')
+  await page.goto(other)
+  await expect(filter).toHaveValue('')
+  await expect(tree.locator('[aria-current]')).toHaveText('other.md')
+})
+
 test('goes up from the folder of a document', async ({ page, file }) => {
   const root = new URL('.', await file('top.md', '# Top\n'))
   await mkdir(fileURLToPath(new URL('sub/.git', root)), { recursive: true })

@@ -41,6 +41,7 @@ export class FolderTree {
     this.#filter.type = 'search'
     this.#filter.placeholder = text('treeFilter')
     this.#filter.setAttribute('aria-label', text('treeFilter'))
+    if (this.#isElsewhere()) this.#state.filter = ''
     this.#filter.value = this.#state.filter
     this.#filter.addEventListener('input', () => {
       this.#state.filter = this.#filter.value
@@ -53,6 +54,19 @@ export class FolderTree {
       if (this.element.isConnected) this.#state.scroll = this.element.parentElement!.scrollTop
       writeState(this.#state)
     })
+  }
+
+  /**
+   * The filter stays while the reader opens one of its documents after the other. It has done its
+   * work when the tab goes on to a document that it would hide.
+   */
+  #isElsewhere(): boolean {
+    const { root, filter } = this.#state
+    const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+    if (navigation!.type !== 'navigate') return false
+    return (
+      !root || !this.#current.startsWith(root) || !isFound(this.#current, root, wordsOf(filter))
+    )
   }
 
   /** Reads the folders again, because they change on their own. */
@@ -93,7 +107,7 @@ export class FolderTree {
     const turn = ++this.#turn
     const root = this.#state.root!
     this.#drawHead(root)
-    const words = normalize(this.#filter.value).split(/\s+/).filter(Boolean)
+    const words = wordsOf(this.#filter.value)
     if (words.length > 0) return this.#search(root, words, turn)
     const list = await this.#buildFolder(root)
     if (turn !== this.#turn) return
@@ -241,8 +255,7 @@ export class FolderTree {
       return [row]
     })
     for (const { name, href } of content.documents) {
-      const path = normalize(decode(href.slice(root.length)))
-      if (words.every((word) => path.includes(word))) rows.push(this.#buildDocument(name, href))
+      if (isFound(href, root, words)) rows.push(this.#buildDocument(name, href))
     }
     if (rows.length === 0) return null
     const list = document.createElement('ul')
@@ -254,6 +267,14 @@ export class FolderTree {
 
 /** File names on a Mac can hold letters and their marks apart, unlike what a keyboard types. */
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase()
+
+const wordsOf = (filter: string) => normalize(filter).split(/\s+/).filter(Boolean)
+
+/** Whether every word is somewhere in the path below the top of the tree. */
+function isFound(address: string, root: string, words: string[]): boolean {
+  const path = normalize(decode(address.slice(root.length)))
+  return words.every((word) => path.includes(word))
+}
 
 const nameOf = (folder: string) => stepsTo(folder).at(-1)!.name
 
