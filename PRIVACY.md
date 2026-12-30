@@ -9,8 +9,8 @@ Markblink shows Markdown documents on your device. **It never sends your documen
 ## What it reads
 
 - The documents you open, to show them. It can read local files only if you turn on “Allow access to file URLs”, and web pages only if you allow the site or press the toolbar button on the page.
-- The names of files and folders around a local document, when you open the folder tree in the sidebar, change the width of the sidebar, or use your settings for the whole tree. To find your project, Markblink looks in the document’s folder and up to eight folders above it. It also reads the folders you open in the tree. When you type in the search field, it looks through the folders inside the one at the top of the tree.
-- The text of the Markdown files in those folders, when you type in the search field. Markblink keeps this text only in memory, so that the next search is fast, and never saves it. Chrome clears it when Markblink has had nothing to do for a while.
+- The names of files and folders around a local document, when you open the folder tree in the sidebar, change the width of the sidebar, or use your settings for the whole tree. To find your project, Markblink looks in the document’s folder and up to eight folders above it. It also reads the folders you open in the tree. When you type in the search field, or open the list of links to a document, it looks through the folders inside the one at the top of the tree.
+- The text of the Markdown files in those folders, when you type in the search field, and for as long as you keep the list of links to a document open. Markblink keeps this text only in memory, so that the next search is fast, and never saves it. Chrome clears it when Markblink has had nothing to do for a while.
 - Other files in the tree, such as images and code, when you open them there. A web page (HTML file) runs in a frame just as it does when Chrome opens it, so it may load things from the web.
 - Local images in a document, when you save it as HTML.
 
@@ -48,8 +48,8 @@ Markblink は、Markdown の文書を端末の中で表示します。**文書�
 ## 読み取る情報
 
 - 表示するために、開いた文書を読みます。ローカルのファイルは、「ファイルの URL へのアクセスを許可する」をオンにしたときだけ読みます。Web のページは、そのサイトを許可したときか、ツールバーのボタンを押したときだけ読みます。
-- サイドバーでフォルダのツリーを開くと、フォルダの中のファイルとフォルダの名前を読みます。サイドバーの幅を変えたときと、設定をツリー全体に使うときは、プロジェクトのフォルダを探します。プロジェクトのフォルダを探すときは、文書のあるフォルダと、その上の最大8つのフォルダの一覧を読みます。ツリーで開いたフォルダの一覧も読みます。検索の文字を入力したときは、ツリーの一番上に表示しているフォルダの中を、下の階層まで調べます。
-- 検索の文字を入力したときは、そのフォルダの中にある Markdown ファイルの本文も読みます。読んだ本文は、次の検索を速くするためにメモリにだけ置き、保存しません。Markblink がしばらく動いていないと、Chrome が消します。
+- サイドバーでフォルダのツリーを開くと、フォルダの中のファイルとフォルダの名前を読みます。サイドバーの幅を変えたときと、設定をツリー全体に使うときは、プロジェクトのフォルダを探します。プロジェクトのフォルダを探すときは、文書のあるフォルダと、その上の最大8つのフォルダの一覧を読みます。ツリーで開いたフォルダの一覧も読みます。検索の文字を入力したときと、「この文書へのリンク」の一覧を開いているときは、ツリーの一番上に表示しているフォルダの中を、下の階層まで調べます。
+- 検索の文字を入力したときと、「この文書へのリンク」の一覧を開いているときは、そのフォルダの中にある Markdown ファイルの本文も読みます。読んだ本文は、次の検索を速くするためにメモリにだけ置き、保存しません。Markblink がしばらく動いていないと、Chrome が消します。
 - ツリーで画像やコードなどのファイルを開くと、そのファイルを読みます。Web ページ（HTML ファイル）は、Chrome で直接開いたときと同じように動くので、Web から何かを読み込むことがあります。
 - HTML で保存するときに、文書の中のローカルの画像を読みます。
 

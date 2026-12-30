@@ -265,6 +265,9 @@
   "sidebarWidth": {
     "message": "Drag to change the width"
   },
+  "backlinks": {
+    "message": "Links to this document"
+  },
   "treeFilter": {
     "message": "Search Markdown names and text"
   },

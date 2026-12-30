@@ -91,8 +91,8 @@ export class DocumentView {
     )
     this.#sidebar = new Sidebar(
       this.article,
-      settings.tab,
-      (tab) => void saveSettings({ tab }),
+      settings,
+      (changes) => void saveSettings(changes),
       (goal) => (goal ? void this.reach(goal) : this.#found.clear()),
       (url) => this.#openFile(url),
     )
@@ -271,6 +271,7 @@ export class DocumentView {
     root.toggleAttribute('data-sidebar', open)
     this.#toolbar.setPressed('sidebar', open)
     if (open) this.#sidebar.show()
+    else this.#sidebar.hide()
     if (!save) return
     this.#layout.change({ sidebar: open })
     this.#keepSidebar()

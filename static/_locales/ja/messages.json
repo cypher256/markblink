@@ -265,6 +265,9 @@
   "sidebarWidth": {
     "message": "ドラッグで幅を変更"
   },
+  "backlinks": {
+    "message": "この文書へのリンク"
+  },
   "treeFilter": {
     "message": "Markdown の名前と本文を検索"
   },

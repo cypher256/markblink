@@ -771,15 +771,6 @@
       }
     }
 
-    & p {
-      margin: 0 0 0.4rem;
-      padding-inline-start: 0.6rem;
-
-      &:empty {
-        display: none;
-      }
-    }
-
     & li {
       content-visibility: auto;
       contain-intrinsic-size: auto 1.8rem;
@@ -842,43 +833,69 @@
       }
     }
 
-    & .hits {
-      margin-inline-start: 1.05rem;
-      font-size: 0.8125rem;
-
-      & a {
-        overflow: hidden;
-        padding: 0.1em 0.5em;
-        border-radius: 0.4em;
-        color: var(--muted);
-        text-decoration: none;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-
-        &::before {
-          content: none;
-        }
-
-        &:hover {
-          background: var(--surface);
-          color: var(--text);
-        }
-      }
-
-      & mark {
-        background: var(--mark);
-        color: var(--text);
-      }
-
-      & p {
-        padding-inline-start: 0.5em;
-      }
-    }
-
     & details > :not(summary) {
       margin-inline-start: 0.85rem;
       padding-inline-start: 0.35rem;
       border-inline-start: 1px solid var(--border);
+    }
+  }
+
+  .backlinks {
+    margin-block-start: 0.8rem;
+    padding-block-start: 0.6rem;
+    border-block-start: 1px solid var(--border);
+
+    & summary {
+      padding: 0.3em 0.6em;
+      cursor: pointer;
+    }
+
+    & .files a {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  :is(.tree, .backlinks) p {
+    margin: 0 0 0.4rem;
+    padding-inline-start: 0.6rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .sidebar .hits {
+    margin-inline-start: 1.05rem;
+    font-size: 0.8125rem;
+
+    & a {
+      overflow: hidden;
+      padding: 0.1em 0.5em;
+      border-radius: 0.4em;
+      color: var(--muted);
+      text-decoration: none;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &::before {
+        content: none;
+      }
+
+      &:hover {
+        background: var(--surface);
+        color: var(--text);
+      }
+    }
+
+    & mark {
+      background: var(--mark);
+      color: var(--text);
+    }
+
+    & p {
+      padding-inline-start: 0.5em;
     }
   }
 

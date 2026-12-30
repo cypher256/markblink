@@ -11,6 +11,8 @@ export interface Settings {
   /** In pixels. */
   sidebarWidth: number
   tab: SidebarTab
+  /** Whether the list of links to the document is open. */
+  backlinks: boolean
   /** Whether opened documents are kept in the list of recent files. Only the reader turns it on. */
   recent: boolean
 }
@@ -23,6 +25,7 @@ export const DEFAULTS: Settings = {
   sidebar: true,
   sidebarWidth: 300,
   tab: 'outline',
+  backlinks: false,
   recent: false,
 }
 

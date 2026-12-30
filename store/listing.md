@@ -27,6 +27,7 @@ COMPLETE
 • GitHub-style tables, task lists, footnotes, alerts and emoji
 • Syntax highlighting with a copy button, KaTeX math, Mermaid diagrams
 • Each document remembers its own theme and text width, and whether the sidebar is open. One click applies the current settings to a folder, to the whole tree or to all projects. The width of the sidebar is remembered for each project
+• Links to the document you are reading, from all over the project
 • Sidebar with a table of contents, a tree of your Markdown files, and, if you turn it on, a list of recent files that stays on your device
 • Other files of a project beside the tree: images, code, web pages, PDF, audio and video
 • Enlarged view for diagrams and images, printing, and saving as a single HTML file
@@ -64,6 +65,7 @@ Markdown（マークダウン）の .md ファイルを Chrome で開けば、�
 • GitHub の表、チェック欄、脚注、注意書き、絵文字
 • コードの色分けとコピーボタン、KaTeX の数式、Mermaid の図
 • 配色、本文の幅、サイドバーの開閉を、ファイルごとに記憶。フォルダ、ツリー全体、すべてのプロジェクトに同じ設定を使うことも可能。サイドバーの幅は、プロジェクトごとに記憶
+• 読んでいる文書へリンクしている行を、プロジェクトの中から探して一覧に表示
 • 目次、Markdown ファイルのツリー、最近開いたファイルを、切り替えて表示できるサイドバー（最近開いたファイルは、オンにしたときだけ、端末の中に記録）
 • ツリーを残したまま、画像、コード、Web ページ、PDF、音声、動画も右側に表示
 • 図と画像の拡大、印刷、1つの HTML ファイルでの保存

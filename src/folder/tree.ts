@@ -3,18 +3,11 @@ import { stepsTo } from '../view/location'
 import { decode } from '../view/decode'
 import { type Goal, leaveGoal } from '../view/goal'
 import { ariaKeys, nameKeys } from '../view/keys'
+import { buildHits, isForAnotherTab } from './hits'
 import { arrangeFolder, compare, type Entry, type FolderList, parseFolder } from './list'
 import { findRoot } from './root'
 import { isInTree, readState, writeState } from './tree-state'
-import {
-  type Found,
-  type Hit,
-  type Query,
-  type Results,
-  SEARCH,
-  wordsNotIn,
-  wordsOf,
-} from './search'
+import { type Found, type Query, type Results, SEARCH, wordsNotIn, wordsOf } from './search'
 
 const text = (name: string, value?: string | string[]) => chrome.i18n.getMessage(name, value)
 
@@ -563,40 +556,14 @@ export class FolderTree {
     }
     const byAddress = new Map(documents.map((one) => [one.href, one]))
     for (const [href, name] of inOrder([...byAddress.keys()])) {
-      const { hits, more } = byAddress.get(href)!
+      const one = byAddress.get(href)!
       const row = this.#buildDocument(name, href)
       this.#lead(row.querySelector('a')!, { href, words })
-      if (hits.length > 0) row.append(this.#buildHits(href, words, hits, more))
+      if (one.hits.length > 0)
+        row.append(buildHits(one, words, (link, goal) => this.#lead(link, goal)))
       list.append(row)
     }
     return list
-  }
-
-  #buildHits(href: string, words: string[], hits: Hit[], more: number): HTMLElement {
-    const box = document.createElement('div')
-    box.className = 'hits'
-    for (const { line, text, marks } of hits) {
-      const link = document.createElement('a')
-      link.href = href
-      link.title = text
-      link.dir = 'auto'
-      let end = 0
-      for (const [from, to] of marks) {
-        const mark = document.createElement('mark')
-        mark.textContent = text.slice(from, to)
-        link.append(text.slice(end, from), mark)
-        end = to
-      }
-      link.append(text.slice(end))
-      this.#lead(link, { href, words, line })
-      box.append(link)
-    }
-    if (more > 0) {
-      const rest = document.createElement('p')
-      rest.textContent = text('treeMore', String(more))
-      box.append(rest)
-    }
-    return box
   }
 
   /** Lets a link go to what was found in its document. */
@@ -614,9 +581,6 @@ export class FolderTree {
     })
   }
 }
-
-const isForAnotherTab = (event: MouseEvent) =>
-  event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
 
 const nameOf = (folder: string) => stepsTo(folder).at(-1)!.name
 

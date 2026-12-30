@@ -101,8 +101,8 @@ test('works with the keyboard alone', async ({ page, file }) => {
   await page.goto(await file('a.md', '---\na: 1\n---\n\n[link](#end)\n\n## End\n'))
   await expect(page.locator('article')).toBeVisible()
   // The buttons and the sidebar come first.
-  const focused = () => page.evaluate(() => document.activeElement?.tagName)
-  for (let i = 0; i < 20 && (await focused()) !== 'SUMMARY'; i++) await page.keyboard.press('Tab')
+  const isInArticle = () => page.evaluate(() => !!document.activeElement?.closest('article'))
+  for (let i = 0; i < 30 && !(await isInArticle()); i++) await page.keyboard.press('Tab')
   await expect(page.locator('article summary')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('article details')).toHaveAttribute('open')

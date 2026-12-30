@@ -1,4 +1,5 @@
 import { arrangeFolder, type Entry, parseFolder } from '../folder/list'
+import { findLinks } from '../folder/links'
 import { type Found, findIn, type Query, type Results } from '../folder/search'
 import { decode, readFolder } from '../source/file'
 
@@ -32,7 +33,8 @@ export function answerSearch(port: Port): void {
   if (!port.sender?.url?.startsWith('file:')) return
   const search = new Search((results) => port.postMessage(results))
   port.onMessage.addListener((query: Query) => {
-    if (query.root.startsWith('file:///') && query.words.length > 0) search.ask(query)
+    const isQuestion = Boolean(query.target) || query.words.length > 0
+    if (query.root.startsWith('file:///') && isQuestion) search.ask(query)
   })
   port.onDisconnect.addListener(() => search.stop())
 }
@@ -67,8 +69,8 @@ class Search {
   }
 
   #look(href: string, text: string): void {
-    const { root, words } = this.#query!
-    const found = findIn(href, root, text, words)
+    const { root, words, target } = this.#query!
+    const found = target ? findLinks(href, text, target) : findIn(href, root, text, words)
     if (found) this.#found.set(href, found)
     else this.#found.delete(href)
   }

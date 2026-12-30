@@ -1,9 +1,10 @@
 import { FolderTree } from '../../folder/tree'
 import { request } from '../../messages'
 import { showRecent } from '../../recent/list'
-import type { SidebarTab } from '../../settings'
+import type { Settings, SidebarTab } from '../../settings'
 import type { Goal } from '../goal'
 import { isSandboxed } from '../location'
+import { Backlinks } from './backlinks'
 import { Outline } from './outline'
 
 /** Not `chrome.runtime.id`, which is another one when the extension is built from source. */
@@ -32,13 +33,14 @@ export class Sidebar {
   readonly #tree: FolderTree
   readonly #recent = document.createElement('div')
   readonly #outline: Outline
+  readonly #backlinks: Backlinks
   readonly #buttons = new Map<SidebarTab, HTMLButtonElement>()
   #tab: SidebarTab
 
   constructor(
     private readonly article: HTMLElement,
-    tab: SidebarTab,
-    private readonly chosen: (tab: SidebarTab) => void,
+    { tab, backlinks }: Settings,
+    private readonly changed: (changes: Partial<Settings>) => void,
     /** Goes to a place in this document, or ends the search when there is none. */
     reach: (goal: Goal | null) => void,
     /** Shows a file that is not Markdown, or this document again. */
@@ -46,6 +48,11 @@ export class Sidebar {
   ) {
     this.#tree = new FolderTree(reach, openFile)
     this.#outline = new Outline(article)
+    this.#backlinks = new Backlinks(
+      backlinks,
+      () => this.top(),
+      (backlinks) => changed({ backlinks }),
+    )
     this.#tab = TABS.includes(tab) ? tab : 'outline'
     this.element.className = 'sidebar ui'
     this.element.id = 'markblink-sidebar'
@@ -93,7 +100,7 @@ export class Sidebar {
   #choose(tab: SidebarTab): void {
     this.#tab = tab
     this.show()
-    this.chosen(tab)
+    this.changed({ tab })
   }
 
   updateOutline(): void {
@@ -104,11 +111,12 @@ export class Sidebar {
   show(): void {
     for (const [name, button] of this.#buttons) button.ariaPressed = String(name === this.#tab)
     const panels = {
-      outline: this.#outline.element,
-      folder: this.#tree.element,
-      recent: this.#recent,
+      outline: [this.#outline.element, ...(isLocal ? [this.#backlinks.element] : [])],
+      folder: [this.#tree.element],
+      recent: [this.#recent],
     }
-    this.#panel.replaceChildren(panels[this.#tab])
+    this.#panel.replaceChildren(...panels[this.#tab])
+    void this.#backlinks.look()
     if (this.#tab === 'folder') void this.#tree.show()
     if (this.#tab === 'recent')
       void showRecent(
@@ -116,5 +124,10 @@ export class Sidebar {
         (url) => request('open', { url }),
         () => request('opened', { title: this.article.dataset.title! }),
       )
+  }
+
+  /** Nobody waits any longer for what is still being looked for. */
+  hide(): void {
+    void this.#backlinks.look()
   }
 }

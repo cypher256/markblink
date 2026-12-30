@@ -8,6 +8,8 @@ export interface Query {
   /** The folder to search, with everything in it. */
   root: string
   words: string[]
+  /** Look for links to this document, and not for the words. */
+  target?: string
   /** Look for changed files, too, and not only for other words. */
   again: boolean
 }
@@ -19,6 +21,8 @@ export interface Hit {
   text: string
   /** Where the words are in the text: start and end. */
   marks: [number, number][]
+  /** What to look for in the document, when it differs from line to line. */
+  words?: string[]
 }
 
 export interface Found {
@@ -39,7 +43,7 @@ export interface Results {
 }
 
 /** So many lines are shown for a document. */
-const LINES = 5
+export const LINES = 5
 const LENGTH = 160
 /** How much of a line to show before the first word, in narrow letters. So is the sidebar. */
 const BEFORE = 12
@@ -124,7 +128,7 @@ function startOf(line: string, word: number): number {
 }
 
 /** The part of a line around the first word. */
-function cut(line: string, words: RegExp): Pick<Hit, 'text' | 'marks'> {
+export function cut(line: string, words: RegExp): Pick<Hit, 'text' | 'marks'> {
   const whole = line.trim()
   const from = startOf(whole, whole.search(words))
   const text = (from > 0 ? '…' : '') + whole.slice(from, from + LENGTH)
