@@ -12,6 +12,8 @@ export interface State {
   goal?: string
   /** What the tree was drawn from, so that the next page has it at once. */
   lists?: [folder: string, list: FolderList][]
+  /** The documents in it that have changed since the reader read them, and when they did. */
+  changed?: [href: string, time: number][]
   /** The same for what was found. */
   drawn?: string
 }
@@ -34,6 +36,10 @@ export function readState(): State {
     if (typeof saved.scroll === 'number') state.scroll = saved.scroll
     if (Array.isArray(saved.open)) state.open = saved.open.map(String)
     if (Array.isArray(saved.lists)) state.lists = saved.lists
+    state.changed = saved.changed?.map(([href, time]) => [
+      new URL(href).href,
+      new Date(time).getTime() || 0,
+    ])
   } catch {
     // The tree starts anew.
   }
@@ -46,10 +52,15 @@ export function writeState(state: State): void {
     if (text.length > LIMIT) {
       delete state.lists
       delete state.drawn
+      delete state.changed
       text = JSON.stringify(state)
     }
     // The lists are only there to be quick.
-    keepForTab(KEY, text, JSON.stringify({ ...state, lists: undefined, drawn: undefined }))
+    keepForTab(
+      KEY,
+      text,
+      JSON.stringify({ ...state, lists: undefined, changed: undefined, drawn: undefined }),
+    )
   } catch {
     // The page may not store anything. The tree then starts anew.
   }

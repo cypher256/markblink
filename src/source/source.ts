@@ -23,16 +23,19 @@ export async function readSource(): Promise<string> {
 const INTERVAL = 700
 
 interface Watcher {
+  /** The reader has come to the page, for the first time or again. */
+  shown: () => Promise<void>
   /** The local file was saved with another text. */
-  changed: (text: string) => unknown
-  /** The file is still as it was at the last look. */
-  paused: () => void
+  changed: (text: string, modified: string | null) => unknown
+  /** The page has looked at the file. `isSame` when it is still as it was at the look before. */
+  looked: (modified: string | null, isSame: boolean) => void
 }
 
-export function watchSource(text: string, { changed, paused }: Watcher): void {
+export function watchSource(text: string, { shown, changed, looked }: Watcher): void {
   if (!isLocal) return
   let modified: string | null = null
   let timer = 0
+  let isFirst = true
 
   const check = async () => {
     clearTimeout(timer)
@@ -48,13 +51,19 @@ export function watchSource(text: string, { changed, paused }: Watcher): void {
       isWritten = next !== null && (next !== '' || now === modified)
       if (next !== null && isWritten) {
         modified = now
-        if (next !== text) await changed((text = next))
+        if (next !== text) await changed((text = next), now)
       }
     }
-    if (isWritten && text === before) paused()
+    if (isWritten && text === before) looked(now, !isFirst)
+    isFirst = false
     clearTimeout(timer)
     timer = window.setTimeout(check, INTERVAL)
   }
-  document.addEventListener('visibilitychange', check)
-  void check()
+  const come = async () => {
+    if (document.hidden) return
+    await shown()
+    await check()
+  }
+  document.addEventListener('visibilitychange', come)
+  void come()
 }

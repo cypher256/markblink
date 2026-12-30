@@ -23,8 +23,9 @@ async function start(): Promise<void> {
     rememberPlace(view.article)
     void request('opened', { title: view.article.dataset.title! })
     watchSource(text, {
-      changed: (text) => view.change(text),
-      paused: () => view.pause(),
+      shown: () => view.compare(),
+      changed: (text, modified) => view.change(text, modified),
+      looked: (modified, isSame) => view.look(modified, isSame),
     })
   } finally {
     showPage()

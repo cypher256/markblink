@@ -238,8 +238,44 @@
       }
     }
   },
+  "changesUnseen": {
+    "message": "Changes: $COUNT$ ($UNSEEN$ unseen)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "unseen": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousChange": {
+    "message": "Go to the previous change"
+  },
   "nextChange": {
     "message": "Go to the next change"
+  },
+  "markRead": {
+    "message": "Mark as read"
+  },
+  "readAndChangedAt": {
+    "message": "Read $READ$ · changed $CHANGED$",
+    "placeholders": {
+      "read": {
+        "content": "$1"
+      },
+      "changed": {
+        "content": "$2"
+      }
+    }
+  },
+  "changedAt": {
+    "message": "Changed $CHANGED$",
+    "placeholders": {
+      "changed": {
+        "content": "$1"
+      }
+    }
   },
   "ownCss": {
     "message": "Your own CSS"

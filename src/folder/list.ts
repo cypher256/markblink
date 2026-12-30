@@ -4,6 +4,8 @@ export interface Entry {
   name: string
   href: string
   folder: boolean
+  /** When a file was last changed. */
+  time?: number
   /** In bytes. */
   size?: number
   /** The size and the time of a file. Without one, the file may still be changing. */
@@ -42,7 +44,7 @@ export function parseFolder(html: string, base: string): Entry[] {
       name: JSON.parse(name!) as string,
       href: new URL(`./${JSON.parse(address!)}${folder === '1' ? '/' : ''}`, base).href,
       folder: folder === '1',
-      ...(folder === '0' && { size: Number(size) }),
+      ...(folder === '0' && { size: Number(size), time: Number(time) * 1000 }),
       // Times have whole seconds, so a file that was just saved may change again unnoticed.
       ...(folder === '0' && Date.now() / 1000 - Number(time) > 3 && { stamp: `${size} ${time}` }),
     }))

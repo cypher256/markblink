@@ -41,7 +41,9 @@ To open a file in your editor instead, right-click the file and choose your edit
 
 Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page follows in about a second. You never have to reload.
 
-- **See what changed.** A line marks each new paragraph, list item and table row, and a button takes you to changes off the screen.
+- **See what changed.** A line marks each new paragraph, list item and table row, and buttons at the top take you from one change to the next.
+- **See what changed while you were away.** Reload a file, or close it and open it again: the parts that are new since you last read it are marked, and you see when that was. Markblink remembers this until you close the browser.
+- **See which files changed.** In the folder tree, a dot marks each document that has changed since you last read it. A closed folder also shows a dot if a document in it has changed.
 - **Keep your place.** Only the changed parts are updated, so the text you are reading does not move.
 - **Search results follow, too.** Search all Markdown files of a project by name and text. While the results are on the screen, Markblink checks the files again about every 10 seconds, and less often in very large folders.
 
@@ -96,6 +98,9 @@ Find in page, translate, the back button and links to headings work as on any pa
 | <kbd>Alt+Shift+L</kbd>  | <kbd>⌥⇧L</kbd> | Open the settings                |
 | <kbd>Alt+Shift+U</kbd>  | <kbd>⌥⇧U</kbd> | Show the source                  |
 | <kbd>Alt+Shift+H</kbd>  | <kbd>⌥⇧H</kbd> | Save as HTML                     |
+| <kbd>Alt+Shift+N</kbd>  | <kbd>⌥⇧N</kbd> | Go to the next change            |
+| <kbd>Alt+Shift+P</kbd>  | <kbd>⌥⇧P</kbd> | Go to the previous change        |
+| <kbd>Alt+Shift+R</kbd>  | <kbd>⌥⇧R</kbd> | Mark all changes as read         |
 
 ## Build it from source
 

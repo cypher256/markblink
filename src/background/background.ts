@@ -6,6 +6,7 @@ import { readRecent, rememberOpened } from '../recent/store'
 import { readFile, readFolder, readModified, readPicture, readText } from '../source/file'
 import { SEARCH } from '../folder/search'
 import { keepSearch, readPastSearches } from './past-searches'
+import { findChanged, keepReading, recallReading, startReading } from './readings'
 import { answerSaved, isSaved, saveFile } from './save'
 import { answerSearch } from './search'
 import { syncSites } from './sites'
@@ -57,6 +58,15 @@ async function answer(
       return true
     case 'recall':
       return tab.incognito ? {} : recallTab(tab.id)
+    case 'keepReading':
+      if (!tab.incognito && url.startsWith('file:')) await keepReading(url, message.reading)
+      return true
+    case 'recallReading':
+      return tab.incognito || !url.startsWith('file:') ? null : recallReading(url)
+    case 'changed': {
+      const isLocal = url.startsWith('file:') && message.root.startsWith('file:///')
+      return tab.incognito || !isLocal ? [] : findChanged(message.root)
+    }
     case 'open':
       if (!(await readRecent()).some((file) => file.url === message.url)) return null
       await chrome.tabs.update(tab.id, { url: message.url })
@@ -119,6 +129,8 @@ chrome.runtime.onStartup.addListener(() => {
 })
 chrome.permissions.onAdded.addListener(sync)
 chrome.permissions.onRemoved.addListener(sync)
+
+startReading().catch(console.error)
 
 // Chrome forgets the mark when it closes or reloads the extension, so it is set at every start.
 markMissingAccess().catch(console.error)

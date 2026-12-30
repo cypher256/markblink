@@ -1,6 +1,21 @@
 import type { PartName } from './parts'
 
 /**
+ * How far a document was read. It holds no text, only a code for each passage: a paragraph, an item
+ * of a list, or a row of a table.
+ */
+export interface Reading {
+  /** What the reader knows. */
+  known: string[]
+  /** What has changed since then and was on the screen. */
+  seen: string[]
+  /** There was no other change. */
+  isDone: boolean
+  /** When there was last nothing left to see. */
+  time: number
+}
+
+/**
  * What a page can ask the background for. Each request acts for the page that sends it, and is
  * answered with `null` when it fails.
  */
@@ -34,6 +49,12 @@ export interface Requests {
   keep: { input: { key: string; text: string | null }; output: true }
   /** What the tab remembered. */
   recall: { input: object; output: Record<string, string> }
+  /** Keep how far the local file in the page was read. */
+  keepReading: { input: { reading: Reading }; output: true }
+  /** How far the local file in the page was read, in any tab. */
+  recallReading: { input: {}; output: Reading | null }
+  /** The documents below a folder that have changed since they were read, and when they did. */
+  changed: { input: { root: string }; output: [href: string, time: number][] }
   /** Open a document from the list of recent files. */
   open: { input: { url: string }; output: true }
   /** Remember the page in the list of recent files. */

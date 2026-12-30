@@ -238,8 +238,44 @@
       }
     }
   },
+  "changesUnseen": {
+    "message": "変更 $COUNT$ 件（未読 $UNSEEN$ 件）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "unseen": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousChange": {
+    "message": "前の変更へ移動"
+  },
   "nextChange": {
     "message": "次の変更へ移動"
+  },
+  "markRead": {
+    "message": "既読にする"
+  },
+  "readAndChangedAt": {
+    "message": "既読 $READ$ ・ 更新 $CHANGED$",
+    "placeholders": {
+      "read": {
+        "content": "$1"
+      },
+      "changed": {
+        "content": "$2"
+      }
+    }
+  },
+  "changedAt": {
+    "message": "更新 $CHANGED$",
+    "placeholders": {
+      "changed": {
+        "content": "$1"
+      }
+    }
   },
   "ownCss": {
     "message": "自分の CSS"

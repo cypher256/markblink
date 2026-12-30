@@ -239,7 +239,7 @@ test('brings back earlier searches with the arrow keys', async ({ page, context,
       Object.keys(await chrome.storage.session.get(null)).filter((key) => !key.startsWith('tab:')),
       JSON.stringify(await chrome.storage.local.get(null)).includes('cherry'),
     ])
-  expect(kept).toEqual([['searches'], false])
+  expect(kept).toEqual([['read-times', 'searches'], false])
 })
 
 test('remembers a search when the reader stops writing', async ({ page, context, file }) => {

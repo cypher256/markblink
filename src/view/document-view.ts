@@ -46,7 +46,6 @@ export class DocumentView {
   /** Where the reader was in the document when another file took its place. */
   #top = 0
   readonly #blocks = new BlockList(this.article)
-  readonly #changes = new Changes(this.article)
   readonly #sidebar: Sidebar
   readonly #found = new FoundText(this.article)
   readonly #enhancer = new Enhancer(this.article, (blocks) => this.#found.mark(blocks))
@@ -65,10 +64,37 @@ export class DocumentView {
       side: 'start',
       run: () => this.#openSidebar(),
     },
+    {
+      icon: 'previous',
+      label: 'previousChange',
+      key: 'P',
+      side: 'changes',
+      run: () => this.#changes.go(-1),
+    },
+    {
+      icon: 'next',
+      label: 'nextChange',
+      key: 'N',
+      side: 'changes',
+      run: () => this.#changes.go(1),
+    },
+    {
+      icon: 'check',
+      label: 'markRead',
+      key: 'R',
+      side: 'changes',
+      run: () => this.#changes.finish(),
+    },
     { icon: 'look', label: 'look', key: 'L', side: 'end', run: () => this.#openLook() },
     { icon: 'source', label: 'source', key: 'U', side: 'end', run: () => this.#showSource() },
     { icon: 'save', label: 'save', key: 'H', side: 'end', run: () => this.#save() },
   ])
+  readonly #changes = new Changes(
+    this.article,
+    this.#blocks,
+    this.#toolbar.group('changes'),
+    (reading) => void request('keepReading', { reading }),
+  )
 
   constructor({ settings, css, found, staysOpen }: Saved) {
     const look = { ...settings, ...found.layout }
@@ -172,6 +198,7 @@ export class DocumentView {
     if (url) void this.#file.show(url)
     else this.#file.hide()
     this.article.hidden = url !== undefined
+    this.#changes.update()
     const crumbs = buildCrumbs(url ?? location.href)
     this.#crumbs.replaceWith(crumbs)
     this.#crumbs = crumbs
@@ -190,14 +217,21 @@ export class DocumentView {
   }
 
   /** Shows the text after the file has changed, and marks what is new in it. */
-  async change(text: string): Promise<void> {
+  async change(text: string, modified: string | null): Promise<void> {
     const update = await this.#update(text)
-    if (update) this.#changes.show(update)
+    if (update) this.#changes.show(update, modified)
   }
 
-  /** Tells that the file has not changed since the last look at it. */
-  pause(): void {
-    this.#changes.pause()
+  /** Marks what is new since the document was last read, in this tab or in another. */
+  async compare(): Promise<void> {
+    const reading = await request('recallReading', {})
+    if (reading) this.#changes.compare(reading)
+  }
+
+  /** Tells that the page has looked at the file, and whether it was the same at the look before. */
+  look(modified: string | null, isSame: boolean): void {
+    this.#changes.date(modified)
+    if (isSame) this.#changes.pause()
   }
 
   async #update(text: string, started?: () => void): Promise<Update | void> {
@@ -245,12 +279,11 @@ export class DocumentView {
         this.#panel.element,
         ...(location.protocol === 'file:' ? [this.#crumbs] : []),
         this.article,
-        this.#changes.button,
         this.#source.element,
         this.#file.element,
       )
     }
-    this.#enhancer.add(update.added)
+    this.#enhancer.add(elementsOf(update.added))
     return update
   }
 
@@ -332,6 +365,7 @@ export class DocumentView {
     if (show) void this.#source.show(this.#text)
     else this.#source.hide()
     this.article.hidden = show
+    this.#changes.update()
     this.#toolbar.setPressed('source', show)
   }
 }
@@ -360,8 +394,11 @@ export async function createView(): Promise<DocumentView> {
   return view
 }
 
+const elementsOf = (blocks: Block[]) =>
+  blocks.map(({ node }) => node).filter((node) => node instanceof Element)
+
 async function doEarly(blocks: Block[]): Promise<void> {
-  const elements = blocks.map(({ node }) => node).filter((node) => node instanceof Element)
+  const elements = elementsOf(blocks)
   for (const { early } of features) await early?.(elements)
 }
 

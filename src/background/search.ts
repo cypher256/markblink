@@ -1,13 +1,12 @@
-import { arrangeFolder, type Entry, parseFolder } from '../folder/list'
+import type { Entry } from '../folder/list'
 import { findLinks } from '../folder/links'
 import { type Found, findIn, type Query, type Results } from '../folder/search'
-import { decode, readFolder } from '../source/file'
+import { decode } from '../source/file'
+import { walk } from './walk'
 
-const AT_ONCE = 16
 /** Where to stop, in case somebody searches a whole disk. */
 const FOLDERS = 20_000
 const BYTES = 200_000_000
-const SKIPPED = /\/(?:node_modules|bower_components|__pycache__)\/$/
 /** So many documents are shown. */
 const SHOWN = 300
 /** How often to show what has been found so far, in milliseconds. */
@@ -94,10 +93,8 @@ class Search {
     this.#reading = true
     this.#isPart = false
     const seen = new Set<string>()
-    let folders = 0
     let bytes = 0
 
-    const tasks: (() => Promise<void>)[] = []
     const readDocument = async ({ href, stamp, size = 0 }: Entry) => {
       bytes += size
       if (bytes > BYTES) return
@@ -112,23 +109,15 @@ class Search {
       this.#documents.set(href, { stamp, text })
       this.#look(href, text)
     }
-    const readList = async (folder: string) => {
-      const html = await readFolder(folder)
-      if (!html || isOver()) return
-      const list = arrangeFolder(parseFolder(html, folder))
-      for (const document of list.documents) tasks.push(() => readDocument(document))
-      for (const { href } of list.folders) {
-        if (!SKIPPED.test(href)) tasks.push(() => readList(href))
-      }
-      folders++
-    }
-    tasks.push(() => readList(root))
-
-    await runAll(tasks, () => {
-      if (isOver()) return false
-      if (performance.now() - this.#sent > PACE) this.#show()
-      return folders < FOLDERS && bytes < BYTES
-    })
+    const folders = await walk(
+      root,
+      (documents) => documents.map((document) => () => readDocument(document)),
+      (folders) => {
+        if (isOver()) return false
+        if (performance.now() - this.#sent > PACE) this.#show()
+        return folders < FOLDERS && bytes < BYTES
+      },
+    )
     if (isOver()) return
     this.#reading = false
     this.#isPart = folders >= FOLDERS || bytes >= BYTES
@@ -139,26 +128,4 @@ class Search {
     }
     this.#show()
   }
-}
-
-/** Runs tasks, several at once, and those that they add. Asks before each whether to go on. */
-function runAll(tasks: (() => Promise<void>)[], goOn: () => boolean): Promise<void> {
-  let next = 0
-  let running = 0
-  return new Promise((resolve) => {
-    const step = () => {
-      while (running < AT_ONCE && next < tasks.length && goOn()) {
-        running++
-        // One that cannot be read must not stop the others.
-        void tasks[next++]!()
-          .catch(() => {})
-          .finally(() => {
-            running--
-            step()
-          })
-      }
-      if (running === 0) resolve()
-    }
-    step()
-  })
 }

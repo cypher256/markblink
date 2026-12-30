@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises'
+import { mkdir, utimes, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import type { BrowserContext, Page } from '@playwright/test'
 import { expect, test } from './extension'
@@ -6,7 +6,15 @@ import { expect, test } from './extension'
 const filler = (name: string) => Array.from({ length: 60 }, (_, i) => `${name} ${i}\n\n`).join('')
 const save = (url: string, text: string) => writeFile(fileURLToPath(url), text)
 const marked = (page: Page) => page.locator('article [data-markblink-new]')
-const button = (page: Page) => page.locator('.changes-button')
+const bar = (page: Page) => page.locator('.toolbar-changes')
+const next = (page: Page) => page.locator('.next-button')
+const previous = (page: Page) => page.locator('.previous-button')
+const done = (page: Page) => page.locator('.check-button')
+/** How many changes there are, and how many of them the reader has not seen. */
+const counts = async (page: Page, all: number, unseen?: number) => {
+  const numbers = async () => (await bar(page).locator('span').textContent())?.match(/\d+/g)
+  await expect.poll(numbers).toEqual([all, ...(unseen ? [unseen] : [])].map(String))
+}
 
 /** Waits until the page has looked at the file once more, and found it as it was. */
 const pause = (context: BrowserContext) =>
@@ -15,8 +23,9 @@ const pause = (context: BrowserContext) =>
       new Promise<void>((resolve) => {
         let looks = 0
         chrome.runtime.onMessage.addListener(function listen({ request }) {
-          // The second look starts when the first one is over.
-          if (request !== 'modified' || ++looks < 2) return
+          // The look at a page that was just opened says nothing yet, and the last one is over when
+          // the next one starts.
+          if (request !== 'modified' || ++looks < 3) return
           chrome.runtime.onMessage.removeListener(listen)
           resolve()
         })
@@ -36,8 +45,8 @@ test('marks what is new when the file changes, and nothing before', async ({
   await save(url, '# A\n\nOne\n\nTwo, changed\n\nThree\n\nFour\n')
   await expect(marked(page)).toHaveText(['Two, changed', 'Four'])
   await expect(marked(page).first()).not.toHaveCSS('box-shadow', 'none')
-  // Both are on the screen.
-  await expect(button(page)).toBeHidden()
+  // Both are on the screen, so nothing is left to see.
+  await counts(page, 2)
 
   await pause(context)
   // They have been seen, so the next change takes their place.
@@ -50,6 +59,7 @@ test('marks what is new when the file changes, and nothing before', async ({
   await expect(page.locator('article p')).toHaveCount(3)
   await expect(marked(page)).toHaveCount(0)
 
+  await pause(context)
   await page.reload()
   await expect(page.locator('article p')).toHaveCount(3)
   await expect(marked(page)).toHaveCount(0)
@@ -96,18 +106,21 @@ test('leads to the changes off the screen, without moving by itself', async ({ p
   const before = await place()
 
   await save(url, text('First, new', 'Last, new'))
-  await expect(button(page)).toContainText('2')
-  await expect(button(page)).toContainText('↓')
+  await counts(page, 2, 2)
   expect(Math.abs((await place()) - before)).toBeLessThan(5)
 
-  await button(page).click()
+  await next(page).click()
   await expect(page.getByText('Last, new')).toBeInViewport()
-  await expect(button(page)).toContainText('1')
-  await expect(button(page)).toContainText('↑')
+  await counts(page, 2, 1)
 
-  await button(page).click()
+  // Around to the other end, and back.
+  await next(page).click()
   await expect(page.getByText('First, new')).toBeInViewport()
-  await expect(button(page)).toBeHidden()
+  await counts(page, 2)
+  await previous(page).click()
+  await expect(page.getByText('Last, new')).toBeInViewport()
+  await previous(page).click()
+  await expect(page.getByText('First, new')).toBeInViewport()
   await expect(marked(page)).toHaveCount(2)
 })
 
@@ -128,13 +141,13 @@ test('keeps the marks that were not seen when the file changes again', async ({
   await pause(context)
   await save(url, text('First', 'a, new', 'b, new', 'Last, new'))
   await expect(marked(page)).toHaveText(['a, new', 'b, new', 'Last, new'])
-  await expect(button(page)).toContainText('3')
+  await counts(page, 3, 3)
 
   await pause(context)
   // What is gone again is not left to see.
   await save(url, text('First', 'a', 'b', 'Last'))
   await expect(marked(page)).toHaveText(['a', 'b', 'Last'])
-  await expect(button(page)).toContainText('3')
+  await counts(page, 3, 3)
 })
 
 test('reaches a change far down in a long document', async ({ page, file }) => {
@@ -144,10 +157,10 @@ test('reaches a change far down in a long document', async ({ page, file }) => {
   await page.goto(url)
   await expect(page.locator('article.long')).toBeVisible()
   await save(url, text('New'))
-  await expect(button(page)).toContainText('1')
-  await button(page).click()
+  await counts(page, 1, 1)
+  await next(page).click()
   await expect(page.getByText('New', { exact: true })).toBeInViewport()
-  await expect(button(page)).toBeHidden()
+  await counts(page, 1)
 })
 
 test('leaves the marks out of the source, of print and of saved files', async ({ page, file }) => {
@@ -157,15 +170,15 @@ test('leaves the marks out of the source, of print and of saved files', async ({
   await expect(page.locator('article h1')).toBeVisible()
   await save(url, text('New').replace('One', 'One, new'))
   await expect(marked(page)).toHaveCount(2)
-  await expect(button(page)).toBeVisible()
+  await expect(bar(page)).toBeVisible()
 
   await page.keyboard.press('Alt+Shift+U')
-  await expect(button(page)).toBeHidden()
+  await expect(bar(page)).toBeHidden()
   await page.keyboard.press('Alt+Shift+U')
-  await expect(button(page)).toBeVisible()
+  await expect(bar(page)).toBeVisible()
 
   await page.emulateMedia({ media: 'print' })
-  await expect(button(page)).toBeHidden()
+  await expect(bar(page)).toBeHidden()
   await expect(marked(page).first()).toHaveCSS('box-shadow', 'none')
   await page.emulateMedia({ media: 'screen' })
 
@@ -193,4 +206,192 @@ test('does not mark what was only missing while the file was written', async ({
   await save(url, text('New'))
   await expect(page.locator('article p')).toHaveCount(61)
   await expect(marked(page)).toHaveText(['New'])
+})
+
+/** A document whose first and last line change, so that one of them is off the screen. */
+const long = (first: string, last: string) => `# A\n\n${first}\n\n${filler('Text')}${last}\n`
+
+test('marks what has changed since the document was last read', async ({ page, context, file }) => {
+  const url = await file('a.md', long('First', 'Last'))
+  const other = await file('b.md', '# B\n')
+  await page.goto(url)
+  await expect(page.locator('article h1')).toHaveText('A')
+  await pause(context)
+  await page.goto(other)
+  await expect(page.locator('article h1')).toHaveText('B')
+
+  await save(url, long('First, new', 'Last, new'))
+  await page.goto(url)
+  await expect(marked(page)).toHaveText(['First, new', 'Last, new'])
+  await counts(page, 2, 1)
+  await pause(context)
+
+  // Both stay until the reader has seen the last one, too.
+  await page.reload()
+  await expect(marked(page)).toHaveText(['First, new', 'Last, new'])
+  await counts(page, 2, 1)
+  await page.goto(other)
+  await page.goBack()
+  await expect(marked(page)).toHaveText(['First, new', 'Last, new'])
+  await page.close()
+  page = await context.newPage()
+  await page.goto(url)
+  await expect(marked(page)).toHaveText(['First, new', 'Last, new'])
+  await counts(page, 2, 1)
+
+  await next(page).click()
+  await counts(page, 2)
+  await pause(context)
+  await page.reload()
+  await expect(marked(page)).toHaveCount(2)
+  await counts(page, 2)
+  await pause(context)
+  await page.goto(other)
+  await page.goto(url)
+  await expect(page.locator('article h1')).toHaveText('A')
+  await pause(context)
+  await expect(marked(page)).toHaveCount(0)
+})
+
+test('has read a document in all tabs at once', async ({ page, context, file }) => {
+  const url = await file('a.md', long('First', 'Last'))
+  await page.goto(url)
+  await expect(page.locator('article h1')).toHaveText('A')
+  await pause(context)
+  await save(url, long('First, new', 'Last, new'))
+  await expect(marked(page)).toHaveCount(2)
+  await pause(context)
+
+  const second = await context.newPage()
+  await second.goto(url)
+  await expect(marked(second)).toHaveCount(2)
+  await pause(context)
+  await done(second).click()
+  await expect(marked(second)).toHaveCount(0)
+  const isKept = () =>
+    context.serviceWorkers()[0]!.evaluate(async () => {
+      const all = Object.entries(await chrome.storage.session.get<Record<string, any>>(null))
+      const [, reading] = all.find(([key]) => key.startsWith('reading:'))!
+      return reading.isDone && reading.seen.length === 0
+    })
+  await expect.poll(isKept).toBe(true)
+  await expect(bar(second)).toBeHidden()
+
+  await page.bringToFront()
+  // Tabs in a test never hide each other, but Chrome tells a tab in this way that it is back.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(marked(page)).toHaveCount(0)
+  await expect(bar(page)).toBeHidden()
+})
+
+test('tells when the document was read and when it changed', async ({ page, context, file }) => {
+  const url = await file('a.md', long('First', 'Last'))
+  await page.goto(url)
+  await expect(page.locator('article h1')).toHaveText('A')
+  await pause(context)
+  await page.goto('about:blank')
+  await context.serviceWorkers()[0]!.evaluate(async () => {
+    const { storage } = chrome
+    for (const [key, reading] of Object.entries(
+      await storage.session.get<Record<string, any>>(null),
+    )) {
+      if (!key.startsWith('reading:')) continue
+      reading.time = new Date(2026, 0, 2, 10, 42).getTime()
+      await storage.session.set({ [key]: reading })
+    }
+  })
+  await save(url, long('First', 'Last, new'))
+  await utimes(fileURLToPath(url), new Date(), new Date(2026, 0, 3, 14, 5))
+  await page.goto(url)
+  // The language of the tests is that of the computer.
+  await expect(bar(page).locator('small')).toHaveText(/1\D2\D+10:42.+1\D3\D+(14|2):05/)
+})
+
+test('does not take a half-written file for one that was read', async ({ page, context, file }) => {
+  const url = await file('a.md', long('First', 'Last'))
+  await page.goto(url)
+  await expect(page.locator('article p')).toHaveCount(62)
+  await pause(context)
+  await page.goto('about:blank')
+
+  await save(url, long('First', 'Last').slice(0, 200))
+  await page.goto(url)
+  await expect(page.locator('article h1')).toHaveText('A')
+  await save(url, long('First', 'Last, new'))
+  await expect(marked(page)).toHaveText(['Last, new'])
+})
+
+test('keeps no text of what was read', async ({ page, context, file }) => {
+  const url = await file('secret-name.md', long('Secret text', 'Last'))
+  await page.goto(url)
+  await expect(page.locator('article h1')).toHaveText('A')
+  await pause(context)
+  const kept = await context.serviceWorkers()[0]!.evaluate(async () => {
+    const { session, local } = chrome.storage
+    const all = Object.entries(await session.get(null))
+    return {
+      readings: all.filter(([key]) => key.startsWith('reading:')),
+      local: Object.keys(await local.get(null)),
+    }
+  })
+  expect(kept.readings).toHaveLength(1)
+  expect(JSON.stringify(kept.readings)).not.toMatch(/secret/i)
+  expect(kept.local.filter((key) => key.startsWith('reading:'))).toEqual([])
+})
+
+test('shows in the tree which documents have changed', async ({ page, context, file }) => {
+  // Times of files have whole seconds, so these are clearly before and after the browser started.
+  const at = (url: string, minutes: number) => {
+    const time = new Date(Date.now() + minutes * 60_000)
+    return utimes(fileURLToPath(url), time, time)
+  }
+  const url = await file('a.md', '# A\n')
+  const read = await file('read.md', '# Read\n')
+  const never = await file('never.md', '# Never\n')
+  const same = await file('same.md', '# Same\n')
+  // The tree starts here.
+  await mkdir(new URL('.git', url))
+  await file('.git/HEAD', '')
+  await mkdir(new URL('sub/deep', url), { recursive: true })
+  const deep = await file('sub/deep/d.md', '# Deep\n')
+  for (const one of [url, read, never, same, deep]) await at(one, -60)
+  await page.goto(read)
+  await expect(page.locator('article h1')).toHaveText('Read')
+  await pause(context)
+  await page.goto(url)
+  await page.locator('.sidebar-tabs button').nth(1).click()
+  const documents = page.locator('.tree li > a')
+  await expect(documents).toHaveText(['a.md', 'never.md', 'read.md', 'same.md'])
+  const changed = page.locator('.tree [data-changed]')
+  await expect(changed).toHaveCount(0)
+
+  // The open tree follows on its own.
+  await save(read, '# Read, new\n')
+  await at(read, 10)
+  await save(never, '# Never, new\n')
+  await at(never, 10)
+  await save(deep, '# Deep, new\n')
+  await at(deep, 10)
+  await documents.nth(3).focus()
+  await expect(changed).toHaveText(['sub', 'never.md', 'read.md'], { timeout: 45_000 })
+  await expect(documents.nth(3)).toBeFocused()
+  // The dot goes down with the reader.
+  const dot = (name: string) =>
+    page
+      .locator('.tree summary, .tree a')
+      .filter({ hasText: name })
+      .evaluate((row) => getComputedStyle(row, '::after').content.includes('●'))
+  expect(await dot('sub')).toBe(true)
+  await page.locator('.tree summary').filter({ hasText: 'sub' }).click()
+  await expect.poll(() => dot('deep')).toBe(true)
+  expect(await dot('sub')).toBe(false)
+
+  // It stays with the document until the reader is done with it.
+  await documents.filter({ hasText: 'read.md' }).click()
+  await expect(page.locator('article h1')).toHaveText('Read, new')
+  await expect(marked(page)).toHaveCount(1)
+  await expect.poll(() => dot('read')).toBe(true)
+  await done(page).click()
+  await expect.poll(() => dot('read')).toBe(false)
+  expect(await dot('never')).toBe(true)
 })

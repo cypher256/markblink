@@ -1,89 +1,174 @@
-import { blocksFrom, type Update } from './blocks'
+import type { Reading } from '../messages'
+import type { BlockList, Update } from './blocks'
+import { type Passage, passagesOf, Tally } from './passages'
 import { scrollUntilThere } from './place'
-
-/** Blocks that can be long, and what to mark in them instead of the whole block. */
-const LISTS = 'ul, ol, .table-scroller, .footnotes'
-const ITEMS = 'li, tr'
+import { nameTime } from './times'
 
 /** Set on what is new. Not a class, which a document could use, too. */
 export const MARK = 'data-markblink-new'
 
 /**
- * Marks what is new when the file changes, and leads to what is off the screen.
+ * Marks what is new since the document was last read, and leads to what is off the screen.
  *
- * A mark goes with the next change after the reader has had it on the screen. One that has not been
- * seen yet stays, however often the file changes.
+ * A mark goes with the next change after the reader has had it on the screen, or when they come back
+ * to the document after they have seen all of them. One that has not been seen yet stays.
  *
  * Changes that follow each other without a pause count as one. A long file may be read while it is
  * still being written, and what comes back a moment later is not new.
  */
 export class Changes {
-  /** Tells how many changes are still to see, and goes to the next one. */
-  readonly button = document.createElement('button')
-  /** What the reader has not seen yet, with its content as it came from the document. */
+  readonly #count = document.createElement('span')
+  readonly #times = document.createElement('small')
+  /** What the reader has not seen yet. */
   readonly #unseen = new Map<Element, string>()
-  /** What was there when the file last paused, and is gone since. */
-  #gone: string[] = []
+  /** What was there when the file last paused, or when it was last read, and is gone since. */
+  #gone = new Tally()
   /** What was gone before the reader saw it. */
   readonly #missed = new Set<string>()
-  #paused = true
+  /** The document on the page is not half written. */
+  #paused = false
+  /** The reader has had the document in front of them since the page was opened. */
+  #isOpen = false
+  /** When the reader last had nothing left to see. */
+  #readAt = Date.now()
+  /** When the file was last changed, once the page has asked. */
+  #changedAt: number | undefined
   readonly #observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) if (isIntersecting) this.#see(target)
-    this.#count()
+    const seen = entries.filter(({ isIntersecting }) => isIntersecting)
+    for (const { target } of seen) this.#see(target)
+    if (seen.length === 0) return
+    this.update()
+    this.#keep()
   })
 
-  constructor(private readonly article: HTMLElement) {
-    this.button.type = 'button'
-    this.button.className = 'changes-button ui'
-    this.button.title = chrome.i18n.getMessage('nextChange')
-    this.button.hidden = true
-    this.button.addEventListener('click', () => {
-      const { element } = this.#next() ?? {}
-      if (!element) return
-      // Even when it has nothing to show, such as an empty paragraph.
-      this.#see(element)
-      this.#count()
-      void scrollUntilThere(element, innerHeight / 4)
+  constructor(
+    private readonly article: HTMLElement,
+    private readonly blocks: BlockList,
+    /** The buttons, which are there while something is marked. */
+    private readonly bar: HTMLElement,
+    /** Keeps what was read for the next time that the document is opened. */
+    private readonly keep: (reading: Reading) => void,
+  ) {
+    const label = document.createElement('p')
+    label.append(this.#count, this.#times)
+    bar.firstElementChild!.after(label)
+    this.update()
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.#keep()
     })
-    // The next change may now be in the other direction.
-    addEventListener('scrollend', () => this.#count())
   }
 
-  /** The file is still as it was the last time. */
+  /** Goes to the next change below what is on the screen, or above it, and at the end around. */
+  go(step: 1 | -1): void {
+    const changes = this.#marked()
+    if (this.bar.hidden || changes.length === 0) return
+    const index = step > 0 ? countAbove(changes, innerHeight) : countAbove(changes, 0) - 1
+    const element = changes.at(index % changes.length)!
+    // Even when it has nothing to show, such as an empty paragraph.
+    this.#see(element)
+    this.update()
+    this.#keep()
+    void scrollUntilThere(element, innerHeight / 4)
+  }
+
+  /** The reader knows all of it, and nothing is marked any longer. */
+  finish(): void {
+    for (const element of this.#marked()) this.#drop(element)
+    this.#missed.clear()
+    this.#readAt = Date.now()
+    this.update()
+    this.#keep()
+  }
+
+  /**
+   * Marks what is new since the document was last read, here or in another tab. Call this whenever
+   * the reader comes to the page, before the file is looked at again.
+   */
+  compare({ known, seen, isDone, time }: Reading): void {
+    // After a reload, the reader is still where they were.
+    const isBack = isDone && !this.#isOpen && !isReload()
+    const before = new Tally(isBack ? [...known, ...seen] : known)
+    const marked = new Tally(isBack ? [] : seen)
+    for (const passage of this.#passages()) {
+      this.#drop(passage.element)
+      if (before.take(passage.code)) continue
+      if (marked.take(passage.code)) passage.element.setAttribute(MARK, '')
+      else this.#mark(passage)
+    }
+    // The rest of the file may be on its way.
+    this.#gone = before
+    this.#readAt = time
+    this.update()
+  }
+
+  /** The reader has the document in front of them, and the file is as it was at the last look. */
   pause(): void {
+    const isNew = !this.#paused
     this.#paused = true
+    this.#isOpen = true
+    this.#gone = new Tally()
+    this.#missed.clear()
+    if (this.#unseen.size === 0) this.#readAt = Date.now()
+    if (isNew) this.#keep()
+  }
+
+  /** Tells when the file was last changed. */
+  date(modified: string | null): void {
+    const time = Date.parse(modified ?? '')
+    if (Object.is(time, this.#changedAt)) return
+    this.#changedAt = time
+    this.update()
   }
 
   /** Call this before the features change the added blocks. */
-  show({ added, removed }: Update): void {
+  show({ added, removed }: Update, modified: string | null): void {
     if (this.#paused) {
       this.#paused = false
-      this.#gone = []
-      this.#missed.clear()
       for (const element of this.#marked()) {
-        if (!this.#unseen.has(element)) element.removeAttribute(MARK)
+        if (!this.#unseen.has(element)) this.#drop(element)
       }
     }
-    this.#gone.push(...removed)
-    for (const [element, content] of this.#unseen) {
+    this.#gone.add(removed.flatMap(passagesOf).map(({ code }) => code))
+    for (const [element, code] of this.#unseen) {
       if (element.isConnected) continue
       // The list around it may have been replaced, or the file may be half written.
-      this.#missed.add(content)
+      this.#missed.add(code)
       this.#see(element)
     }
-    const parts = added.flatMap(splitBlock)
-    if (parts.length > 0) {
-      const known = Map.groupBy(this.#gone.flatMap(readBlock), (content) => content)
-      for (const { element, content } of parts) {
-        // Each one stands for one, so that one more of the same is new.
-        const wasThere = known.get(content)?.pop() !== undefined
-        if (wasThere && !this.#missed.has(content)) continue
-        element.setAttribute(MARK, '')
-        this.#unseen.set(element, content)
-        this.#observer.observe(element)
-      }
+    for (const passage of added.flatMap(passagesOf)) {
+      // Each one stands for one, so that one more of the same is new.
+      const wasThere = this.#gone.take(passage.code)
+      if (!wasThere || this.#missed.has(passage.code)) this.#mark(passage)
     }
-    this.#count()
+    this.date(modified)
+    this.update()
+  }
+
+  /** Not while the file is being written, or what is missing then would be new the next time. */
+  #keep(): void {
+    if (!this.#paused) return
+    const known: string[] = []
+    const seen: string[] = []
+    for (const { element, code } of this.#passages()) {
+      if (!element.hasAttribute(MARK)) known.push(code)
+      else if (!this.#unseen.has(element)) seen.push(code)
+    }
+    this.keep({ known, seen, isDone: this.#unseen.size === 0, time: this.#readAt })
+  }
+
+  #passages(): Passage[] {
+    return this.blocks.shown.flatMap(passagesOf)
+  }
+
+  #mark({ element, code }: Passage): void {
+    element.setAttribute(MARK, '')
+    this.#unseen.set(element, code)
+    this.#observer.observe(element)
+  }
+
+  #drop(element: Element): void {
+    element.removeAttribute(MARK)
+    this.#see(element)
   }
 
   #see(element: Element): void {
@@ -96,62 +181,45 @@ export class Changes {
     return [...this.article.querySelectorAll(`[${MARK}]`)]
   }
 
-  #count(): void {
-    const next = this.#next()
-    this.button.hidden = !next
-    if (!next) return
-    const count = chrome.i18n.getMessage('changes', String(this.#unseen.size))
-    this.button.textContent = `${next.isBelow ? '↓' : '↑'} ${count}`
-  }
-
-  /** The first change below what is on the screen, or else the first of all. */
-  #next(): { element: Element; isBelow: boolean } | undefined {
-    if (this.#unseen.size === 0) return
-    const changes = this.#marked().filter((element) => this.#unseen.has(element))
-    const { value: top } = blocksFrom(this.article, 0).next()
-    let low = 0
-    let high = top ? changes.length : 0
-    // They are in order, so halve.
-    while (low < high) {
-      const middle = (low + high) >> 1
-      if (isBefore(changes[middle]!, top!)) low = middle + 1
-      else high = middle
-    }
-    const isBelow = top !== undefined && low < changes.length
-    return { element: changes[isBelow ? low : 0]!, isBelow }
+  /** Shows how many changes there are. Call this also when the text goes out of sight. */
+  update(): void {
+    const { length } = this.#marked()
+    this.bar.hidden = length === 0 || this.#changedAt === undefined || this.article.hidden
+    // The path of the document makes room, and the tree has a dot beside its name.
+    document.documentElement.toggleAttribute('data-changes', length > 0)
+    if (this.bar.hidden) return
+    const { size } = this.#unseen
+    this.bar.toggleAttribute('data-unseen', size > 0)
+    const counts = [String(length), String(size)]
+    this.#count.textContent = chrome.i18n.getMessage(size > 0 ? 'changesUnseen' : 'changes', counts)
+    this.#times.textContent = describeTimes(size > 0 ? this.#readAt : undefined, this.#changedAt!)
   }
 }
 
-const isBefore = (a: Element, b: Element) =>
-  Boolean(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING)
-
-interface Part {
-  element: Element
-  content: string
+/** How many of the elements, which follow each other down the page, start above a line. */
+function countAbove(elements: Element[], line: number): number {
+  let low = 0
+  let high = elements.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if (elements[middle]!.getBoundingClientRect().top < line) low = middle + 1
+    else high = middle
+  }
+  return low
 }
 
-/** What gets a mark of its own: the items of a list, the rows of a table, or the whole block. */
-function splitBlock(block: Element): Part[] {
-  if (!block.matches(LISTS)) return [{ element: block, content: block.outerHTML }]
-  return [...block.querySelectorAll(ITEMS)].map((item) => ({
-    element: item,
-    content: contentOf(item),
-  }))
-}
+const isReload = () =>
+  (performance.getEntriesByType('navigation') as PerformanceNavigationTiming[])[0]?.type ===
+  'reload'
 
-/** The contents in a block that is gone, from its key. */
-function readBlock(key: string): string[] {
-  // Nothing in a template runs or loads.
-  const template = document.createElement('template')
-  template.innerHTML = key
-  const block = template.content.firstElementChild
-  return block?.matches(LISTS) ? splitBlock(block).map(({ content }) => content) : [key]
-}
-
-/** An item without the lists in it, whose items count on their own. */
-function contentOf(item: Element): string {
-  const copy = item.cloneNode(true) as Element
-  for (const list of copy.querySelectorAll('ul, ol')) list.remove()
-  // One empty line in a list puts every item into a paragraph.
-  return copy.outerHTML.replace(/<\/?p>|\n/g, '')
+/** When the document changed, and when the reader read it, if there is something left to see. */
+function describeTimes(readAt: number | undefined, changedAt: number): string {
+  // The file cannot be read right now.
+  if (Number.isNaN(changedAt)) return ''
+  const changed = nameTime(changedAt)
+  const read = readAt && nameTime(readAt)
+  // While the reader looks on, the two are the same.
+  return !read || read === changed
+    ? chrome.i18n.getMessage('changedAt', changed)
+    : chrome.i18n.getMessage('readAndChangedAt', [read, changed])
 }

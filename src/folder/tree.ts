@@ -1,8 +1,10 @@
+import { placesOf } from '../layout'
 import { request } from '../messages'
 import { stepsTo } from '../view/location'
 import { decode } from '../view/decode'
 import { type Goal, leaveGoal } from '../view/goal'
 import { ariaKeys, nameKeys } from '../view/keys'
+import { nameTime } from '../view/times'
 import { buildHits, isForAnotherTab } from './hits'
 import { arrangeFolder, compare, type Entry, type FolderList, parseFolder } from './list'
 import { findRoot } from './root'
@@ -34,6 +36,10 @@ export class FolderTree {
   readonly #status = document.createElement('p')
   readonly #folders = new Map<string, Promise<FolderList | null>>()
   readonly #state = readState()
+  /** The documents that have changed since the reader read them, and when they did. */
+  #changed = new Map(this.#state.changed)
+  /** The folders around them. */
+  #changedFolders = foldersAround(this.#changed.keys())
   #turn = 0
   #project: Promise<string> | undefined
   #port: chrome.runtime.Port | undefined
@@ -275,15 +281,49 @@ export class FolderTree {
     if (words.length > 0) return this.#find({ id: turn, root, words, again })
     this.#answer = undefined
     this.#drawn = ''
+    const start = performance.now()
     const lists = await this.#readOpen(root)
     if (turn !== this.#turn) return
     this.#status.textContent = ''
-    const list = this.#buildFolder(root, lists)
-    // Drawing the same again would only disturb the reader.
-    if (!this.#list.firstElementChild?.isEqualNode(list)) this.#list.replaceChildren(list)
+    this.#show(root, lists)
     this.#state.lists = [...lists].filter((one): one is [string, FolderList] => one[1] !== null)
     delete this.#state.drawn
     writeState(this.#state)
+    void this.#findChanged(turn, start)
+  }
+
+  #show(root: string, lists: Map<string, FolderList | null>): void {
+    const list = this.#buildFolder(root, lists)
+    // Drawing the same again would only disturb the reader.
+    if (!this.#list.firstElementChild?.isEqualNode(list)) this.#replace(list)
+  }
+
+  /** Marks what has changed, also in the folders that are not open. */
+  async #findChanged(turn: number, start: number): Promise<void> {
+    const root = this.#state.root!
+    const changed = (await request('changed', { root })) ?? []
+    if (turn !== this.#turn) return
+    this.#rest(start)
+    this.#state.changed = changed.filter(([href]) => href !== this.#current)
+    this.#changed = new Map(this.#state.changed)
+    this.#changedFolders = foldersAround(this.#changed.keys())
+    // The reader may have opened a folder in the meantime.
+    this.#show(root, await this.#readOpen(root))
+    writeState(this.#state)
+  }
+
+  /** Leaves the reader where they are when they go through the tree with the keyboard. */
+  #replace(list: HTMLElement): void {
+    const nameRow = (element: Element | null) =>
+      element instanceof HTMLAnchorElement
+        ? element.href
+        : element?.matches('summary') && element.parentElement!.dataset.folder
+    const { activeElement } = document
+    const row = this.#list.contains(activeElement) && nameRow(activeElement)
+    this.#list.replaceChildren(list)
+    if (!row) return
+    const rows = [...list.querySelectorAll<HTMLElement>('a, summary')]
+    rows.find((element) => nameRow(element) === row)?.focus({ preventScroll: true })
   }
 
   #isOpen(folder: string): boolean {
@@ -382,6 +422,8 @@ export class FolderTree {
     const summary = document.createElement('summary')
     summary.textContent = name
     summary.dir = 'auto'
+    // Shown while the folder is closed.
+    if (this.#changedFolders.has(href)) summary.dataset.changed = ''
     details.append(summary)
     if (content) details.append(content)
     details.open = content !== null
@@ -447,7 +489,13 @@ export class FolderTree {
     link.textContent = link.title = name
     link.dir = 'auto'
     if (href === this.#shown) link.ariaCurrent = 'page'
+    const time = this.#changed.get(href)
+    if (time !== undefined) {
+      link.dataset.changed = ''
+      link.title += `\n${text('changedAt', nameTime(time))}`
+    }
     if (href === this.#current) {
+      link.dataset.open = ''
       // The document is already there, behind the file that is shown.
       link.addEventListener('click', (event) => {
         if (this.#shown === href || isForAnotherTab(event)) return
@@ -460,13 +508,22 @@ export class FolderTree {
     return row
   }
 
-  /** Follows the files while their contents are shown, without a word when nothing has changed. */
+  #rest(start: number): void {
+    const pause = Math.max(PAUSE, (performance.now() - start) * REST)
+    clearTimeout(this.#timer)
+    this.#timer = window.setTimeout(() => this.#lookAgain(), pause)
+  }
+
+  /** Follows the files while they are shown, without a word when nothing has changed. */
   #lookAgain(): void {
     clearTimeout(this.#timer)
     // The next time the reader sees the tree, it looks again anyway.
-    if (document.hidden || !this.element.isConnected) return
+    if (document.hidden || !this.element.checkVisibility()) return
     const words = wordsOf(this.#filter.value)
-    if (words.length === 0) return
+    if (words.length === 0) {
+      this.#folders.clear()
+      return void this.#draw()
+    }
     void this.#find({ id: ++this.#turn, root: this.#state.root!, words, again: true }, true)
   }
 
@@ -476,11 +533,7 @@ export class FolderTree {
     return new Promise((resolve) => {
       this.#answer = ({ id, found, total, isPart, done }) => {
         if (id !== this.#turn) return
-        if (done) {
-          const pause = Math.max(PAUSE, (performance.now() - start) * REST)
-          clearTimeout(this.#timer)
-          this.#timer = window.setTimeout(() => this.#lookAgain(), pause)
-        }
+        if (done) this.#rest(start)
         if (!done && isQuiet) return
         this.#status.textContent = !done
           ? text('treeSearching')
@@ -581,6 +634,9 @@ export class FolderTree {
     })
   }
 }
+
+const foldersAround = (documents: Iterable<string>) =>
+  new Set([...documents].flatMap((document) => placesOf(document).slice(1)))
 
 const nameOf = (folder: string) => stepsTo(folder).at(-1)!.name
 

@@ -7,9 +7,12 @@ export interface Action {
   run: () => unknown
   icon: Icon
   label: string
-  /** Where the button is: before the text, or after it. */
-  side: 'start' | 'end'
+  /** Where the button is: before the text, after it, or with the changes. */
+  side: Side
 }
+
+const SIDES = ['start', 'changes', 'end'] as const
+type Side = (typeof SIDES)[number]
 
 /**
  * The buttons in the corners. Each has a shortcut, shown with its name. They leave while the reader
@@ -17,11 +20,12 @@ export interface Action {
  */
 export class Toolbar {
   readonly element = document.createElement('div')
+  readonly #groups = new Map<Side, HTMLElement>()
   readonly #buttons = new Map<string, HTMLButtonElement>()
 
   constructor(actions: Action[]) {
     this.element.className = 'toolbar ui'
-    for (const side of ['start', 'end'] as const) {
+    for (const side of SIDES) {
       const group = document.createElement('div')
       for (const action of actions.filter((action) => action.side === side)) {
         const element = button(action.icon, action.label, action.run)
@@ -30,6 +34,8 @@ export class Toolbar {
         this.#buttons.set(action.label, element)
         group.append(element)
       }
+      group.className = `toolbar-${side}`
+      this.#groups.set(side, group)
       this.element.append(group)
     }
     addEventListener('keydown', (event) => {
@@ -53,6 +59,10 @@ export class Toolbar {
       },
       { passive: true },
     )
+  }
+
+  group(side: Side): HTMLElement {
+    return this.#groups.get(side)!
   }
 
   setHidden(label: string, hidden: boolean): void {

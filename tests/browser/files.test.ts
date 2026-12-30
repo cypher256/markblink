@@ -142,5 +142,8 @@ test('saves and copies on a page in a sandbox', async ({
   await expect.poll(async () => (await finished()).length).toBe(2)
   await expect.poll(countTabs).toBe(before)
   // Nothing of the files stays behind.
-  expect(await worker.evaluate(() => chrome.storage.session.get(null))).toEqual({})
+  const kept = await worker.evaluate(async () =>
+    Object.keys(await chrome.storage.session.get(null)),
+  )
+  expect(kept).toEqual(['read-times'])
 })

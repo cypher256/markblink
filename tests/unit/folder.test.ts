@@ -27,6 +27,7 @@ test('reads the page that Chrome makes for a folder', () => {
       href: 'file:///docs/a%20%22b%22%20%231.md',
       folder: false,
       size: 4,
+      time: 1000,
       stamp: '4 1',
     },
     { name: 'sub', href: 'file:///docs/sub/', folder: true },
