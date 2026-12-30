@@ -195,3 +195,20 @@ test('folders with unusual names are remembered, too', async ({ page, at }) => {
     await expect(documents(page)).toHaveCount(names.length + 2)
   }
 })
+
+test('a folder that is pressed right before leaving is remembered', async ({ page, at }) => {
+  await page.goto(at('book/note.md'))
+  await showTree(page)
+  await folder(page, 'en').click()
+  await folder(page, 'ja').click()
+  await expect(documents(page)).toHaveCount(4)
+  await page.evaluate(() => {
+    const folders = [...document.querySelectorAll<HTMLElement>('.tree summary')]
+    folders.find(({ textContent }) => textContent === 'ja')!.click()
+    // Chrome tells about the press later than this.
+    dispatchEvent(new Event('pagehide'))
+    const { open } = JSON.parse(sessionStorage.getItem('markblink-tree')!)
+    ;(globalThis as any).open = open.map((address: string) => address.split('/').at(-2))
+  })
+  expect(await page.evaluate(() => (globalThis as any).open)).toEqual(['en'])
+})

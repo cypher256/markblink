@@ -92,6 +92,9 @@ export class FolderTree {
     this.element.append(this.#head, this.#filter, this.#status, this.#list)
     addEventListener('pagehide', () => {
       if (this.element.isConnected) this.#state.scroll = this.element.parentElement!.scrollTop
+      // Chrome tells about a folder a moment after it was pressed, which may be too late.
+      for (const details of this.#list.querySelectorAll<HTMLDetailsElement>('[data-folder]'))
+        this.#remember(details)
       writeState(this.#state)
     })
   }
@@ -201,6 +204,12 @@ export class FolderTree {
     this.element.parentElement?.scrollTo(0, 0)
   }
 
+  #remember({ open, dataset }: HTMLDetailsElement): void {
+    const folder = dataset.folder!
+    this.#state.open = this.#state.open.filter((other) => other !== folder)
+    if (open) this.#state.open.push(folder)
+  }
+
   /** On the row of a folder, the way down that the arrow above the tree is for the way up. */
   #topButton(name: string, href: string): HTMLButtonElement {
     const button = document.createElement('button')
@@ -237,6 +246,7 @@ export class FolderTree {
 
   #buildRow(name: string, href: string, content: HTMLElement | null): HTMLElement {
     const details = document.createElement('details')
+    details.dataset.folder = href
     const summary = document.createElement('summary')
     summary.textContent = name
     summary.dir = 'auto'
@@ -248,8 +258,7 @@ export class FolderTree {
       const { open } = details
       const isChange = open !== wasOpen
       wasOpen = open
-      this.#state.open = this.#state.open.filter((other) => other !== href)
-      if (open) this.#state.open.push(href)
+      this.#remember(details)
       // The tree was drawn anew while the reader pressed this folder.
       if (isChange && !details.isConnected) return void this.#draw()
       if (open && details.childElementCount === 1) {
@@ -267,6 +276,7 @@ export class FolderTree {
     const key = `${folder}*`
     const details = document.createElement('details')
     details.className = 'others'
+    details.dataset.folder = key
     const summary = document.createElement('summary')
     summary.textContent = text('otherFiles', String(others.length))
     details.append(summary)
@@ -289,10 +299,8 @@ export class FolderTree {
     details.open = isAll || isShown || this.#state.open.includes(key)
     if (details.open) fill()
     details.addEventListener('toggle', () => {
-      this.#state.open = this.#state.open.filter((other) => other !== key)
-      if (!details.open) return
-      this.#state.open.push(key)
-      fill()
+      this.#remember(details)
+      if (details.open) fill()
     })
     const row = document.createElement('li')
     row.append(details)
