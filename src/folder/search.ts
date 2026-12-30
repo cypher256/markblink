@@ -1,4 +1,5 @@
 import { decode } from '../view/decode'
+import { plainAround } from './plain'
 
 /** The name of the connection between the tree and the background. */
 export const SEARCH = 'search'
@@ -112,7 +113,10 @@ function findLines(text: string, words: string[]): Pick<Found, 'hits' | 'more'> 
       if (next < 0 || next >= start) break
       counted = next + 1
     }
-    hits.push({ line, ...cut(text.slice(start, end), all) })
+    // What was found may be a sign of Markdown, or in the address of a link.
+    const row = plainAround(text, start, end, match.index)
+    const isThere = [longest!, ...others].every((word) => row.search(word) >= 0)
+    hits.push({ line, ...cut(isThere ? row : text.slice(start, end), all) })
   }
   return { hits, more }
 }

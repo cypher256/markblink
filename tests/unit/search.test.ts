@@ -51,6 +51,13 @@ test('counts the lines that are too many, and shortens long ones around the word
   expect(hit!.marks.map(([from, to]) => hit!.text.slice(from, to))).toEqual(['here'])
 })
 
+test('shows a line as a reader sees it, unless the word is only in the source', () => {
+  const show = (typed: string) => find(typed, '| [A](x.md) &nbsp;|&nbsp; **B c** |')!.hits[0]!.text
+  expect(show('b')).toBe('| A \u00a0|\u00a0 B c |')
+  expect(show('x.md b')).toContain('(x.md)')
+  expect(show('nbsp')).toContain('&nbsp;')
+})
+
 test('starts a line near the word, and with a whole one', () => {
   const start = (typed: string, line: string) => find(typed, line)!.hits[0]!.text
   expect(start('help', '- [x] Translate the help pages')).toBe('…the help pages')

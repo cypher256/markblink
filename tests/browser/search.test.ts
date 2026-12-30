@@ -49,7 +49,7 @@ test('searches the text of all documents, and opens the place', async ({ page, f
   await page.keyboard.type('needle')
   await expect(names(page)).toHaveText(['code.md', 'guide.md', 'needle.md'])
   await expect(tree(page).locator('summary')).toHaveText(['docs', 'deep'])
-  await expect(hits(page)).toHaveText(['const needle = 1', 'The **Needle** is [here](x.md).'])
+  await expect(hits(page)).toHaveText(['const needle = 1', 'The Needle is here.'])
   await expect(hits(page).locator('mark')).toHaveText(['needle', 'Needle'])
 
   await hits(page).nth(1).click()

@@ -39,6 +39,21 @@ test('finds only links, and only to this document', () => {
   expect(rows('```\ncode\n```\n\n[x](docs/my%20guide.md)\n')).toEqual([[4, 'x', 'x']])
 })
 
+test('shows a line as a reader sees it', () => {
+  const link = '[**4. B**](docs/my%20guide.md)'
+  expect(rows(`| [3. A](a.md) &nbsp;|&nbsp; ${link} &rarr; &#3647; |`)).toEqual([
+    [0, '3. A \u00a0|\u00a0 4. B → ฿', '4. B'],
+  ])
+  expect(rows('See [`my &amp; <b>.md`](docs/my%20guide.md) and `[i](j)` or `<i>` now')).toEqual([
+    [0, 'See my &amp; <b>.md and [i](j) or <i> now', 'my &amp; <b>.md'],
+  ])
+  expect(rows('[`g`] and [`h`]\n\n[`g`]: docs/my%20guide.md')).toEqual([[0, '[g] and [h]', 'g']])
+  expect(rows('| [g][] | b|\n\n[G]: docs/my%20guide.md')).toEqual([[0, 'g | b', 'g']])
+  expect(rows(String.raw`\&nbsp; \*[a &lt;b&gt;](docs/my%20guide.md)`)).toEqual([
+    [0, '&nbsp; *a <b>', 'a <b>'],
+  ])
+})
+
 test('shows the text of a link where the mark is not closed', () => {
   expect(rows('<a href="docs/my%20guide.md">Guide')).toEqual([[0, 'Guide', 'Guide']])
   expect(rows('a ` b [x (y) + z?](docs/my%20guide.md)')).toEqual([
@@ -49,10 +64,26 @@ test('shows the text of a link where the mark is not closed', () => {
 
 /** Reading that takes the square of the length would not end before the test has to. */
 test('reads a document full of marks without getting stuck', () => {
-  const marks = ['[', '\\[', '[a\\[', '![', '[a][', '(', '`', '~~~\na\n', '<a ', '<a href=', '<!--']
+  const marks = [
+    '[',
+    '\\[',
+    '[a\\[',
+    '![',
+    '[a][',
+    '(',
+    '`',
+    '~~~\na\n',
+    '<a ',
+    '<a href=',
+    '<!--',
+    '<',
+    '&',
+    '``a`',
+  ]
   for (const mark of marks) {
     const text = '[x](docs/my%20guide.md)\n' + mark.repeat(1_000_000 / mark.length)
     expect(rows(text), mark).toEqual([[0, 'x', 'x']])
+    expect(rows(text.replace('\n', ' ')), mark).toHaveLength(1)
   }
 }, 60_000)
 

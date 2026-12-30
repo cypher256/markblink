@@ -1,12 +1,10 @@
 import { decode } from '../view/decode'
+import { ADDRESS, LABEL, plain, plainAround, unescape } from './plain'
 import { cut, type Found, type Hit, LINES, matcher } from './search'
 
 /** Links in code, and in comments, are only examples. */
 const CODE =
   /^[ \t>]*(?:[-*+][ \t]+|\d+[.)][ \t]+)?(`{3,}(?!`)|~{3,}(?!~)).*\n(?:(?![ \t>]*\1).*(?:\n|$))*(?:.*\n?)|(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[^])*?(?<!`)\2(?!`)|<!--(?:[^]*?-->|[^]*)/gm
-/** No longer than Markdown allows for a name, so that many brackets cannot take forever. */
-const LABEL = String.raw`(?<!\\)\[((?:[^[\]\\]|\\[^]|\[(?:[^[\]\\]|\\[^]){0,999}\]){0,999})\]`
-const ADDRESS = String.raw`(?:<([^<>\n]*)>|((?:[^\s()\\]|\\[^]|\((?:[^\s()\\]|\\[^])*\))+))`
 /** `[text](address)`, but not a picture. */
 const INLINE = new RegExp(String.raw`(?<!!)${LABEL}\(\s*${ADDRESS}`, 'g')
 /** `[name]: address`, and where the name is used. */
@@ -28,45 +26,38 @@ function traceOf(target: string): RegExp {
   return new RegExp(parts.toSorted((a, b) => b.length - a.length)[0]!, 'i')
 }
 
-/** A link, or a picture, which may be inside a link. */
-const MARKUP = new RegExp(String.raw`!?${LABEL}(?:\(\s*${ADDRESS}[^)\n]*\)|\[[^\]\n]*\])`, 'g')
-const plain = (text: string) =>
-  text
-    .replace(MARKUP, '$1')
-    .replace(MARKUP, '$1')
-    .replace(/<[^>\n]*>|[*`]|\\(?=[^\w\s])/g, '')
-    .trim()
-
 /** The lines of a document with links to another one. */
 export function findLinks(href: string, source: string, target: string): Found | undefined {
   if (href === target || !traceOf(target).test(source)) return
   const wanted = normalize(target)
   const name = nameOf(wanted)
   const leads = (address: string) => {
-    const path = address
-      .replace(/\\(?=[^\w\s])/g, '')
-      .replace(/&amp;/g, '&')
-      .split(/[?#]/, 1)[0]!
+    const path = unescape(address).split(/[?#]/, 1)[0]!
     if (nameOf(normalize(path)) !== name) return false
     return URL.canParse(path, href) && normalize(new URL(path, href).href) === wanted
   }
   // Everything stays in its place, and so do the lines.
   const text = source.replace(CODE, (code) => code.replace(/[^\n]/g, ' '))
   const links: { at: number; label: string }[] = []
+  // What is in brackets may be code, which is only in the source.
+  const labelAt = (index: number, { length }: string) => source.slice(index + 1, index + 1 + length)
   for (const { index, 1: label, 2: inner, 3: bare } of text.matchAll(INLINE))
-    if (leads(inner ?? bare!)) links.push({ at: index, label: label! })
+    if (leads(inner ?? bare!)) links.push({ at: index, label: labelAt(index, label!) })
   for (const { index, 0: tag, 1: a, 2: b, 3: c } of text.matchAll(HTML)) {
     if (!leads(a ?? b ?? c!)) continue
     const from = index + tag.length
-    links.push({ at: index, label: text.slice(from, from + 999).split('</', 1)[0]! })
+    links.push({ at: index, label: source.slice(from, from + 999).split('</', 1)[0]! })
   }
   const names = new Set<string>()
   const keyOf = (label: string) => label.trim().replace(/\s+/g, ' ').toLowerCase()
-  for (const { 1: label, 2: inner, 3: bare } of text.matchAll(DEFINITION))
-    if (leads(inner ?? bare!)) names.add(keyOf(label!))
+  for (const { index, 0: whole, 1: label, 2: inner, 3: bare } of text.matchAll(DEFINITION))
+    if (leads(inner ?? bare!)) names.add(keyOf(labelAt(index + whole.indexOf('['), label!)))
   if (names.size > 0)
-    for (const { index, 1: label, 2: reference } of text.matchAll(USE))
-      if (names.has(keyOf(reference || label!))) links.push({ at: index, label: label! })
+    for (const { index, 0: whole, 1: shown, 2: named } of text.matchAll(USE)) {
+      const label = labelAt(index, shown!)
+      const name = named ? labelAt(index + whole.lastIndexOf('['), named) : label
+      if (names.has(keyOf(name))) links.push({ at: index, label })
+    }
   if (links.length === 0) return
 
   const hits: Hit[] = []
@@ -85,8 +76,8 @@ export function findLinks(href: string, source: string, target: string): Found |
     // One row is enough to get to the line.
     if (!word || hits.at(-1)?.line === line) continue
     const end = source.indexOf('\n', at)
-    const row = plain(source.slice(start, end < 0 ? undefined : end))
-    const whole = row.replace(/^(?:[>#|+-]+|\d+[.)])\s+/, '')
+    const row = plainAround(source, start, end < 0 ? source.length : end, at)
+    const whole = row.replace(/^(?:[>#|+-]+|\d+[.)])\s+|\s*\|$/g, '')
     const words = [word]
     const pattern = matcher(words)
     hits.push({ line, words, ...cut(whole.search(pattern) < 0 ? word : whole, pattern) })
