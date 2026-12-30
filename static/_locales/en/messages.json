@@ -45,7 +45,7 @@
     "message": "One switch and you’re ready"
   },
   "welcomeHelp": {
-    "message": "Until you turn this on, Markdown files on this computer open as plain text. Chrome requires you to do it yourself."
+    "message": "Until you turn this on, Markdown files on this computer open as plain text. For your safety, only you can turn it on."
   },
   "welcomeStep": {
     "message": "On the page that opens, turn on “Allow access to file URLs”."
@@ -54,7 +54,7 @@
     "message": "You’re all set"
   },
   "readyHelp": {
-    "message": "Drag a Markdown file into Chrome to read it."
+    "message": "Drag a Markdown file into a browser tab to read it."
   },
   "headingLink": {
     "message": "Link to “$TITLE$”",
@@ -204,7 +204,7 @@
     "message": "Sidebar width"
   },
   "openStore": {
-    "message": "Markblink in the Chrome Web Store"
+    "message": "See Markblink in the extension store"
   },
   "sidebar": {
     "message": "Sidebar"

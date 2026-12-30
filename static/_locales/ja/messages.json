@@ -45,7 +45,7 @@
     "message": "あと1つ、設定をオンにすると使えます"
   },
   "welcomeHelp": {
-    "message": "オンにするまでは、パソコンの中の Markdown ファイルを開いても、ただの文字のまま表示されます。Chrome の仕様上、この許可はご自身で出していただく必要があります。"
+    "message": "オンにするまでは、パソコンの中の Markdown ファイルを開いても、ただの文字のまま表示されます。安全のため、ご自身でオンにしていただく必要があります。"
   },
   "welcomeStep": {
     "message": "開いた画面で「ファイルの URL へのアクセスを許可する」をオンにしてください。"
@@ -54,7 +54,7 @@
     "message": "準備ができました"
   },
   "readyHelp": {
-    "message": "Markdown ファイルを Chrome にドラッグすると、読みやすく表示されます。"
+    "message": "Markdown ファイルをブラウザーのタブにドラッグすると、読みやすく表示されます。"
   },
   "headingLink": {
     "message": "「$TITLE$」へのリンク",
@@ -204,7 +204,7 @@
     "message": "サイドバーの幅"
   },
   "openStore": {
-    "message": "Chrome ウェブストアで Markblink を見る"
+    "message": "拡張機能のストアで Markblink を見る"
   },
   "sidebar": {
     "message": "サイドバー"

@@ -60,5 +60,8 @@ test('points to the switch when files are not allowed', async ({ context, settin
 
   const opened = context.waitForEvent('page')
   await popup.clickButton(0)
-  await expect(await opened).toHaveURL(`chrome://extensions/?id=${settings.id}`)
+  // Edge puts its own name there.
+  await expect(await opened).toHaveURL(
+    new RegExp(`^(chrome|edge)://extensions/\\?id=${settings.id}$`),
+  )
 })

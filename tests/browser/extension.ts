@@ -185,9 +185,11 @@ export const test = base.extend<Fixtures & Options>({
     const profile = await temporaryFolder()
     const extension = siteAccess ? await buildWithSiteAccess() : resolve('dist')
     const context = await chromium.launchPersistentContext(profile, {
-      // Set this to test with another Chrome for Testing than the one Playwright installs.
+      // Set this to test with Edge, or another Chrome for Testing than the one Playwright installs.
       executablePath: process.env.MARKBLINK_CHROME || undefined,
       headless: false,
+      // As readers have it. Edge on a Mac draws nothing without it, and Linux may not allow it.
+      chromiumSandbox: process.platform !== 'linux',
       downloadsPath: downloads,
       args: [
         '--headless=new',

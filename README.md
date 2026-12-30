@@ -22,10 +22,10 @@ To see it in action, [watch the 18-second video](https://www.youtube.com/watch?v
 
 ## Open files with a double-click
 
-Once `.md` files open in Chrome, a double-click is all it takes to read one in Markblink. No extension can change which app opens your files, so you have to change it yourself, but only once.
+Once `.md` files open in Chrome or Edge, a double-click is all it takes to read one in Markblink. No extension can change which app opens your files, so you have to change it yourself, but only once.
 
-- **Mac:** In Finder, select an `.md` file and press <kbd>⌘I</kbd>. Under **Open with**, choose Google Chrome, then click **Change All**.
-- **Windows:** In **Settings** > **Apps** > **Default apps**, search for `.md` and choose Google Chrome.
+- **Mac:** In Finder, select an `.md` file and press <kbd>⌘I</kbd>. Under **Open with**, choose the browser that has Markblink, then click **Change All**.
+- **Windows:** In **Settings** > **Apps** > **Default apps**, search for `.md` and choose the browser that has Markblink.
 
 To open a file in your editor instead, right-click the file and choose your editor.
 

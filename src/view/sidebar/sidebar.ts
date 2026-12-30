@@ -8,9 +8,11 @@ import { Backlinks } from './backlinks'
 import { Outline } from './outline'
 
 /** Not `chrome.runtime.id`, which is another one when the extension is built from source. */
-const STORE = 'https://chromewebstore.google.com/detail/gedabfjogljejpplkeimpjnlmmdphkil'
+const STORE = navigator.userAgent.includes(' Edg/')
+  ? 'https://microsoftedge.microsoft.com/addons/search/Markblink'
+  : 'https://chromewebstore.google.com/detail/gedabfjogljejpplkeimpjnlmmdphkil'
 
-/** The page of this extension in the Chrome Web Store. */
+/** This extension in the store of the browser. */
 function buildStoreLink(): HTMLAnchorElement {
   const link = buildOutsideLink(STORE, 'Markblink')
   link.title = chrome.i18n.getMessage('openStore')
