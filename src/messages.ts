@@ -11,8 +11,10 @@ export interface Requests {
   load: { input: { part: PartName }; output: true }
   /** Read the local file shown in the page. `encoding` is used when it is not UTF-8. */
   read: { input: { encoding: string }; output: string }
-  /** When the local file shown in the page was last changed. */
-  modified: { input: {}; output: string }
+  /** When a local file was last changed: the one shown in the page, or another. */
+  modified: { input: { url?: string }; output: string }
+  /** Read a local file that is not Markdown, if it is text. */
+  text: { input: { url: string }; output: string }
   /** Read a local picture used in the page, as a `data:` address. */
   picture: { input: { url: string }; output: string }
   /** The style sheets of the viewer, with their fonts inside, for a file that works alone. */

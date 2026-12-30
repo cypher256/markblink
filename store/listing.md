@@ -30,6 +30,7 @@ COMPLETE
 • Syntax highlighting with a copy button, KaTeX math, Mermaid diagrams
 • Each document remembers its own theme and width, and whether the sidebar is open. One click applies the current settings to a folder or to all documents
 • Sidebar with a table of contents, a tree of your Markdown files, and, if you turn it on, a list of recent files that stays on your device
+• Other files of a project beside the tree: images, code, web pages, PDF, audio and video
 • Enlarged view for diagrams and images, printing, and saving as a single HTML file
 • Right-to-left languages, Chinese and Japanese line breaks, older encodings
 • Your own CSS and keyboard shortcuts
@@ -44,7 +45,7 @@ Free for everyone, at home and at work. Questions and ideas: https://github.com/
 
 ## 日本語
 
-Markdown ファイルを開けば、すぐ読めます。覚えることは、それだけです。
+Markdown（マークダウン）ファイルを開けば、すぐ読めます。覚えることは、それだけです。
 
 Markblink は、.md ファイルを Chrome で瞬く間に表示します。とても長い文書でも待たせません。文書は端末の外に出ません。
 
@@ -68,6 +69,7 @@ Markblink は、.md ファイルを Chrome で瞬く間に表示します。と�
 • コードの色分けとコピーボタン、KaTeX の数式、Mermaid の図
 • 配色、本文の幅、サイドバーの開閉を、ファイルごとに記憶。フォルダ全体や、すべてのファイルに同じ設定を使うことも可能
 • 目次、Markdown ファイルのツリー、最近開いたファイルを、切り替えて表示できるサイドバー（最近開いたファイルは、オンにしたときだけ、端末の中に記録）
+• ツリーを残したまま、画像、コード、Web ページ、PDF、音声、動画も右側に表示
 • 図と画像の拡大、印刷、1つの HTML ファイルでの保存
 • 日本語や中国語の改行、右から左に書く言語、古い文字コード
 • 自分の CSS、キーボードのショートカット

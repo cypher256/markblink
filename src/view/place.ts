@@ -14,15 +14,20 @@ interface Place {
  */
 export async function goToPlace(article: HTMLElement): Promise<void> {
   const [navigation] = performance.getEntriesByType('navigation')
-  const place = (history.state as { markblinkPlace?: Place } | null)?.markblinkPlace
-  if ((navigation as PerformanceNavigationTiming).type !== 'navigate' && place) {
-    const block = blocksOf(article)[place.block]
-    if (block) await scrollUntilThere(block, place.offset)
-    return
-  }
+  const isBack = (navigation as PerformanceNavigationTiming).type !== 'navigate'
+  if (isBack && (await returnToPlace(article))) return
   const id = decode(location.hash.slice(1))
   const target = id && document.getElementById(id)
   if (target) await scrollUntilThere(target, 16)
+}
+
+/** Goes to the place that this entry of the history remembers, if it does. */
+export async function returnToPlace(article: HTMLElement): Promise<boolean> {
+  const place = (history.state as { markblinkPlace?: Place } | null)?.markblinkPlace
+  if (!place) return false
+  const block = blocksOf(article)[place.block]
+  if (block) await scrollUntilThere(block, place.offset)
+  return true
 }
 
 const blocksOf = (article: HTMLElement): Element[] =>
@@ -35,6 +40,7 @@ export const hasPlace = () =>
 /** Remembers the place in this entry of the history, for the back button and for reloading. */
 export function rememberPlace(article: HTMLElement): void {
   const remember = () => {
+    if (article.hidden) return
     const { value: first } = blocksFrom(article, 0).next()
     const block = first ? blocksOf(article).indexOf(first) : -1
     const offset = first?.getBoundingClientRect().top ?? 0

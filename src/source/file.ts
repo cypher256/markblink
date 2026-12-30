@@ -17,6 +17,24 @@ export function decode(bytes: ArrayBuffer, encoding: string): string {
   }
 }
 
+/** The largest text to show, in bytes. */
+const LIMIT = 20_000_000
+
+/** Reads a file as text, or answers with nothing when it is something else, or too large. */
+export async function readText(url: string): Promise<string | null> {
+  const { body } = await openFile(url)
+  const pieces: Uint8Array<ArrayBuffer>[] = []
+  let length = 0
+  for await (const piece of body as unknown as AsyncIterable<Uint8Array<ArrayBuffer>>) {
+    length += piece.length
+    // Text has no zeros. Leaving the loop stops the reading.
+    if (length > LIMIT || (pieces.length === 0 && piece.subarray(0, 8000).includes(0))) return null
+    pieces.push(piece)
+  }
+  const isJapanese = chrome.i18n.getUILanguage().startsWith('ja')
+  return decode(await new Blob(pieces).arrayBuffer(), isJapanese ? 'shift_jis' : 'windows-1252')
+}
+
 /** How long to wait for the next piece of a folder, in milliseconds. */
 const PATIENCE = 2000
 

@@ -2,7 +2,7 @@ import { MARKDOWN_EXTENSION } from '../detect/detect'
 import { forgetOldLayouts } from '../layout'
 import type { RequestMessage } from '../messages'
 import { readRecent, rememberOpened } from '../recent/store'
-import { readFile, readFolder, readModified, readPicture } from '../source/file'
+import { readFile, readFolder, readModified, readPicture, readText } from '../source/file'
 import { SEARCH } from '../folder/search'
 import { answerSaved, isSaved, saveFile } from './save'
 import { answerSearch } from './search'
@@ -26,7 +26,9 @@ async function answer(
     case 'read':
       return readFile(url, message.encoding)
     case 'modified':
-      return readModified(url)
+      return readModified(url.startsWith('file:') ? (message.url ?? url) : url)
+    case 'text':
+      return url.startsWith('file:') ? readText(message.url) : null
     case 'picture':
       return url.startsWith('file:') ? readPicture(message.url) : null
     case 'styles':

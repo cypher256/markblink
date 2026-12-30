@@ -2,7 +2,7 @@ import './viewer.css'
 import { request } from '../messages'
 import { readSource, watchSource } from '../source/source'
 import { hidePage, showPage } from './curtain'
-import { createView } from './document-view'
+import { createView, shownFile } from './document-view'
 import { takeGoal } from './goal'
 import { goToPlace, hasPlace, rememberPlace } from './place'
 
@@ -15,9 +15,10 @@ async function start(): Promise<void> {
     const text = await readSource()
     const goal = takeGoal()
     // A place further down must exist before the page can go there.
-    await view.open(text, goal || hasPlace() ? undefined : showPage)
+    await view.open(text, goal || hasPlace() || shownFile() ? undefined : showPage)
+    view.followHistory()
     showPage()
-    await goToPlace(view.article)
+    if (!shownFile()) await goToPlace(view.article)
     if (goal) await view.reach(goal)
     rememberPlace(view.article)
     void request('opened', { title: document.title })

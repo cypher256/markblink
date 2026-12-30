@@ -27,12 +27,20 @@ test('shows the project as a tree, and filters it', async ({ page, file }) => {
   const tree = page.locator('.tree')
   const documents = tree.locator('li > a')
   const folder = (name: string) => tree.locator('summary', { hasText: name })
-  await expect(tree.locator('summary')).toHaveText(['docs', 'api', 'empty', 'node_modules'])
+  await expect(tree.locator('li:not(:has(> .others)) > details > summary')).toHaveText([
+    'docs',
+    'api',
+    'empty',
+    'node_modules',
+  ])
   await expect(documents).toHaveText(['guide.md', '2.md', '10.md', 'README.md'])
   await expect(tree.locator('[aria-current]')).toHaveText('guide.md')
 
+  // A folder without Markdown shows at once what else it has.
   await folder('empty').click()
-  await expect(tree.locator('details p')).toBeVisible()
+  await expect(documents.filter({ hasText: 'a.txt' })).toBeVisible()
+  await folder('empty').click()
+  await expect(documents.filter({ hasText: 'a.txt' })).toBeHidden()
   await folder('api').click()
   await expect(documents).toHaveCount(5)
   await documents.filter({ hasText: '10.md' }).click()

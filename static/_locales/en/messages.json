@@ -237,7 +237,10 @@
     "message": "Drag to change the width"
   },
   "treeFilter": {
-    "message": "Search names and text"
+    "message": "Search Markdown names and text"
+  },
+  "treeFilterHelp": {
+    "message": "Search the names and the text of Markdown files"
   },
   "treeEmpty": {
     "message": "No Markdown files"
@@ -275,5 +278,8 @@
   },
   "crumbs": {
     "message": "Location of the file"
+  },
+  "fileRefused": {
+    "message": "This file can’t be shown here. It is not text, or it is too large."
   }
 }

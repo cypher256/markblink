@@ -2,7 +2,7 @@ import { request } from '../messages'
 import { stepsTo } from '../view/location'
 import { decode } from '../view/decode'
 import { type Goal, leaveGoal } from '../view/goal'
-import { arrangeFolder, compare, type FolderList, parseFolder } from './list'
+import { arrangeFolder, compare, type Entry, type FolderList, parseFolder } from './list'
 import { chooseRoot } from './root'
 import {
   type Found,
@@ -39,6 +39,8 @@ const KEY = 'markblink-tree'
 export class FolderTree {
   readonly element = document.createElement('div')
   readonly #current = location.href.split('#', 1)[0]!
+  /** What is shown: the document of the page, or another file. */
+  #shown = this.#current
   readonly #head = document.createElement('div')
   readonly #filter = document.createElement('input')
   readonly #list = document.createElement('div')
@@ -54,12 +56,16 @@ export class FolderTree {
   #drawn = ''
   #timer = 0
 
-  constructor(private readonly reach: (goal: Goal | null) => void) {
+  constructor(
+    private readonly reach: (goal: Goal | null) => void,
+    private readonly openFile: (url: string | undefined) => void,
+  ) {
     this.element.className = 'tree'
     this.#head.className = 'tree-head'
     this.#filter.type = 'search'
     this.#filter.placeholder = text('treeFilter')
-    this.#filter.setAttribute('aria-label', text('treeFilter'))
+    this.#filter.title = text('treeFilterHelp')
+    this.#filter.setAttribute('aria-label', text('treeFilterHelp'))
     if (this.#isElsewhere()) this.#state.filter = ''
     delete this.#state.goal
     this.#filter.value = this.#state.filter
@@ -103,6 +109,12 @@ export class FolderTree {
       !this.#current.startsWith(root) ||
       wordsNotIn(this.#current, root, wordsOf(filter)).length > 0
     )
+  }
+
+  setCurrent(url: string): void {
+    this.#shown = url
+    for (const link of this.#list.querySelectorAll<HTMLAnchorElement>('li > a'))
+      link.ariaCurrent = link.href === url ? 'page' : null
   }
 
   search(text: string): void {
@@ -202,19 +214,24 @@ export class FolderTree {
 
   async #buildFolder(folder: string): Promise<HTMLElement> {
     const content = await this.#read(folder)
-    if (!content || content.folders.length + content.documents.length === 0) {
+    const { folders = [], documents = [], others = [] } = content ?? {}
+    if (folders.length + documents.length + others.length === 0) {
       const empty = document.createElement('p')
       empty.textContent = text(content ? 'treeEmpty' : 'treeUnreadable')
       return empty
     }
     const list = document.createElement('ul')
     list.className = 'files'
-    const rows = content.folders.map(async ({ name, href }) => {
+    const rows = folders.map(async ({ name, href }) => {
       const open = this.#current.startsWith(href) || this.#state.open.includes(href)
       return this.#buildRow(name, href, open ? await this.#buildFolder(href) : null)
     })
     list.append(...(await Promise.all(rows)))
-    for (const { name, href } of content.documents) list.append(this.#buildDocument(name, href))
+    for (const { name, href } of documents) list.append(this.#buildDocument(name, href))
+    if (others.length > 0) {
+      const isAll = folders.length + documents.length === 0
+      list.append(this.#buildOthers(folder, others, isAll))
+    }
     return list
   }
 
@@ -245,12 +262,57 @@ export class FolderTree {
     return row
   }
 
+  /** The files that are not Markdown, folded, because there can be many. */
+  #buildOthers(folder: string, others: Entry[], isAll: boolean): HTMLElement {
+    const key = `${folder}*`
+    const details = document.createElement('details')
+    details.className = 'others'
+    const summary = document.createElement('summary')
+    summary.textContent = text('otherFiles', String(others.length))
+    details.append(summary)
+    const fill = () => {
+      if (details.childElementCount > 1) return
+      const list = document.createElement('ul')
+      list.className = 'files'
+      for (const { name, href } of others) {
+        const row = this.#buildDocument(name, href)
+        row.querySelector('a')!.addEventListener('click', (event) => {
+          if (isForAnotherTab(event)) return
+          event.preventDefault()
+          this.openFile(href)
+        })
+        list.append(row)
+      }
+      details.append(list)
+    }
+    const isShown = others.some(({ href }) => href === this.#shown)
+    details.open = isAll || isShown || this.#state.open.includes(key)
+    if (details.open) fill()
+    details.addEventListener('toggle', () => {
+      this.#state.open = this.#state.open.filter((other) => other !== key)
+      if (!details.open) return
+      this.#state.open.push(key)
+      fill()
+    })
+    const row = document.createElement('li')
+    row.append(details)
+    return row
+  }
+
   #buildDocument(name: string, href: string): HTMLElement {
     const link = document.createElement('a')
     link.href = href
     link.textContent = link.title = name
     link.dir = 'auto'
-    if (href === this.#current) link.ariaCurrent = 'page'
+    if (href === this.#shown) link.ariaCurrent = 'page'
+    if (href === this.#current) {
+      // The document is already there, behind the file that is shown.
+      link.addEventListener('click', (event) => {
+        if (this.#shown === href || isForAnotherTab(event)) return
+        event.preventDefault()
+        this.openFile(undefined)
+      })
+    }
     const row = document.createElement('li')
     row.append(link)
     return row
@@ -390,7 +452,7 @@ export class FolderTree {
   #lead(link: HTMLAnchorElement, goal: Goal): void {
     link.addEventListener('click', (event) => {
       // Another tab opens the document as usual.
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      if (isForAnotherTab(event)) return
       if (goal.href === this.#current) {
         event.preventDefault()
         this.reach(goal)
@@ -401,6 +463,9 @@ export class FolderTree {
     })
   }
 }
+
+const isForAnotherTab = (event: MouseEvent) =>
+  event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
 
 const nameOf = (folder: string) => stepsTo(folder).at(-1)!.name
 

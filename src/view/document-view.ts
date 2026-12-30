@@ -11,12 +11,13 @@ import { decode } from './decode'
 import { Enhancer, nextFrame } from './enhancer'
 import { buildFrontMatter } from './front-matter'
 import { applyCss, applyLook } from './look'
+import { FilePane, nameOf } from './file-pane'
 import { FoundText } from './found-text'
 import type { Goal } from './goal'
 import { LayoutKeeper } from './layout-keeper'
 import { LookPanel } from './look-panel'
 import { showNotice } from './notice'
-import { scrollUntilThere } from './place'
+import { returnToPlace, scrollUntilThere } from './place'
 import { savePage } from './save'
 import { readSaved, type Saved, watchSaved } from './saved'
 import { createGrip } from './sidebar/grip'
@@ -35,6 +36,11 @@ const LONG = 300
 export class DocumentView {
   readonly article = document.createElement('article')
   readonly #source = new SourceView()
+  readonly #file = new FilePane()
+  #crumbs = buildCrumbs(location.href)
+  #title = ''
+  /** Where the reader was in the document when another file took its place. */
+  #top = 0
   readonly #blocks = new BlockList(this.article)
   readonly #changes = new Changes(this.article)
   readonly #sidebar: Sidebar
@@ -74,10 +80,13 @@ export class DocumentView {
       settings.tab,
       (tab) => void saveSettings({ tab }),
       (goal) => (goal ? void this.reach(goal) : this.#found.clear()),
+      (url) => this.#openFile(url),
     )
     this.#sidebar.element.addEventListener('click', ({ target }) => {
-      const inPage = target instanceof HTMLAnchorElement && target.hash
-      if (inPage && !wide.matches) this.#openSidebar(false)
+      if (!(target instanceof HTMLAnchorElement && target.hash)) return
+      // The heading must be there before Chrome goes to it.
+      if (this.#file.url) this.#showFile(undefined)
+      if (!wide.matches) this.#openSidebar(false)
     })
     this.#grip = createGrip(
       settings.sidebarWidth,
@@ -100,6 +109,7 @@ export class DocumentView {
 
   /** Goes to what a search has found. */
   async reach(goal: Goal): Promise<void> {
+    if (this.#file.url) this.#openFile(undefined)
     if (this.article.hidden) this.#showSource()
     if (!wide.matches) this.#openSidebar(false)
     const block = this.#found.show(goal, this.#text)
@@ -111,6 +121,41 @@ export class DocumentView {
     // Colors for code put new letters on the page, so the word is found after that.
     await this.#enhancer.hurry(block)
     await scrollUntilThere(this.#found, innerHeight / 3)
+  }
+
+  /** Shows another file in the place of the document, or the document again. */
+  #openFile(url: string | undefined): void {
+    if (!wide.matches) this.#openSidebar(false)
+    if (url === this.#file.url) return
+    history.pushState(url ? { markblinkFile: url } : null, '')
+    this.#showFile(url)
+    scrollTo({ top: url ? 0 : this.#top, behavior: 'instant' })
+  }
+
+  /** Shows what the history says, now and whenever the reader goes back or forward. */
+  followHistory(): void {
+    if (shownFile()) this.#showFile(shownFile())
+    addEventListener('popstate', () => {
+      this.#showFile(shownFile())
+      if (!shownFile()) void returnToPlace(this.article)
+    })
+  }
+
+  #showFile(url: string | undefined): void {
+    if (url === this.#file.url) return
+    if (!this.article.hidden) this.#top = scrollY
+    if (!this.#source.element.hidden) this.#showSource()
+    if (url) void this.#file.show(url)
+    else this.#file.hide()
+    this.article.hidden = url !== undefined
+    const crumbs = buildCrumbs(url ?? location.href)
+    this.#crumbs.replaceWith(crumbs)
+    this.#crumbs = crumbs
+    this.#sidebar.setCurrent(url ?? location.href.split('#', 1)[0]!)
+    this.#toolbar.setHidden('save', url !== undefined)
+    this.#toolbar.setHidden('source', url !== undefined && !this.#file.isWritten)
+    this.#toolbar.setPressed('source', false)
+    document.title = url ? nameOf(url) : this.#title
   }
 
   /** Searches the folder for what the reader has selected, or lets them type. */
@@ -135,7 +180,7 @@ export class DocumentView {
   async #update(text: string, started?: () => void): Promise<Update | void> {
     const turn = ++this.#turn
     this.#text = text
-    if (!this.#source.element.hidden) this.#source.show(text)
+    if (!this.#source.element.hidden) void this.#source.show(text)
 
     const { frontMatter, body } = splitFrontMatter(text)
     const slugger = new Slugger()
@@ -176,10 +221,11 @@ export class DocumentView {
         this.#toolbar.element,
         this.#panel.element,
         this.#sidebar.element,
-        ...(location.protocol === 'file:' ? [buildCrumbs(location.href)] : []),
+        ...(location.protocol === 'file:' ? [this.#crumbs] : []),
         this.article,
         this.#changes.button,
         this.#source.element,
+        this.#file.element,
       )
     }
     this.#enhancer.add(update.added)
@@ -189,10 +235,11 @@ export class DocumentView {
   #describePage(frontMatter: FrontMatter | null): void {
     const { title, lang } = frontMatter?.data ?? {}
     const heading = this.article.querySelector('h1')?.textContent.trim()
-    document.title =
+    this.#title =
       (typeof title === 'string' && title.trim()) ||
       heading ||
       decode(location.pathname.split('/').pop() ?? '')
+    if (!this.#file.url) document.title = this.#title
     if (typeof lang === 'string') root.lang = lang
   }
 
@@ -230,18 +277,30 @@ export class DocumentView {
   }
 
   async #save(): Promise<void> {
+    if (this.#file.url) return
     await this.#enhancer.finish()
     if (!(await savePage(this.article))) showNotice('saveFailed')
   }
 
   #showSource(): void {
+    if (this.#file.url) {
+      if (!this.#file.isWritten) return
+      const asText = !this.#file.isText
+      void this.#file.show(this.#file.url, asText)
+      this.#toolbar.setPressed('source', asText)
+      return
+    }
     const show = this.#source.element.hidden !== false
-    if (show) this.#source.show(this.#text)
+    if (show) this.#top = scrollY
+    if (show) void this.#source.show(this.#text)
     else this.#source.hide()
     this.article.hidden = show
     this.#toolbar.setPressed('source', show)
   }
 }
+
+/** The file that this entry of the history shows in the place of the document. */
+export const shownFile = () => (history.state as { markblinkFile?: string } | null)?.markblinkFile
 
 export async function createView(): Promise<DocumentView> {
   // Watch before reading, or a change made in between would be missed.

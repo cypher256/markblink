@@ -34,7 +34,7 @@ Leave a document open while an AI or an editor works on it. When the file on you
 
 - **Nothing you open is sent anywhere.** There is no server, no account and no tracking. Markblink’s [content security policy](static/manifest.json) makes Chrome itself block its background script from connecting to the web.
 - **It reads only what you allow:** local files after you turn on a switch, and a website only after you allow that site.
-- **Documents cannot run code.** Scripts, forms and page styles inside a document are removed.
+- **Markdown documents cannot run code.** Scripts, forms and page styles inside a document are removed.
 - **You can verify all of this yourself.** The source is here under the MIT license, [tests](tests/browser/privacy.test.ts) cover these guarantees, and you can [rebuild any release and compare it](SECURITY.md#verify-a-release) with the published file.
 
 One thing to know: if a document includes images from the web, Chrome loads them from there, as on any web page. See the [privacy policy](PRIVACY.md).
@@ -45,6 +45,7 @@ One thing to know: if a document includes images from the web, Chrome loads them
 - Syntax-highlighted code with a copy button, math with KaTeX, and Mermaid diagrams. Diagrams and images can be enlarged.
 - A search through all Markdown files of a project. Results appear as you type, and open at the line you choose.
 - A sidebar with a table of contents, a tree of your project’s Markdown files and, if you turn it on, a list of recent files. You can pin the ones you use most. Drag its edge to change its width.
+- The other files of a project, beside the tree: images, code with colors and line numbers, web pages, PDF, audio and video.
 - The Markdown source with line numbers and colors, one click away.
 - The file’s path above the text, with a link to each folder.
 - Each document remembers its own theme and width, and whether the sidebar is open. One click applies the same settings to the whole folder or to all documents.

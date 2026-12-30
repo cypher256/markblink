@@ -237,7 +237,10 @@
     "message": "ドラッグで幅を変更"
   },
   "treeFilter": {
-    "message": "ファイル名と本文を検索"
+    "message": "Markdown の名前と本文を検索"
+  },
+  "treeFilterHelp": {
+    "message": "Markdown のファイル名と本文を検索"
   },
   "treeEmpty": {
     "message": "Markdown ファイルはありません"
@@ -275,5 +278,8 @@
   },
   "crumbs": {
     "message": "ファイルの場所"
+  },
+  "fileRefused": {
+    "message": "このファイルは、ここでは表示できません。文字のファイルではないか、大きすぎます。"
   }
 }

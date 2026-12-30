@@ -41,8 +41,10 @@ export class Sidebar {
     private readonly chosen: (tab: SidebarTab) => void,
     /** Goes to a place in this document, or ends the search when there is none. */
     reach: (goal: Goal | null) => void,
+    /** Shows a file that is not Markdown, or this document again. */
+    openFile: (url: string | undefined) => void,
   ) {
-    this.#tree = new FolderTree(reach)
+    this.#tree = new FolderTree(reach, openFile)
     this.#outline = new Outline(article)
     this.#tab = TABS.includes(tab) ? tab : 'outline'
     this.element.className = 'sidebar ui'
@@ -71,6 +73,11 @@ export class Sidebar {
     if (text) this.#tree.search(text)
     if (this.#tab !== 'folder') this.#choose('folder')
     this.#tree.focus()
+  }
+
+  /** Marks what is shown beside the tree. */
+  setCurrent(url: string): void {
+    this.#tree.setCurrent(url)
   }
 
   #choose(tab: SidebarTab): void {

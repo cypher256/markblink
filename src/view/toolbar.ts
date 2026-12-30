@@ -62,6 +62,10 @@ export class Toolbar {
     )
   }
 
+  setHidden(label: string, hidden: boolean): void {
+    this.#buttons.get(label)!.hidden = hidden
+  }
+
   setPressed(label: string, pressed: boolean): void {
     this.#buttons.get(label)!.ariaPressed = String(pressed)
   }

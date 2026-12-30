@@ -396,56 +396,6 @@
       }
     }
 
-    .hljs-comment,
-    .hljs-quote {
-      color: var(--code-comment);
-    }
-
-    .hljs-keyword,
-    .hljs-selector-tag,
-    .hljs-literal,
-    .hljs-name,
-    .hljs-deletion {
-      color: var(--code-keyword);
-    }
-
-    .hljs-string,
-    .hljs-regexp,
-    .hljs-addition,
-    .hljs-attribute,
-    .hljs-symbol {
-      color: var(--code-string);
-    }
-
-    .hljs-number,
-    .hljs-meta,
-    .hljs-link,
-    .hljs-attr {
-      color: var(--code-number);
-    }
-
-    .hljs-title,
-    .hljs-section,
-    .hljs-selector-id,
-    .hljs-selector-class {
-      color: var(--code-title);
-    }
-
-    .hljs-type,
-    .hljs-built_in,
-    .hljs-variable,
-    .hljs-template-variable {
-      color: var(--code-type);
-    }
-
-    .hljs-emphasis {
-      font-style: italic;
-    }
-
-    .hljs-strong {
-      font-weight: 650;
-    }
-
     .math-display {
       display: block;
       overflow: auto hidden;
@@ -557,6 +507,56 @@
     }
   }
 
+  .hljs-comment,
+  .hljs-quote {
+    color: var(--code-comment);
+  }
+
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-literal,
+  .hljs-name,
+  .hljs-deletion {
+    color: var(--code-keyword);
+  }
+
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-addition,
+  .hljs-attribute,
+  .hljs-symbol {
+    color: var(--code-string);
+  }
+
+  .hljs-number,
+  .hljs-meta,
+  .hljs-link,
+  .hljs-attr {
+    color: var(--code-number);
+  }
+
+  .hljs-title,
+  .hljs-section,
+  .hljs-selector-id,
+  .hljs-selector-class {
+    color: var(--code-title);
+  }
+
+  .hljs-type,
+  .hljs-built_in,
+  .hljs-variable,
+  .hljs-template-variable {
+    color: var(--code-type);
+  }
+
+  .hljs-emphasis {
+    font-style: italic;
+  }
+
+  .hljs-strong {
+    font-weight: 650;
+  }
+
   .diagram-dark {
     display: none;
   }
@@ -621,6 +621,10 @@
     &[data-done] {
       border-color: var(--tip);
       color: var(--tip);
+    }
+
+    &[hidden] {
+      display: none;
     }
   }
 
@@ -743,6 +747,11 @@
       background: var(--surface);
       color: var(--text);
       font: inherit;
+
+      /* All of it has room in the sidebar. */
+      &::placeholder {
+        font-size: 0.8125rem;
+      }
     }
 
     & p {
@@ -951,6 +960,10 @@
   @media (min-width: 56rem) {
     :root[data-sidebar] body {
       padding-inline-start: var(--sidebar-width);
+    }
+
+    :root[data-sidebar] .file-pane:has(> iframe) {
+      inset-inline-start: var(--sidebar-width);
     }
   }
 
@@ -1177,6 +1190,40 @@
 
     & .md-link {
       color: var(--link);
+    }
+  }
+
+  .file-pane {
+    /* Chrome scrolls what is in the frame, and nothing around it. */
+    &:has(> iframe) {
+      position: fixed;
+      inset: 2.8rem 0 0;
+      border-block-start: 1px solid var(--border);
+    }
+
+    & > iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      /* Pages count on a white sheet when they do not say otherwise. */
+      background: #ffffff;
+      color-scheme: light;
+    }
+
+    & > .file-refused {
+      padding: 5rem 2rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  }
+
+  .tree .others > summary {
+    color: var(--muted);
+    font-size: 0.8125rem;
+
+    &::before {
+      content: none;
     }
   }
 
