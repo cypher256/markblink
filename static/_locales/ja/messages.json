@@ -142,13 +142,19 @@
     }
   },
   "look": {
-    "message": "見た目"
+    "message": "設定"
   },
   "lookBefore": {
     "message": "変更前"
   },
   "lookReset": {
     "message": "デフォルトに戻す"
+  },
+  "doubleClick": {
+    "message": ".md をダブルクリックで開く方法"
+  },
+  "doubleClickUrl": {
+    "message": "https://github.com/cypher256/markblink/blob/main/README.ja.md#ダブルクリックで開く"
   },
   "isDefault": {
     "message": "デフォルト"

@@ -142,13 +142,19 @@
     }
   },
   "look": {
-    "message": "Appearance"
+    "message": "Settings"
   },
   "lookBefore": {
     "message": "Show previous look"
   },
   "lookReset": {
     "message": "Reset to defaults"
+  },
+  "doubleClick": {
+    "message": "Open .md files with a double-click"
+  },
+  "doubleClickUrl": {
+    "message": "https://github.com/cypher256/markblink/blob/main/README.md#open-files-with-a-double-click"
   },
   "isDefault": {
     "message": "Default"

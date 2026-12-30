@@ -1,6 +1,7 @@
 import { DEFAULTS, LIMITS, type Look, lookOf, saveCss, saveSettings } from '../settings'
 import type { LayoutKeeper } from './layout-keeper'
 import { applyCss, applyLook } from './look'
+import { buildOutsideLink } from './outside-link'
 
 const text = (name: string, value?: string) => chrome.i18n.getMessage(name, value)
 const isLocal = location.protocol === 'file:'
@@ -167,6 +168,8 @@ export class LookPanel {
     const footer = document.createElement('div')
     footer.className = 'look-footer'
     footer.append(compare, reset)
+    const doubleClick = buildOutsideLink(text('doubleClickUrl'), text('doubleClick'))
+    doubleClick.className = 'look-help'
     this.element.replaceChildren(
       this.#heading('lookThisFile'),
       this.#choice('theme', ['auto', 'light', 'dark']),
@@ -178,6 +181,7 @@ export class LookPanel {
       this.#choice('font', ['sans', 'serif', 'mono']),
       this.#cssEditor(),
       footer,
+      doubleClick,
     )
   }
 

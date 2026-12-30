@@ -1177,6 +1177,14 @@
     }
   }
 
+  .look-help {
+    display: block;
+    margin-block-start: 0.7rem;
+    padding-block-start: 0.7rem;
+    border-block-start: 1px solid var(--border);
+    color: var(--link);
+  }
+
   .changes-button {
     position: fixed;
     z-index: 1;

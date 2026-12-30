@@ -3,7 +3,7 @@ import { request } from '../../messages'
 import { showRecent } from '../../recent/list'
 import type { Settings, SidebarTab } from '../../settings'
 import type { Goal } from '../goal'
-import { isSandboxed } from '../location'
+import { buildOutsideLink } from '../outside-link'
 import { Backlinks } from './backlinks'
 import { Outline } from './outline'
 
@@ -12,14 +12,8 @@ const STORE = 'https://chromewebstore.google.com/detail/gedabfjogljejpplkeimpjnl
 
 /** The page of this extension in the Chrome Web Store. */
 function buildStoreLink(): HTMLAnchorElement {
-  const link = document.createElement('a')
-  link.href = STORE
-  link.textContent = 'Markblink'
+  const link = buildOutsideLink(STORE, 'Markblink')
   link.title = chrome.i18n.getMessage('openStore')
-  // The store must not learn which document is open.
-  link.rel = 'noreferrer'
-  // A sandboxed page may not open tabs.
-  if (!isSandboxed()) link.target = '_blank'
   return link
 }
 

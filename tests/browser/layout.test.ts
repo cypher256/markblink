@@ -280,6 +280,16 @@ test('the sidebar stays as wide as it is while the tab shows the same tree', asy
   await width(other, 316)
 })
 
+test('the panel leads to the help on opening files with a double-click', async ({ page, file }) => {
+  await page.goto(await file('a.md', text))
+  await expect(page.locator('article')).toBeVisible()
+  await page.keyboard.press('Alt+Shift+L')
+  const help = page.locator('.look-panel').getByRole('link')
+  await expect(help).toHaveAttribute('href', /^https:\/\/github\.com\/cypher256\/markblink\/.+#/)
+  await expect(help).toHaveAttribute('target', '_blank')
+  await expect(help).toHaveAttribute('rel', 'noreferrer')
+})
+
 test('the panel says what the defaults are, and goes back to each alone', async ({
   page,
   file,

@@ -20,6 +20,15 @@ To see it in action, [watch the 18-second video](https://www.youtube.com/watch?v
 
 > This page describes the latest source. Some of it may not be in the version in the store yet. To use it now, [build it from source](#build-it-from-source).
 
+## Open files with a double-click
+
+Once `.md` files open in Chrome, a double-click is all it takes to read one in Markblink. No extension can change which app opens your files, so you have to change it yourself, but only once.
+
+- **Mac:** In Finder, select an `.md` file and press <kbd>⌘I</kbd>. Under **Open with**, choose Google Chrome, then click **Change All**.
+- **Windows:** In **Settings** > **Apps** > **Default apps**, search for `.md` and choose Google Chrome.
+
+To open a file in your editor instead, right-click the file and choose your editor.
+
 ## Fast
 
 - A 100 KB document is readable in about 0.15 seconds, and a 1 MB one in about 0.25. That is the time from opening a local file until its first text appears, measured with Chrome 151 on a Mac. Your times will vary with the computer and the document.
@@ -53,7 +62,7 @@ One thing to know: if a document includes images from the web, Chrome loads them
 - Syntax-highlighted code with a copy button, math with KaTeX, and Mermaid diagrams. Diagrams and images can be enlarged.
 - A search through all Markdown files of a project. Results appear as you type, and open at the line you choose.
 - Links to the document you are reading. Below the table of contents, open the list of lines in the project that link to it, and go to any of them.
-- A sidebar with a table of contents, a tree of your project’s Markdown files and, if you turn it on, a list of recent files. You can pin the ones you use most. Change its width at its edge, or with a slider in the appearance panel.
+- A sidebar with a table of contents, a tree of your project’s Markdown files and, if you turn it on, a list of recent files. You can pin the ones you use most. To make the sidebar wider or narrower, drag its edge or use the slider in the settings.
 - The other files of a project, beside the tree: images, code with colors and line numbers, web pages, PDF, audio and video.
 - The Markdown source with line numbers and colors, one click away.
 - The file’s path above the text, with a link to each folder.
@@ -68,13 +77,13 @@ Find in page, translate, the back button and links to headings work as on any pa
 
 ## Questions
 
-**How do I open a Markdown file?** Drag it into Chrome, or open a folder in Chrome and choose the file.
+**How do I open a Markdown file?** Drag it into Chrome, or open a folder in Chrome and choose the file. You can also [open files with a double-click](#open-files-with-a-double-click).
 
 **Why do I have to turn on “Allow access to file URLs”?** In Chrome, only you can decide whether an extension may read files on your computer. Markblink takes you to the switch when you install it. While the switch is off, Markdown files on your computer open as plain text and the toolbar button shows a “!”. Click the button to get back to the switch.
 
 **Does it work with files on GitHub?** GitHub already shows them well. On a page that shows raw text, press the toolbar button to view it as Markdown, either just this once or always on that site.
 
-**Can I change how it looks?** Press <kbd>Aa</kbd> in the corner to change the theme, font and width, or to add your own CSS. Your CSS overrides the built-in styles, without `!important`. To make everything larger, use Chrome’s zoom.
+**Can I change how it looks?** Press the gear button in the corner to change the theme, font and width, or to add your own CSS. Your CSS overrides the built-in styles, without `!important`. To make everything larger, use Chrome’s zoom.
 
 **Can my company use it?** Yes, for free. The [enterprise page](SECURITY.md) lists the permissions, why each is needed, and how to deploy Markblink across your organization.
 
@@ -84,7 +93,7 @@ Find in page, translate, the back button and links to headings work as on any pa
 | ----------------------- | -------------- | -------------------------------- |
 | <kbd>Ctrl+Shift+F</kbd> | <kbd>⇧⌘F</kbd> | Search the folder, as in VS Code |
 | <kbd>Alt+Shift+S</kbd>  | <kbd>⌥⇧S</kbd> | Show or hide the sidebar         |
-| <kbd>Alt+Shift+L</kbd>  | <kbd>⌥⇧L</kbd> | Open the appearance panel        |
+| <kbd>Alt+Shift+L</kbd>  | <kbd>⌥⇧L</kbd> | Open the settings                |
 | <kbd>Alt+Shift+U</kbd>  | <kbd>⌥⇧U</kbd> | Show the source                  |
 | <kbd>Alt+Shift+H</kbd>  | <kbd>⌥⇧H</kbd> | Save as HTML                     |
 
