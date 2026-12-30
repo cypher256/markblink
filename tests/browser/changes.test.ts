@@ -108,6 +108,7 @@ test('leads to the changes off the screen, without moving by itself', async ({ p
   const before = await place()
 
   await save(url, text('First, new', 'Last, new'))
+  await expect(marked(page)).toHaveText(['First, new', 'Last, new'])
   await counts(page, 2, 2)
   expect(Math.abs((await place()) - before)).toBeLessThan(5)
 
@@ -159,6 +160,8 @@ test('reaches a change far down in a long document', async ({ page, file }) => {
   await page.goto(url)
   await expect(page.locator('article.long')).toBeVisible()
   await save(url, text('New'))
+  // A file that is only half written has one change, too: its end is gone.
+  await expect(marked(page)).toHaveText(['New'])
   await counts(page, 1, 1)
   await next(page).click()
   await expect(page.locator('article').getByText('New', { exact: true })).toBeInViewport()
