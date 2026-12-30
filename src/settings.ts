@@ -19,7 +19,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   theme: 'auto',
   font: 'sans',
-  textWidth: 800,
+  textWidth: 1012,
   sidebar: true,
   sidebarWidth: 300,
   tab: 'outline',
@@ -27,7 +27,7 @@ export const DEFAULTS: Settings = {
 }
 
 export const LIMITS = {
-  textWidth: { min: 480, max: 1760, step: 20 },
+  textWidth: { min: 480, max: 1760, step: 4 },
   sidebarWidth: { min: 220, max: 560, step: 1 },
 }
 

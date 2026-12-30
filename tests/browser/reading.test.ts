@@ -52,6 +52,17 @@ test('never leaves the sidebar over the text when the window changes', async ({ 
   await expect(sidebar).toBeHidden()
 })
 
+test('leaves more room beside the text in a larger window', async ({ page, file }) => {
+  await page.goto(await file('a.md', `# A\n\n${text('One').repeat(20)}`))
+  const paragraph = page.locator('article p').first()
+  const beside = async (from: number) => (await paragraph.boundingBox())!.x - from
+  // Beside the sidebar, which is 300 pixels wide.
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect.poll(() => beside(300)).toBe(64)
+  await page.setViewportSize({ width: 600, height: 800 })
+  await expect.poll(() => beside(0)).toBe(32)
+})
+
 test('changes the look at once, shows the one before, and keeps it', async ({ page, file }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   const url = await file('a.md', '# A\n\nText\n')
@@ -62,19 +73,19 @@ test('changes the look at once, shows the one before, and keeps it', async ({ pa
   await page.locator('.look-panel input[type=radio]').nth(2).check()
   await expect(body).toHaveCSS('background-color', 'rgb(20, 23, 28)')
   await page.locator('.look-slider input').first().fill('1000')
-  await expect(page.locator('article')).toHaveCSS('max-width', '1064px')
+  await expect(page.locator('html')).toHaveCSS('--content-width', '1000px')
   await expect(page.locator('.look-slider output').first()).toHaveText('1000px')
 
   const before = page.locator('.look-footer button').first()
   await before.click()
   await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)')
-  await expect(page.locator('article')).toHaveCSS('max-width', '864px')
+  await expect(page.locator('html')).toHaveCSS('--content-width', '1012px')
   await before.click()
-  await expect(page.locator('article')).toHaveCSS('max-width', '1064px')
+  await expect(page.locator('html')).toHaveCSS('--content-width', '1000px')
 
   await page.goto(url)
   await expect(body).toHaveCSS('background-color', 'rgb(20, 23, 28)')
-  await expect(page.locator('article')).toHaveCSS('max-width', '1064px')
+  await expect(page.locator('html')).toHaveCSS('--content-width', '1000px')
 })
 
 test('shows the source and comes back', async ({ page, file }) => {

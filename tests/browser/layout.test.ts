@@ -22,7 +22,7 @@ test('each document keeps its own width and sidebar', async ({ page, context, fi
   // Leaves at once, before the change would be saved on its own.
   await page.goto(b)
   await expect(sidebar).toBeVisible()
-  expect(await widthOf(page)).toBe(800)
+  expect(await widthOf(page)).toBe(1012)
   await page.goto(a)
   await expect(page.locator('article')).toBeVisible()
   await expect(sidebar).toBeHidden()
@@ -175,12 +175,12 @@ test('the panel says what the defaults are, and goes back to each alone', async 
   await page.locator('.look-css summary').click()
   await page.locator('.look-css textarea').fill('h1 { color: teal }')
   // The theme, the text width, the sidebar width, the font and the reader's own CSS.
-  await expect(defaults).toHaveText([/: ./, /: 800px$/, DEFAULT, /: ./, /: ./])
+  await expect(defaults).toHaveText([/: ./, /: 1012px$/, DEFAULT, /: ./, /: ./])
 
   await defaults.nth(1).click()
   await expect(defaults.nth(1)).toHaveText(DEFAULT)
-  await expect(page.locator('.look-slider input').first()).toHaveValue('800')
-  await expect.poll(() => widthOf(page)).toBe(800)
+  await expect(page.locator('.look-slider input').first()).toHaveValue('1012')
+  await expect.poll(() => widthOf(page)).toBe(1012)
   await defaults.first().click()
   await expect(page.locator('.look-panel input[name=markblink-theme]').first()).toBeChecked()
   // The others stay as they were, and nothing takes the reader's own work away.

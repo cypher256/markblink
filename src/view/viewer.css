@@ -28,7 +28,9 @@
     --code-title: light-dark(#6a3cc0, #c9adff);
     --code-type: light-dark(#0b5d80, #7fd0ee);
 
-    --content-width: 800px;
+    --content-width: 1012px;
+    /* Beside the text, when the window has no more room. */
+    --side: clamp(2rem, 5vw, 4rem);
     --sidebar-width: 300px;
   }
 
@@ -65,13 +67,13 @@
 
   /* In the space above the text, beside the buttons in the corners. */
   .crumbs {
-    --beside: max(0px, (100% - var(--content-width) - 4rem) / 2);
+    --beside: max(0px, (100% - var(--content-width)) / 2 - var(--side));
     box-sizing: border-box;
-    max-width: calc(var(--content-width) + 4rem);
+    max-width: calc(var(--content-width) + 2 * var(--side));
     height: 2.6rem;
     margin: 0 auto -2.6rem;
     padding-block-start: 0.95rem;
-    padding-inline: max(2rem, 3.8rem - var(--beside)) max(2rem, 8rem - var(--beside));
+    padding-inline: max(var(--side), 3.8rem - var(--beside)) max(var(--side), 8rem - var(--beside));
     color: var(--muted);
     font-size: 0.8125rem;
     line-height: 1.6;
@@ -119,9 +121,9 @@
 
   .markblink {
     box-sizing: border-box;
-    max-width: calc(var(--content-width) + 4rem);
+    max-width: calc(var(--content-width) + 2 * var(--side));
     margin-inline: auto;
-    padding: 3.5rem 2rem 6rem;
+    padding: 3.5rem var(--side) 6rem;
 
     & > :first-child,
     & > .part:first-child > :first-child {
