@@ -118,7 +118,8 @@ export async function hear(context: BrowserContext, request: string): Promise<()
 
 /** What is in the files that pages have saved so far. */
 export async function readDownloads(folder: string): Promise<string[]> {
-  const names = await readdir(folder)
+  // Chrome gives a file another name when it is complete.
+  const names = (await readdir(folder)).filter((name) => !name.includes('crdownload'))
   return Promise.all(names.map((name) => readFile(join(folder, name), 'utf8')))
 }
 
