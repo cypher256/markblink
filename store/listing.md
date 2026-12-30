@@ -6,9 +6,7 @@ Category: Developer Tools. Website: https://github.com/cypher256/markblink. Priv
 
 ## English
 
-Open a Markdown file and read it. That is all there is to learn.
-
-Markblink shows .md files in Chrome in a blink, even very long ones, and your documents never leave your device.
+Open a Markdown (.md) file in Chrome and read it. That is all there is to learn. Even a very long one does not keep you waiting.
 
 FAST
 • The first text of a 100 KB document appears in about 0.15 seconds (opening a local file, Chrome 151 on a Mac).
@@ -45,9 +43,7 @@ Free for everyone, at home and at work. Questions and ideas: https://github.com/
 
 ## 日本語
 
-Markdown（マークダウン）ファイルを開けば、すぐ読めます。覚えることは、それだけです。
-
-Markblink は、.md ファイルを Chrome で瞬く間に表示します。とても長い文書でも待たせません。文書は端末の外に出ません。
+Markdown（マークダウン）の .md ファイルを Chrome で開けば、すぐ読めます。使い方は、これだけです。とても長い文書でも、待たずに読み始められます。
 
 速い
 • 100KB の文書を、約 0.15 秒で読み始められます（パソコンの中のファイルを Mac の Chrome 151 で開いて測定）。
@@ -56,11 +52,11 @@ Markblink は、.md ファイルを Chrome で瞬く間に表示します。と�
 
 いつも最新
 • AI やエディターが書き換えている間も、開いたままで大丈夫。パソコンの中のファイルが保存されると、約1秒で表示に反映されます。読み込み直す必要はありません。
-• 変わった所に線が付き、画面の外の変更へはボタンで移動できます。読んでいる場所は動きません。
-• プロジェクトの中の Markdown ファイルを、ファイル名と本文で検索。検索結果も、ファイルの変更を追いかけます。
+• 変わった所に線が付き、画面に見えていない変更へはボタンで移動できます。読んでいる場所は動きません。
+• プロジェクトの中の Markdown ファイルを、ファイル名と本文で検索。ファイルが変わると、検索結果も自動で更新されます。
 
 安全
-• 何も送りません。サーバーも、アカウントも、計測もありません。Markblink のバックグラウンド処理は、Chrome の制限により Web に接続できません。文書が Web 上の画像を使っているときは、普通のページと同じく、その画像を Web から読み込みます。
+• 文書や利用状況を外部に送信しません。サーバーもアカウントも使いません。Markblink のバックグラウンド処理は、Chrome の制限により Web に接続できません。文書が Web 上の画像を使っているときは、普通のページと同じく、その画像を Web から読み込みます。
 • ローカルのファイルは、Chrome の設定でアクセスを許可したあとにだけ読みます。Web では、許可したサイトだけを読みます。
 • MIT ライセンスのオープンソース。誰でもソースからファイルを作り、配布しているファイルと同じかどうかを確かめられます。
 
@@ -71,7 +67,7 @@ Markblink は、.md ファイルを Chrome で瞬く間に表示します。と�
 • 目次、Markdown ファイルのツリー、最近開いたファイルを、切り替えて表示できるサイドバー（最近開いたファイルは、オンにしたときだけ、端末の中に記録）
 • ツリーを残したまま、画像、コード、Web ページ、PDF、音声、動画も右側に表示
 • 図と画像の拡大、印刷、1つの HTML ファイルでの保存
-• 日本語や中国語の改行、右から左に書く言語、古い文字コード
+• 日本語や中国語の文を途中で改行しても、余分な空白は入りません。右から左に書く言語、古い文字コードにも対応
 • 自分の CSS、キーボードのショートカット
 
 はじめかた

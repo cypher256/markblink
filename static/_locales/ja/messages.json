@@ -3,7 +3,7 @@
     "message": "Markblink – Markdown ビューア"
   },
   "description": {
-    "message": "Markdown ファイルを瞬く間に開き、読みやすく表示します。文書は端末の外に出ません。"
+    "message": "Markdown ファイルをすばやく開き、読みやすく表示します。文書が外部に送信されることはありません。"
   },
   "frontMatter": {
     "message": "文書の設定"
