@@ -269,7 +269,7 @@
     "message": "Markdown の名前と本文を検索"
   },
   "treeFilterPast": {
-    "message": "↑ ↓ で前に検索した言葉"
+    "message": "↑ ↓ で検索履歴"
   },
   "treeFilterHelp": {
     "message": "Markdown のファイル名と本文を検索"

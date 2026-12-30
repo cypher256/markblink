@@ -46,7 +46,7 @@ async function isPlainText(tabId: number): Promise<boolean> {
 async function rememberShown(): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
   if (tab?.id === undefined || !tab.url || tab.incognito) return
-  const func = () => (document.querySelector('article.markblink') ? document.title : null)
+  const func = () => document.querySelector<HTMLElement>('article.markblink')?.dataset.title
   const [frame] = await chrome.scripting
     .executeScript({ target: { tabId: tab.id }, func })
     .catch(() => [undefined])

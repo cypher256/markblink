@@ -43,6 +43,8 @@ export class ExtensionSettings {
 
   /** Turns the switch over. Chrome then reloads the extension, and answers before it has. */
   async allowFiles(fileAccess: boolean): Promise<void> {
+    const newest = () => this.page.context().serviceWorkers().at(-1)
+    const before = newest()
     await this.page.evaluate(
       async ([extensionId, fileAccess]) => {
         const { developerPrivate } = chrome as any
@@ -58,6 +60,8 @@ export class ExtensionSettings {
       },
       [this.id, fileAccess] as const,
     )
+    // The one from before may still be there, and would not hear of anything any more.
+    await expect.poll(() => newest() !== undefined && newest() !== before).toBe(true)
   }
 
   /** Starts the extension again, which is what an update does. */
@@ -90,6 +94,26 @@ export class ExtensionSettings {
 
 async function temporaryFolder(): Promise<string> {
   return mkdtemp(join(tmpdir(), 'markblink-'))
+}
+
+/**
+ * Listens for what a page tells the extension. Call what it gives after the page has a reason to,
+ * to wait until the extension has heard of it.
+ */
+export async function hear(context: BrowserContext, request: string): Promise<() => Promise<void>> {
+  const worker = context.serviceWorkers()[0]!
+  await worker.evaluate((request) => {
+    const heard = new Promise<void>((resolve) => {
+      chrome.runtime.onMessage.addListener(function listen(message) {
+        if (message.request !== request) return
+        chrome.runtime.onMessage.removeListener(listen)
+        // The extension has begun to read its settings, and this waits behind that.
+        void chrome.storage.sync.get(null).then(() => resolve())
+      })
+    })
+    Object.assign(globalThis, { heard })
+  }, request)
+  return () => worker.evaluate(() => (globalThis as any).heard)
 }
 
 /** What is in the files that pages have saved so far. */

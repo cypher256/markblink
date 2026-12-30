@@ -36,7 +36,7 @@ export class Sidebar {
   #tab: SidebarTab
 
   constructor(
-    article: HTMLElement,
+    private readonly article: HTMLElement,
     tab: SidebarTab,
     private readonly chosen: (tab: SidebarTab) => void,
     /** Goes to a place in this document, or ends the search when there is none. */
@@ -114,7 +114,7 @@ export class Sidebar {
       void showRecent(
         this.#recent,
         (url) => request('open', { url }),
-        () => request('opened', { title: document.title }),
+        () => request('opened', { title: this.article.dataset.title! }),
       )
   }
 }

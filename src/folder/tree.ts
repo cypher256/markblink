@@ -21,6 +21,9 @@ const text = (name: string, value?: string | string[]) => chrome.i18n.getMessage
 /** No row of the tree is lower than this, in pixels. */
 const LEAST_ROW = 20
 
+/** As in VS Code, a search is one to remember when the reader has stopped writing for so long. */
+const SETTLED = 2000
+
 /** How long to wait before looking for changed files again, in milliseconds, at the least. */
 const PAUSE = 10_000
 /** Looking takes seconds in a very large folder, so rest so many times longer than that. */
@@ -50,6 +53,9 @@ export class FolderTree {
   /** What the reader has written before going back to an earlier search. */
   #draft: string | undefined
   #timer = 0
+  #settling = 0
+  /** This page has shown the tree, which starts where the reader wants it to from then on. */
+  #isShown = false
 
   constructor(
     private readonly reach: (goal: Goal | null) => void,
@@ -67,16 +73,23 @@ export class FolderTree {
     this.#filter.value = this.#state.filter
     // Chrome would show a list of its own over the tree.
     this.#filter.autocomplete = 'off'
-    this.#filter.addEventListener('input', () => {
+    this.#filter.addEventListener('input', (event) => {
       this.#draft = undefined
       this.#filterChanged()
+      // Japanese or Chinese is not written yet while the reader chooses its characters.
+      if ((event as InputEvent).isComposing) clearTimeout(this.#settling)
+      else this.#settle()
     })
+    this.#filter.addEventListener('compositionend', () => this.#settle())
     // The reader comes back to search, and the files may have changed.
     this.#filter.addEventListener('focus', () => {
       this.#keepSearch()
       if (this.#answer) this.#lookAgain()
     })
-    this.#filter.addEventListener('blur', () => this.#keepSearch(this.#filter.value.trim()))
+    this.#filter.addEventListener('blur', () => {
+      this.#filter.placeholder = text('treeFilter')
+      this.#keepSearch(this.#filter.value.trim())
+    })
     this.#filter.addEventListener('keydown', (event) => {
       const { key, isComposing, altKey, ctrlKey, metaKey, shiftKey } = event
       // While the reader writes Japanese or Chinese, these keys choose the characters.
@@ -129,10 +142,23 @@ export class FolderTree {
   }
 
   /** Reads what was searched for, before the reader asks for it, and adds what is in the field. */
-  #keepSearch(text?: string): void {
-    this.#past = this.top()
-      .then((top) => request('searched', { top, text }))
+  #keepSearch(searched?: string, isDraft = false): void {
+    clearTimeout(this.#settling)
+    const past = this.top()
+      .then((top) => request('searched', { top, text: searched, isDraft }))
       .then((past) => past ?? [])
+    this.#past = past
+    // As in VS Code, the empty field says how to get to the earlier searches while it has the focus.
+    void past.then(({ length }) => {
+      if (this.#past !== past || !this.#filter.matches(':focus')) return
+      this.#filter.placeholder = text(length > 0 ? 'treeFilterPast' : 'treeFilter')
+    })
+  }
+
+  #settle(): void {
+    clearTimeout(this.#settling)
+    const keep = () => this.#keepSearch(this.#filter.value.trim(), true)
+    this.#settling = window.setTimeout(keep, SETTLED)
   }
 
   /** Goes back and forth in what was searched for, and in the end to what the reader has written. */
@@ -144,6 +170,7 @@ export class FolderTree {
     const next = (at < 0 ? past.length : at) + step
     const text = next < past.length ? past[next] : this.#draft
     if (text === undefined) return
+    clearTimeout(this.#settling)
     this.#filter.value = text
     this.#filterChanged()
   }
@@ -190,7 +217,8 @@ export class FolderTree {
     }
     const hasCurrent = this.#list.querySelector('[aria-current]') !== null
     this.#folders.clear()
-    const root = await this.top()
+    const root = this.#isShown ? this.#state.root! : await this.top()
+    this.#isShown = true
     if (root !== this.#state.root) {
       this.#state.root = root
       this.#state.scroll = 0

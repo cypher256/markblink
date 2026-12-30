@@ -2,6 +2,7 @@ interface PastSearch {
   text: string
   /** The folder that was searched. */
   top: string
+  isDraft: boolean
 }
 
 const KEY = 'searches'
@@ -22,12 +23,21 @@ export async function readPastSearches(folder: string): Promise<string[]> {
 /** One at a time, because more than one tab may search. */
 let keeping = Promise.resolve()
 
-export function keepSearch(text: string, top: string): Promise<void> {
+export function keepSearch(text: string, top: string, isDraft: boolean): Promise<void> {
   keeping = keeping
     .catch(() => {})
     .then(async () => {
-      const others = (await readAll()).filter((one) => one.text !== text || one.top !== top)
-      await chrome.storage.session.set({ [KEY]: [...others, { text, top }].slice(-LIMIT) })
+      const all = await readAll()
+      const isSame = (one: PastSearch) => one.text === text && one.top === top
+      const others = all.filter((one) => !isSame(one))
+      const last = all.at(-1)
+      // Nobody has searched for "app" who has gone on to write "apple".
+      if (last?.isDraft && last.top === top && !isSame(last) && text.startsWith(last.text))
+        others.pop()
+      // What was once meant stays.
+      const isStillDraft = isDraft && all.find(isSame)?.isDraft !== false
+      const one = { text, top, isDraft: isStillDraft }
+      await chrome.storage.session.set({ [KEY]: [...others, one].slice(-LIMIT) })
     })
   return keeping
 }

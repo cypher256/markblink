@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Page } from '@playwright/test'
+import type { BrowserContext, Page } from '@playwright/test'
 import { expect, test } from './extension'
 
 test.use({ viewport: { width: 1900, height: 800 } })
@@ -14,6 +14,24 @@ const setWidth = (page: Page, width: number) =>
 
 const width = (page: Page, value: number) =>
   expect(page.locator('.sidebar')).toHaveCSS('width', `${value}px`)
+
+/** Waits until Chrome has saved an entry with these values. */
+const saved = (context: BrowserContext, values: Record<string, unknown>, since = 0) =>
+  expect
+    .poll(() =>
+      context
+        .serviceWorkers()[0]!
+        .evaluate(
+          async ([values, since]) =>
+            Object.values(await chrome.storage.local.get<Record<string, any>>(null)).some(
+              (entry) =>
+                entry?.time >= since &&
+                Object.entries(values).every(([name, value]) => entry[name] === value),
+            ),
+          [values, since] as const,
+        ),
+    )
+    .toBe(true)
 
 /** Two projects beside each other. Gives the folder around them. */
 async function projects(file: (name: string, content: string) => Promise<string>) {
@@ -54,7 +72,7 @@ test('each document keeps its own width and sidebar', async ({ page, context, fi
   await expect(sidebar).toBeVisible()
   await page.keyboard.press('Alt+Shift+L')
   await setWidth(page, 1100)
-  await page.waitForTimeout(600)
+  await saved(context, { textWidth: 1100 })
   const other = await context.newPage()
   await other.goto(a)
   await expect.poll(() => widthOf(other)).toBe(1100)
@@ -94,11 +112,12 @@ test('a button uses the layout for the folder, the tree or all projects', async 
     return other
   }
   const setOwn = async (other: Page) => {
+    const since = Date.now()
     await setWidth(other, 700)
     await other.locator('.look-panel input[name=markblink-theme]').last().check()
     await expect.poll(() => widthOf(other)).toBe(700)
-    // Saved, so that a button pressed elsewhere comes after it.
-    await other.waitForTimeout(600)
+    // A button pressed elsewhere must come after it.
+    await saved(context, { textWidth: 700, theme: 'dark' }, since)
   }
   const others = {
     folder: await openOwn('one/docs/b.md'),
@@ -243,9 +262,10 @@ test('the sidebar stays as wide as it is while the tab shows the same tree', asy
   // Nor does an open sidebar stay open in another tree, where a document has it closed.
   const third = await context.newPage()
   await third.goto(at('two/c.md'))
+  await expect(third.locator('.sidebar')).toBeVisible()
   await third.keyboard.press('Alt+Shift+S')
   await expect(third.locator('.sidebar')).toBeHidden()
-  await third.waitForTimeout(600)
+  await saved(context, { sidebar: false })
   await other.goto(at('two/c.md'))
   await expect(other.locator('article')).toBeVisible()
   await expect(other.locator('.sidebar')).toBeHidden()
@@ -253,7 +273,7 @@ test('the sidebar stays as wide as it is while the tab shows the same tree', asy
   await width(other, 300)
   await other.locator('.sidebar-grip').press('ArrowLeft')
   await width(other, 284)
-  await other.waitForTimeout(600)
+  await saved(context, { width: 284 })
   await width(page, 316)
   // Back in the first project, whose tree this tab did not show.
   await other.goto(at('one/top.md'))

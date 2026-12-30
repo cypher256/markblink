@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { expect, openPopup, readDownloads, test } from './extension'
+import { expect, hear, openPopup, readDownloads, test } from './extension'
 
 const RED =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
@@ -28,9 +28,9 @@ test('remembers opened files only while told to', async ({ page, context, settin
   const list = await context.newPage()
   await list.goto(`chrome-extension://${settings.id}/popup.html`)
   await expect(list.getByRole('checkbox')).not.toBeChecked()
+  const told = await hear(context, 'opened')
   await page.goto(await file('0.md', '# Before\n'))
-  await expect(page.locator('h1')).toHaveText('Before')
-  await page.waitForTimeout(300)
+  await told()
   await list.getByRole('checkbox').check()
 
   await page.goto(await file('a.md', '# First\n'))
@@ -47,9 +47,9 @@ test('remembers opened files only while told to', async ({ page, context, settin
   await expect(names).toHaveText(['First'])
 
   await list.getByRole('checkbox').uncheck()
+  const toldAgain = await hear(context, 'opened')
   await page.goto(await file('c.md', '# Third\n'))
-  await expect(page.locator('h1')).toHaveText('Third')
-  await page.waitForTimeout(300)
+  await toldAgain()
   await list.reload()
   await expect(names).toHaveText(['First'])
 })

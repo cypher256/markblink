@@ -12,13 +12,13 @@
 
 ## Permissions, and why
 
-| Permission              | When it is requested        | Why                                                                                                          |
-| ----------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `file:///*`             | At installation             | To show local Markdown files. It has no effect until the user turns on “Allow access to file URLs”           |
-| `activeTab`             | At installation             | To show the current page when the user presses the toolbar button. Access ends when the user leaves the page |
-| `scripting`             | At installation             | To run the viewer on the pages listed here                                                                   |
-| `storage`               | At installation             | To keep the settings and, if turned on, the list of recent files                                             |
-| Websites, one at a time | When the user allows a site | To always show Markdown on that site. The user can revoke it in Chrome                                       |
+| Permission              | When it is requested        | Why                                                                                                                                                  |
+| ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file:///*`             | At installation             | To show local Markdown files. It has no effect until the user turns on “Allow access to file URLs”                                                   |
+| `activeTab`             | At installation             | To show the current page when the user presses the toolbar button. Access ends when the user leaves the page                                         |
+| `scripting`             | At installation             | To run the viewer on the pages listed here                                                                                                           |
+| `storage`               | At installation             | To keep the settings and, if turned on, the list of recent files. Also, in memory only, what was searched for and what the sidebar of each tab shows |
+| Websites, one at a time | When the user allows a site | To always show Markdown on that site. The user can revoke it in Chrome                                                                               |
 
 ## Protection against malicious documents
 

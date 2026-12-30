@@ -6,6 +6,7 @@ import { ALERT_KINDS, type AlertTitles } from '../render/syntax/alert'
 import { keepTabSidebar, readTabSidebar } from '../folder/tree-state'
 import { request } from '../messages'
 import { saveSettings, type Settings } from '../settings'
+import { recallTab } from '../tab-memory'
 import { type Block, BlockList, prepareBlocks, toBlock, type Update } from './blocks'
 import { Changes } from './changes'
 import { buildCrumbs } from './crumbs'
@@ -42,7 +43,6 @@ export class DocumentView {
   readonly #source = new SourceView()
   readonly #file = new FilePane()
   #crumbs = buildCrumbs(location.href)
-  #title = ''
   /** Where the reader was in the document when another file took its place. */
   #top = 0
   readonly #blocks = new BlockList(this.article)
@@ -179,7 +179,7 @@ export class DocumentView {
     this.#toolbar.setHidden('save', url !== undefined)
     this.#toolbar.setHidden('source', url !== undefined && !this.#file.isWritten)
     this.#toolbar.setPressed('source', false)
-    document.title = url ? nameOf(url) : this.#title
+    document.title = url ? nameOf(url) : this.article.dataset.title!
   }
 
   /** Searches the folder for what the reader has selected, or lets them type. */
@@ -257,11 +257,13 @@ export class DocumentView {
   #describePage(frontMatter: FrontMatter | null): void {
     const { title, lang } = frontMatter?.data ?? {}
     const heading = this.article.querySelector('h1')?.textContent.trim()
-    this.#title =
+    const name =
       (typeof title === 'string' && title.trim()) ||
       heading ||
       decode(location.pathname.split('/').pop() ?? '')
-    if (!this.#file.url) document.title = this.#title
+    // The list of recent files needs it also while the tab is named after another file.
+    this.article.dataset.title = name
+    if (!this.#file.url) document.title = name
     if (typeof lang === 'string') root.lang = lang
   }
 
@@ -343,6 +345,7 @@ export async function createView(): Promise<DocumentView> {
     missed = true
   }
   watchSaved(() => follow())
+  await recallTab()
   // The sidebar of the page before is there from the first frame on, so that it does not flicker.
   const tab = wide.matches ? readTabSidebar(location.href) : undefined
   const view = new DocumentView(tab?.open ? savedOf(tab) : await readSaved())

@@ -269,7 +269,7 @@
     "message": "Search Markdown names and text"
   },
   "treeFilterPast": {
-    "message": "↑ ↓ for earlier searches"
+    "message": "↑ ↓ for search history"
   },
   "treeFilterHelp": {
     "message": "Search the names and the text of Markdown files"

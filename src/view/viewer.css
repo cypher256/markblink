@@ -59,6 +59,11 @@
     display: none;
   }
 
+  /* The gray of Chrome is hard to read, above all in the dark. */
+  ::placeholder {
+    color: var(--muted);
+  }
+
   :root[data-waiting] {
     background: var(--background);
     /* Most documents have a scroll bar, and the buttons must not move when it appears. */

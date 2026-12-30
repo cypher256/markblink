@@ -173,6 +173,36 @@ test('goes up from the folder of a document, and down again', async ({ page, fil
   await expect(documents).toHaveText(['a.md'])
 })
 
+test('stays at the top that the reader has chosen, also without the document in it', async ({
+  page,
+  context,
+  file,
+}) => {
+  const root = new URL('.', await file('top.md', '# Top\n'))
+  for (const name of ['.git/HEAD', 'one/a.md', 'two/b.md']) {
+    const path = fileURLToPath(new URL(name, root))
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, '# Text\n')
+  }
+  await page.goto(new URL('one/a.md', root).href)
+  const tab = (index: number) => page.locator('.sidebar-tabs button').nth(index)
+  await tab(1).click()
+  await page.locator('.tree li').filter({ hasText: 'two' }).locator('.tree-top').first().click()
+  const top = page.locator('.tree-head a')
+  await expect(top).toHaveText('two')
+  const chosen = () =>
+    context.serviceWorkers()[0]!.evaluate(async () => (await chrome.storage.sync.get('tab')).tab)
+  await tab(0).click()
+  await expect.poll(chosen).toBe('outline')
+  await tab(1).click()
+  await expect(page.locator('.tree li > a')).toHaveText(['b.md'])
+  await expect(top).toHaveText('two')
+  // The next document has a tree with itself in it.
+  await expect.poll(chosen).toBe('folder')
+  await page.reload()
+  await expect(page.locator('.tree [aria-current]')).toHaveText('a.md')
+})
+
 test('opens a folder that is pressed just before the tree is drawn anew', async ({
   page,
   file,

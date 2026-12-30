@@ -10,6 +10,7 @@ import { answerSaved, isSaved, saveFile } from './save'
 import { answerSearch } from './search'
 import { syncSites } from './sites'
 import { readStyles } from './styles'
+import { keepForTab, recallTab } from './tabs'
 import { loadPartInto, openViewer, reloadFrame } from './viewer'
 import { markMissingAccess, remindOnce, welcome } from './welcome'
 
@@ -48,8 +49,14 @@ async function answer(
         await saveSidebarWidth(await findRoot(url, readKnownFolder), message.width)
       return true
     case 'searched':
-      if (!tab.incognito && message.text) await keepSearch(message.text, message.top)
+      if (!tab.incognito && message.text)
+        await keepSearch(message.text, message.top, message.isDraft)
       return tab.incognito ? [] : readPastSearches(message.top)
+    case 'keep':
+      if (!tab.incognito) await keepForTab(tab.id, message.key, message.text)
+      return true
+    case 'recall':
+      return tab.incognito ? {} : recallTab(tab.id)
     case 'open':
       if (!(await readRecent()).some((file) => file.url === message.url)) return null
       await chrome.tabs.update(tab.id, { url: message.url })

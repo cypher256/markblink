@@ -1,4 +1,5 @@
 import type { Settings } from '../settings'
+import { keepForTab } from '../tab-memory'
 import type { FolderList } from './list'
 
 /** Kept for the tab, so that the tree looks the same after opening the next document. */
@@ -47,7 +48,8 @@ export function writeState(state: State): void {
       delete state.drawn
       text = JSON.stringify(state)
     }
-    sessionStorage.setItem(KEY, text)
+    // The lists are only there to be quick.
+    keepForTab(KEY, text, JSON.stringify({ ...state, lists: undefined, drawn: undefined }))
   } catch {
     // The page may not store anything. The tree then starts anew.
   }
@@ -81,7 +83,7 @@ export function readTabSidebar(address: string): TabSidebar | undefined {
 
 export function keepTabSidebar(sidebar: TabSidebar): void {
   try {
-    sessionStorage.setItem(SIDEBAR, JSON.stringify(sidebar))
+    keepForTab(SIDEBAR, JSON.stringify(sidebar))
   } catch {
     // The page may not store anything. The next one then has the width of its project.
   }

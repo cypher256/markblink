@@ -83,7 +83,9 @@ test('open and closed folders stay so in every way to another document', async (
   await expect(documents(page)).toHaveText(all)
 
   await folder(page, 'ja').click()
-  await expect(folder(page, 'ja').locator('..')).not.toHaveAttribute('open')
+  // Chrome tells about it a moment later than it can be seen, and no reader leaves so soon.
+  const kept = () => page.evaluate(() => sessionStorage.getItem('markblink-tree'))
+  await expect.poll(kept).not.toMatch(/"open":\[[^\]]*\/ja\//)
   await page.goto(at('book/note.md'))
   await expect(page.locator('h1')).toHaveText('book/note.md')
   await expect(folder(page, 'en').locator('..')).toHaveAttribute('open')
@@ -211,4 +213,32 @@ test('a folder that is pressed right before leaving is remembered', async ({ pag
     ;(globalThis as any).open = open.map((address: string) => address.split('/').at(-2))
   })
   expect(await page.evaluate(() => (globalThis as any).open)).toEqual(['en'])
+})
+
+test('what the tab remembers is there again when Chrome has lost it', async ({ page, at }) => {
+  await page.goto(at('book/note.md'))
+  await showTree(page)
+  await folder(page, 'en').click()
+  await expect(documents(page)).toHaveText(['x.md', 'note.md'])
+  await page.locator('.sidebar-grip').press('ArrowRight')
+  await expect(page.locator('.sidebar')).toHaveCSS('width', '316px')
+  // Chrome does this on its own for about one page in a hundred.
+  await page.addInitScript(() => sessionStorage.clear())
+  await page.goto(at('book/ja/y.md'))
+  await expect(page.locator('h1')).toHaveText('book/ja/y.md')
+  await expect(documents(page)).toHaveText(['x.md', 'y.md', 'z.md', 'note.md'])
+  await expect(page.locator('.sidebar')).toHaveCSS('width', '316px')
+
+  // Also the way to what was found, which counts once.
+  await filter(page).fill('book/en')
+  await page.locator('.tree .hits a').first().click()
+  await expect(page).toHaveURL(/x\.md$/)
+  await expect(filter(page)).toHaveValue('book/en')
+  const here = () => page.evaluate(() => (CSS as any).highlights.get('markblink-here')?.size ?? 0)
+  await expect.poll(here).toBe(1)
+  await page.goto(at('book/note.md'))
+  await expect(page.locator('h1')).toHaveText('book/note.md')
+  await page.goto(at('book/en/x.md'))
+  await expect(page.locator('h1')).toHaveText('book/en/x.md')
+  expect(await here()).toBe(0)
 })

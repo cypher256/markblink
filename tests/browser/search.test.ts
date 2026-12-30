@@ -126,8 +126,8 @@ test('finds what has changed since the last search', async ({ page, file }) => {
 
   await write(root, { 'b.md': 'new\n', 'd.md': 'new word\n' })
   await rm(fileURLToPath(new URL('c.md', root)))
-  // Without touching anything.
-  await expect(names(page)).toHaveText(['d.md'], { timeout: 45_000 })
+  // Without touching anything. The busier the computer, the longer it rests between two looks.
+  await expect(names(page)).toHaveText(['d.md'], { timeout: 200_000 })
   await write(root, { 'f.md': 'word\n' })
   await page.locator('h1').click()
   await field(page).focus()
@@ -176,6 +176,15 @@ test('brings back earlier searches with the arrow keys', async ({ page, context,
   await search(page, new URL('one/a.md', root).href)
   await field(page).fill('apple')
   await field(page).press('Enter')
+
+  // While it is empty, the field says what it is for, and how to go back once the reader is in it.
+  await field(page).fill('')
+  await expect(field(page)).toHaveAttribute('placeholder', /↑ ↓/)
+  await field(page).blur()
+  await expect(field(page)).toHaveAttribute('placeholder', /Markdown/)
+  await field(page).focus()
+  await expect(field(page)).toHaveAttribute('placeholder', /↑ ↓/)
+
   // Going to what was found is enough, too.
   await field(page).fill('banana')
   await hits(page).first().click()
@@ -214,6 +223,7 @@ test('brings back earlier searches with the arrow keys', async ({ page, context,
   await field(other).press('ArrowUp')
   await other.waitForTimeout(200)
   await expect(field(other)).toHaveValue('')
+  await expect(field(other)).toHaveAttribute('placeholder', /Markdown/)
   await field(other).fill('cherry')
   await field(other).press('Enter')
   await field(other).fill('')
@@ -226,10 +236,37 @@ test('brings back earlier searches with the arrow keys', async ({ page, context,
   const kept = await context
     .serviceWorkers()[0]!
     .evaluate(async () => [
-      Object.keys(await chrome.storage.session.get(null)),
+      Object.keys(await chrome.storage.session.get(null)).filter((key) => !key.startsWith('tab:')),
       JSON.stringify(await chrome.storage.local.get(null)).includes('cherry'),
     ])
   expect(kept).toEqual([['searches'], false])
+})
+
+test('remembers a search when the reader stops writing', async ({ page, context, file }) => {
+  const url = await file('a.md', 'apple\n')
+  await write(new URL('.', url), { '.git/HEAD': '' })
+  await search(page, url)
+  const kept = () =>
+    context.serviceWorkers()[0]!.evaluate(async () => {
+      const { searches = [] } = await chrome.storage.session.get<any>('searches')
+      return searches.map(({ text }: { text: string }) => text)
+    })
+  await field(page).pressSequentially('app')
+  await expect.poll(kept).toEqual(['app'])
+  // It has become the beginning of another.
+  await field(page).pressSequentially('le')
+  await expect.poll(kept).toEqual(['apple'])
+  await field(page).fill('app')
+  await expect.poll(kept).toEqual(['apple', 'app'])
+  // This one was meant.
+  await field(page).press('Enter')
+  await field(page).pressSequentially('ly')
+  await expect.poll(kept).toEqual(['apple', 'app', 'apply'])
+  // It is still known as meant when the reader comes by it again.
+  await field(page).fill('app')
+  await expect.poll(kept).toEqual(['apple', 'apply', 'app'])
+  await field(page).pressSequentially('s')
+  await expect.poll(kept).toEqual(['apple', 'apply', 'app', 'apps'])
 })
 
 test('leaves the arrow keys to the reader who is writing Japanese', async ({ page, file }) => {

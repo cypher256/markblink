@@ -25,8 +25,15 @@ export interface Requests {
   folder: { input: { url: string }; output: string }
   /** Keep the width of the sidebar for the project of the page, which may be closing. */
   sidebarWidth: { input: { width: number }; output: true }
-  /** What was searched for in a folder, the newest last, after adding a new text to it. */
-  searched: { input: { top: string; text?: string }; output: string[] }
+  /**
+   * What was searched for in a folder, the newest last, after adding a new text to it. A draft gives
+   * way to what the reader writes on.
+   */
+  searched: { input: { top: string; text?: string; isDraft: boolean }; output: string[] }
+  /** Keep a copy of what the tab remembers, or drop it. */
+  keep: { input: { key: string; text: string | null }; output: true }
+  /** What the tab remembered. */
+  recall: { input: object; output: Record<string, string> }
   /** Open a document from the list of recent files. */
   open: { input: { url: string }; output: true }
   /** Remember the page in the list of recent files. */

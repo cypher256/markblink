@@ -1,3 +1,5 @@
+import { keepForTab } from '../tab-memory'
+
 /** Where a search leads to in a document. */
 export interface Goal {
   href: string
@@ -11,7 +13,7 @@ const KEY = 'markblink-goal'
 /** Leaves the goal for the page that opens next in this tab. */
 export function leaveGoal(goal: Goal): void {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify(goal))
+    keepForTab(KEY, JSON.stringify(goal))
   } catch {
     // The document then opens at its beginning.
   }
@@ -20,8 +22,10 @@ export function leaveGoal(goal: Goal): void {
 /** The goal that was left for this page, once. */
 export function takeGoal(): Goal | undefined {
   try {
-    const goal = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Goal | null
-    sessionStorage.removeItem(KEY)
+    const left = sessionStorage.getItem(KEY)
+    if (left === null) return undefined
+    keepForTab(KEY, null)
+    const goal = JSON.parse(left) as Goal | null
     const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
     if (goal?.href === location.href && navigation?.type === 'navigate') return goal
   } catch {

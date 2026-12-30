@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
-import { expect, test } from './extension'
+import { expect, hear, openPopup, test } from './extension'
 
 test.use({ viewport: { width: 1300, height: 800 } })
 
@@ -256,4 +256,41 @@ test('shows the newest text when looks at the file overlap', async ({ page, file
       setTimeout(() => document.dispatchEvent(new Event('visibilitychange')), i * 100)
   })
   await expect(pane(page).locator('.source')).toContainText('two')
+})
+
+test('lists the document under its own name while another file is shown', async ({
+  page,
+  context,
+  settings,
+  file,
+}) => {
+  const url = await file('a.md', '# First\n')
+  await write(new URL('.', url), { 'code.ts': 'const a = 1\n' })
+  await open(page, url)
+  await row(page, 'code.ts').click()
+  await expect(page).toHaveTitle('code.ts')
+  const names = page.locator('.recent li strong')
+
+  // Turned on in the popup, in the sidebar, and when the page loads.
+  const popup = await openPopup(context, page, settings.id)
+  await expect.poll(popup.text).toBeTruthy()
+  await popup.turnRecentOn()
+  await expect.poll(popup.text).toContain('First')
+
+  await page.bringToFront()
+  await page.locator('.sidebar-tabs button').last().click()
+  await expect(names).toHaveText(['First'])
+  await page.locator('.recent').getByRole('checkbox').uncheck()
+  await page.locator('.recent li').getByRole('button').last().click()
+  await expect(names).toHaveCount(0)
+  await page.locator('.recent').getByRole('checkbox').check()
+  await expect(names).toHaveText(['First'])
+
+  const told = await hear(context, 'opened')
+  await page.reload()
+  await told()
+  await expect(page).toHaveTitle('code.ts')
+  await page.locator('.sidebar-tabs button').first().click()
+  await page.locator('.sidebar-tabs button').last().click()
+  await expect(names).toHaveText(['First'])
 })

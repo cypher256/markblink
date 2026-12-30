@@ -11,6 +11,7 @@ import { isSandboxed } from './location'
  */
 export async function savePage(article: HTMLElement): Promise<boolean> {
   const copy = article.cloneNode(true) as HTMLElement
+  delete copy.dataset.title
   for (const element of copy.querySelectorAll('.ui')) element.remove()
   for (const element of copy.querySelectorAll(`[${MARK}]`)) element.removeAttribute(MARK)
   for (const opener of copy.querySelectorAll('.image-button'))

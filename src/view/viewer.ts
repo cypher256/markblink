@@ -21,7 +21,7 @@ async function start(): Promise<void> {
     if (!shownFile()) await goToPlace(view.article)
     if (goal) await view.reach(goal)
     rememberPlace(view.article)
-    void request('opened', { title: document.title })
+    void request('opened', { title: view.article.dataset.title! })
     watchSource(text, {
       changed: (text) => view.change(text),
       paused: () => view.pause(),
