@@ -29,7 +29,7 @@
     --code-type: light-dark(#0b5d80, #7fd0ee);
 
     --content-width: 800px;
-    --sidebar-width: 272px;
+    --sidebar-width: 300px;
   }
 
   :root[data-theme='light'] {

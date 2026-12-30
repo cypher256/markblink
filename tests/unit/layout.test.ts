@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { findLayout, keysOf, placesOf } from '../../src/layout'
 
-const all = { theme: 'auto', textWidth: 800, sidebar: true, sidebarWidth: 272 } as const
+const all = { theme: 'auto', textWidth: 800, sidebar: true, sidebarWidth: 300 } as const
 const page = 'file:///docs/a/x.md'
 const entry = (textWidth: number) => ({ textWidth, sidebar: false, time: 1 })
 
@@ -37,13 +37,13 @@ test('takes from around a layout what it was saved without', () => {
     theme: 'dark',
     textWidth: 3,
     sidebar: false,
-    sidebarWidth: 272,
+    sidebarWidth: 300,
   })
   expect(findLayout({ [own]: entry(3), [folder]: dark }, page, all).layout).toEqual({
     theme: 'dark',
     textWidth: 3,
     sidebar: false,
-    sidebarWidth: 272,
+    sidebarWidth: 300,
   })
 })
 

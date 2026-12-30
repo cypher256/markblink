@@ -21,7 +21,7 @@ export const DEFAULTS: Settings = {
   font: 'sans',
   textWidth: 800,
   sidebar: true,
-  sidebarWidth: 272,
+  sidebarWidth: 300,
   tab: 'outline',
   recent: false,
 }

@@ -98,8 +98,8 @@ test('the edge of the sidebar can be dragged', async ({ page, context, file }) =
   const url = await file('a.md', text)
   await page.goto(url)
   const sidebar = page.locator('.sidebar')
-  await expect(sidebar).toHaveCSS('width', '272px')
-  await page.mouse.move(272, 400)
+  await expect(sidebar).toHaveCSS('width', '300px')
+  await page.mouse.move(300, 400)
   await page.mouse.down()
   await page.mouse.move(400, 400, { steps: 5 })
   await page.mouse.up()
@@ -114,13 +114,13 @@ test('the edge of the sidebar can be dragged', async ({ page, context, file }) =
   await page.mouse.move(450, 400, { steps: 3 })
   await context
     .serviceWorkers()[0]!
-    .evaluate(() => chrome.storage.sync.set({ font: 'serif', sidebarWidth: 300 }))
+    .evaluate(() => chrome.storage.sync.set({ font: 'serif', sidebarWidth: 320 }))
   await expect(page.locator('html')).toHaveAttribute('data-font', 'serif')
   await expect(sidebar).toHaveCSS('width', '450px')
   await page.mouse.up()
   await expect(sidebar).toHaveCSS('width', '450px')
   await page.locator('.sidebar-grip').dblclick()
-  await expect(sidebar).toHaveCSS('width', '272px')
+  await expect(sidebar).toHaveCSS('width', '300px')
 })
 
 test('each document keeps its own width of the sidebar, from its edge or from the panel', async ({
@@ -132,7 +132,7 @@ test('each document keeps its own width of the sidebar, from its edge or from th
   const sidebar = page.locator('.sidebar')
   const slider = page.locator('.look-slider', { has: page.locator('[max="560"]') })
   const width = (value: number) => expect(sidebar).toHaveCSS('width', `${value}px`)
-  await width(272)
+  await width(300)
   await page.keyboard.press('Alt+Shift+L')
   await slider.locator('input').fill('400')
   await width(400)
@@ -143,13 +143,13 @@ test('each document keeps its own width of the sidebar, from its edge or from th
   await expect(slider.locator('output')).toHaveText('416px')
   await expect(slider.locator('input')).toHaveValue('416')
   await page.locator('.look-footer button').first().click()
-  await width(272)
+  await width(300)
   await page.locator('.look-footer button').first().click()
   await width(416)
 
   // Leaves at once, before the change would be saved on its own.
   await page.goto(b)
-  await width(272)
+  await width(300)
   await page.goto(a)
   await width(416)
   await page.keyboard.press('Alt+Shift+L')
