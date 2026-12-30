@@ -191,6 +191,52 @@ test('follows a file that is shown', async ({ page, file }) => {
   await expect.poll(width).toBe(320)
 })
 
+test('keeps the place in a web page that follows its file', async ({ page, file }) => {
+  const url = await file('a.md', '# A\n')
+  const root = new URL('.', url)
+  const html = (title: string) =>
+    `<!doctype html><h1>${title}</h1><a href="next.html">Next</a><div style="height: 5000px"></div>`
+  await write(root, { 'a page.html': html('one'), 'next.html': html('next') })
+  await open(page, url)
+  await row(page, 'a page.html').click()
+  const inside = pane(page).frameLocator('iframe')
+  const title = inside.locator('h1')
+  await expect(title).toHaveText('one')
+  await title.evaluate(() => scrollTo(0, 1500))
+  await write(root, { 'a page.html': html('two') })
+  await expect(title).toHaveText('two')
+  await expect.poll(() => title.evaluate(() => scrollY)).toBe(1500)
+
+  // Another page that the reader went on to is left alone.
+  await inside.locator('a').click()
+  await expect(title).toHaveText('next')
+  await title.evaluate((x) => (x.textContent = 'reading'))
+  await write(root, { 'a page.html': html('three') })
+  await page.waitForTimeout(2000)
+  await expect(title).toHaveText('reading')
+})
+
+test('follows a web page that asks before it is left', async ({ page, file }) => {
+  const url = await file('a.md', '# A\n')
+  const root = new URL('.', url)
+  const html = (title: string) =>
+    `<!doctype html><h1>${title}</h1><script>onbeforeunload = () => 'Leave?'</script>`
+  await write(root, { 'page.html': html('one') })
+  await open(page, url)
+  await row(page, 'page.html').click()
+  const title = pane(page).frameLocator('iframe').locator('h1')
+  // Chrome lets a page ask only after it was clicked.
+  await title.click()
+  let asked = 0
+  page.on('dialog', (dialog) => {
+    asked++
+    void dialog.dismiss()
+  })
+  await write(root, { 'page.html': html('two') })
+  await expect(title).toHaveText('two')
+  expect(asked).toBe(0)
+})
+
 test('shows the newest text when looks at the file overlap', async ({ page, file }) => {
   const url = await file('a.md', '# A\n')
   const root = new URL('.', url)

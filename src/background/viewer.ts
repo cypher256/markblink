@@ -21,3 +21,27 @@ export async function loadPartInto(tabId: number, part: PartName): Promise<void>
     chrome.scripting.executeScript({ target, files: [`${part}.js`] }),
   ])
 }
+
+/**
+ * Loads a web page in the frame of a tab again, and says whether that is done. A reader who went on
+ * to another page in the frame stays there.
+ */
+export async function reloadFrame(tabId: number, url: string): Promise<boolean> {
+  const frames = await chrome.scripting.executeScript({
+    target: { tabId, allFrames: true },
+    injectImmediately: true,
+    args: [url],
+    func: (url) => {
+      if (self === top || parent !== top) return false
+      if (location.href.replace(/[?#].*/, '') !== url) return true
+      // A page that asks before it is left would ask each time its file is saved.
+      const leaving = document.createEvent('BeforeUnloadEvent')
+      leaving.initEvent('beforeunload', false, true)
+      dispatchEvent(leaving)
+      if (leaving.defaultPrevented || leaving.returnValue) return false
+      location.reload()
+      return true
+    },
+  })
+  return frames.some(({ result }) => result)
+}

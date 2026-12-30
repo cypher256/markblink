@@ -8,7 +8,7 @@ import { answerSaved, isSaved, saveFile } from './save'
 import { answerSearch } from './search'
 import { syncSites } from './sites'
 import { readStyles } from './styles'
-import { loadPartInto, openViewer } from './viewer'
+import { loadPartInto, openViewer, reloadFrame } from './viewer'
 import { markMissingAccess, remindOnce, welcome } from './welcome'
 
 async function answer(
@@ -29,6 +29,8 @@ async function answer(
       return readModified(url.startsWith('file:') ? (message.url ?? url) : url)
     case 'text':
       return url.startsWith('file:') ? readText(message.url) : null
+    case 'again':
+      return url.startsWith('file:') && reloadFrame(tab.id, message.url)
     case 'picture':
       return url.startsWith('file:') ? readPicture(message.url) : null
     case 'styles':

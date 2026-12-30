@@ -97,6 +97,11 @@ export class FilePane {
       this.element.replaceChildren(article)
       this.#enhancer.add([image])
     } else if (!this.#asText && NATIVE.test(path)) {
+      // A page that loads itself again keeps its place, which a new frame would lose.
+      if (PAGE.test(path) && this.element.querySelector('iframe')) {
+        const turn = this.#turn
+        if ((await request('again', { url })) || turn !== this.#turn) return
+      }
       const frame = document.createElement('iframe')
       if (PAGE.test(path)) frame.setAttribute('sandbox', ALLOWED)
       frame.src = fresh

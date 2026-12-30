@@ -15,6 +15,8 @@ export interface Requests {
   modified: { input: { url?: string }; output: string }
   /** Read a local file that is not Markdown, if it is text. */
   text: { input: { url: string }; output: string }
+  /** Load a web page in the frame beside the tree again. `false` when it needs a new frame. */
+  again: { input: { url: string }; output: boolean }
   /** Read a local picture used in the page, as a `data:` address. */
   picture: { input: { url: string }; output: string }
   /** The style sheets of the viewer, with their fonts inside, for a file that works alone. */
