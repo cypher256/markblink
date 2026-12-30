@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,3 +48,56 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       - run: test "$(cat package-*/*.sha256 | sort -u | wc -l)" -eq 1
+
+  # GitHub often has no Mac to spare, and would call that a failure. So this asks for one, and only
+  # notes when none is free. When the tests fail there, this fails, too.
+  mac:
+    needs: same
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-ubuntu-latest
+      - run: |
+          gh workflow run mac.yml --ref "$GITHUB_REF_NAME" -f id="$ID" -f commit="$GITHUB_SHA" \
+            -f package="$(cut -d ' ' -f 1 ./*.sha256)"
+          for _ in $(seq 24); do
+            sleep 5
+            run=$(gh run list --workflow mac.yml --limit 20 --json databaseId,displayTitle \
+              --jq "map(select(.displayTitle == \"Mac for $ID\"))[0].databaseId // empty")
+            [ -n "$run" ] && break
+          done
+          test -n "$run"
+
+          # A job without steps has not been given to a computer yet.
+          state=''
+          look() {
+            state=$(gh run view "$run" --json status,jobs \
+              --jq '"\(.status) \([.jobs[].steps[]] | length) \(.jobs[0].conclusion)"') || state=''
+          }
+          for _ in $(seq 40); do
+            look
+            case "$state" in '' | *' 0 '*) ;; *) break ;; esac
+            case "$state" in completed*) break ;; esac
+            sleep 15
+          done
+          # It may have been given to one just now. What came of it counts below.
+          case "$state" in completed*) ;; *' 0 '*) gh run cancel "$run" || true ;; esac
+          for _ in $(seq 120); do
+            look
+            case "$state" in completed*) break ;; esac
+            sleep 30
+          done
+          case "$state" in
+            'completed '*' success') ;;
+            'completed '*' cancelled')
+              echo "::notice title=Mac::GitHub had no Mac to spare, so nothing was tested on one." ;;
+            *) echo "The Mac says: $state"; exit 1 ;;
+          esac
