@@ -1,19 +1,15 @@
 import { button, describe, type Icon } from './button'
+import { ariaKeys, isPressed, nameKeys } from './keys'
 
-interface Shortcut {
+export interface Action {
   /** The letter used together with Alt and Shift. */
   key: string
   run: () => unknown
-}
-
-export interface Action extends Shortcut {
   icon: Icon
   label: string
   /** Where the button is: before the text, or after it. */
   side: 'start' | 'end'
 }
-
-const isMac = /Mac/.test(navigator.platform)
 
 /**
  * The buttons in the corners. Each has a shortcut, shown with its name. They leave while the reader
@@ -23,24 +19,21 @@ export class Toolbar {
   readonly element = document.createElement('div')
   readonly #buttons = new Map<string, HTMLButtonElement>()
 
-  constructor(actions: Action[], others: Shortcut[]) {
+  constructor(actions: Action[]) {
     this.element.className = 'toolbar ui'
     for (const side of ['start', 'end'] as const) {
       const group = document.createElement('div')
       for (const action of actions.filter((action) => action.side === side)) {
         const element = button(action.icon, action.label, action.run)
-        const keys = isMac ? `⌥⇧${action.key}` : `Alt+Shift+${action.key}`
-        describe(element, `${element.title} (${keys})`)
-        element.setAttribute('aria-keyshortcuts', `Alt+Shift+${action.key}`)
+        describe(element, `${element.title} (${nameKeys(action.key)})`)
+        element.setAttribute('aria-keyshortcuts', ariaKeys(action.key))
         this.#buttons.set(action.label, element)
         group.append(element)
       }
       this.element.append(group)
     }
     addEventListener('keydown', (event) => {
-      if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return
-      // `code`, because Alt changes the letter itself on a Mac.
-      const action = [...actions, ...others].find(({ key }) => event.code === `Key${key}`)
+      const action = actions.find(({ key }) => isPressed(event, key))
       if (!action) return
       event.preventDefault()
       action.run()

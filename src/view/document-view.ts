@@ -17,6 +17,7 @@ import { applyCss, applyLook } from './look'
 import { FilePane, nameOf } from './file-pane'
 import { FoundText } from './found-text'
 import type { Goal } from './goal'
+import { isPressed } from './keys'
 import { LayoutKeeper } from './layout-keeper'
 import { LookPanel } from './look-panel'
 import { showNotice } from './notice'
@@ -56,21 +57,18 @@ export class DocumentView {
   readonly #layout: LayoutKeeper
   readonly #grip: ReturnType<typeof createGrip>
   readonly #panel: LookPanel
-  readonly #toolbar = new Toolbar(
-    [
-      {
-        icon: 'sidebar',
-        label: 'sidebar',
-        key: 'S',
-        side: 'start',
-        run: () => this.#openSidebar(),
-      },
-      { icon: 'look', label: 'look', key: 'L', side: 'end', run: () => this.#openLook() },
-      { icon: 'source', label: 'source', key: 'U', side: 'end', run: () => this.#showSource() },
-      { icon: 'save', label: 'save', key: 'H', side: 'end', run: () => this.#save() },
-    ],
-    [{ key: 'F', run: () => this.#search() }],
-  )
+  readonly #toolbar = new Toolbar([
+    {
+      icon: 'sidebar',
+      label: 'sidebar',
+      key: 'S',
+      side: 'start',
+      run: () => this.#openSidebar(),
+    },
+    { icon: 'look', label: 'look', key: 'L', side: 'end', run: () => this.#openLook() },
+    { icon: 'source', label: 'source', key: 'U', side: 'end', run: () => this.#showSource() },
+    { icon: 'save', label: 'save', key: 'H', side: 'end', run: () => this.#save() },
+  ])
 
   constructor({ settings, css, found, staysOpen }: Saved) {
     const look = { ...settings, ...found.layout }
@@ -107,6 +105,12 @@ export class DocumentView {
     this.#grip = createGrip(settings.sidebarWidth, (width) => this.#panel.setSidebarWidth(width))
     this.#sidebar.element.append(this.#grip.element)
     addEventListener('pagehide', () => this.#keepSidebar())
+    addEventListener('keydown', (event) => {
+      // Elsewhere there is no folder to search, and Chrome may have a use for these keys.
+      if (location.protocol !== 'file:' || !isPressed(event, 'F', 'search')) return
+      event.preventDefault()
+      this.#search()
+    })
     this.#toolbar.setPressed('look', false)
     this.#toolbar.setPressed('source', false)
     this.#fitSidebar()
@@ -180,7 +184,6 @@ export class DocumentView {
 
   /** Searches the folder for what the reader has selected, or lets them type. */
   #search(): void {
-    if (location.protocol !== 'file:') return
     const selected = getSelection()?.toString().trim().split('\n', 1)[0] ?? ''
     if (!root.hasAttribute('data-sidebar')) this.#openSidebar(true)
     this.#sidebar.search(selected.slice(0, 100))

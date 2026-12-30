@@ -71,13 +71,13 @@ Find in page, translate, the back button and links to headings work as on any pa
 
 ## Shortcuts
 
-| Shortcut (on a Mac, ⌥⇧ instead of Alt+Shift) | Action                    |
-| -------------------------------------------- | ------------------------- |
-| <kbd>Alt+Shift+S</kbd>                       | Show or hide the sidebar  |
-| <kbd>Alt+Shift+F</kbd>                       | Search the folder         |
-| <kbd>Alt+Shift+L</kbd>                       | Open the appearance panel |
-| <kbd>Alt+Shift+U</kbd>                       | Show the source           |
-| <kbd>Alt+Shift+H</kbd>                       | Save as HTML              |
+| Shortcut                | On a Mac       | Action                           |
+| ----------------------- | -------------- | -------------------------------- |
+| <kbd>Ctrl+Shift+F</kbd> | <kbd>⇧⌘F</kbd> | Search the folder, as in VS Code |
+| <kbd>Alt+Shift+S</kbd>  | <kbd>⌥⇧S</kbd> | Show or hide the sidebar         |
+| <kbd>Alt+Shift+L</kbd>  | <kbd>⌥⇧L</kbd> | Open the appearance panel        |
+| <kbd>Alt+Shift+U</kbd>  | <kbd>⌥⇧U</kbd> | Show the source                  |
+| <kbd>Alt+Shift+H</kbd>  | <kbd>⌥⇧H</kbd> | Save as HTML                     |
 
 ## Try it
 

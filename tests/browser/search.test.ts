@@ -22,7 +22,7 @@ const field = (page: Page) => tree(page).getByRole('searchbox')
 const search = async (page: Page, url: string) => {
   await page.goto(url)
   await expect(page.locator('article > .part').first()).toBeVisible()
-  await page.keyboard.press('Alt+Shift+F')
+  await page.keyboard.press('ControlOrMeta+Shift+F')
 }
 /** What is colored as the place that the reader came for. */
 const here = (page: Page) =>
@@ -110,7 +110,7 @@ test('searches for what is selected', async ({ page, file }) => {
   await write(new URL('.', url), { '.git/HEAD': '', 'b.md': 'also selected\n' })
   await page.goto(url)
   await page.locator('article p').dblclick()
-  await page.keyboard.press('Alt+Shift+F')
+  await page.keyboard.press('ControlOrMeta+Shift+F')
   await expect(field(page)).toHaveValue('selected')
   await expect(hits(page)).toHaveText(['selected', 'also selected'])
 })

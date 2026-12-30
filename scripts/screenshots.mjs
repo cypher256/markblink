@@ -127,7 +127,7 @@ for (const [language, name, word, edits] of [
   await shoot(4)
 
   await open('light')
-  await page.keyboard.press('Alt+Shift+F')
+  await page.keyboard.press('ControlOrMeta+Shift+F')
   await page.locator('.tree input').fill(word)
   await page.locator('.hits').first().waitFor()
   let text = await readFile(path, 'utf8')

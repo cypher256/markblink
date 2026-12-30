@@ -71,13 +71,13 @@ AI やエディターがファイルを書き換えている間も、開いた�
 
 ## ショートカット
 
-| キー（Mac は ⌥⇧）      | 操作                     |
-| ---------------------- | ------------------------ |
-| <kbd>Alt+Shift+S</kbd> | サイドバーを開く・閉じる |
-| <kbd>Alt+Shift+F</kbd> | フォルダを検索する       |
-| <kbd>Alt+Shift+L</kbd> | 見た目を変える           |
-| <kbd>Alt+Shift+U</kbd> | 元の文を表示する         |
-| <kbd>Alt+Shift+H</kbd> | HTML で保存する          |
+| キー                    | Mac            | 操作                                     |
+| ----------------------- | -------------- | ---------------------------------------- |
+| <kbd>Ctrl+Shift+F</kbd> | <kbd>⇧⌘F</kbd> | フォルダを検索する（VS Code と同じキー） |
+| <kbd>Alt+Shift+S</kbd>  | <kbd>⌥⇧S</kbd> | サイドバーを開く・閉じる                 |
+| <kbd>Alt+Shift+L</kbd>  | <kbd>⌥⇧L</kbd> | 見た目を変える                           |
+| <kbd>Alt+Shift+U</kbd>  | <kbd>⌥⇧U</kbd> | 元の文を表示する                         |
+| <kbd>Alt+Shift+H</kbd>  | <kbd>⌥⇧H</kbd> | HTML で保存する                          |
 
 ## 試す
 

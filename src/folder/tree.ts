@@ -2,6 +2,7 @@ import { request } from '../messages'
 import { stepsTo } from '../view/location'
 import { decode } from '../view/decode'
 import { type Goal, leaveGoal } from '../view/goal'
+import { ariaKeys, nameKeys } from '../view/keys'
 import { arrangeFolder, compare, type Entry, type FolderList, parseFolder } from './list'
 import { findRoot } from './root'
 import { isInTree, readState, writeState } from './tree-state'
@@ -54,7 +55,8 @@ export class FolderTree {
     this.#head.className = 'tree-head'
     this.#filter.type = 'search'
     this.#filter.placeholder = text('treeFilter')
-    this.#filter.title = text('treeFilterHelp')
+    this.#filter.title = `${text('treeFilterHelp')} (${nameKeys('F', 'search')})`
+    this.#filter.setAttribute('aria-keyshortcuts', ariaKeys('F', 'search'))
     this.#filter.setAttribute('aria-label', text('treeFilterHelp'))
     if (this.#isElsewhere()) this.#state.filter = ''
     delete this.#state.goal
