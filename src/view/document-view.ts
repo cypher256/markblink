@@ -69,14 +69,14 @@ export class DocumentView {
       label: 'previousChange',
       key: 'P',
       side: 'changes',
-      run: () => this.#changes.go(-1),
+      run: () => void this.#changes.go(-1),
     },
     {
       icon: 'next',
       label: 'nextChange',
       key: 'N',
       side: 'changes',
-      run: () => this.#changes.go(1),
+      run: () => void this.#changes.go(1),
     },
     {
       icon: 'check',
@@ -93,7 +93,7 @@ export class DocumentView {
     this.article,
     this.#blocks,
     this.#toolbar.group('changes'),
-    (reading) => void request('keepReading', { reading }),
+    (progress, reading) => void request('keepReading', { progress, reading }),
   )
 
   constructor({ settings, css, found, staysOpen }: Saved) {
@@ -219,13 +219,14 @@ export class DocumentView {
   /** Shows the text after the file has changed, and marks what is new in it. */
   async change(text: string, modified: string | null): Promise<void> {
     const update = await this.#update(text)
-    if (update) this.#changes.show(update, modified)
+    if (update) this.#changes.show(modified)
   }
 
   /** Marks what is new since the document was last read, in this tab or in another. */
   async compare(): Promise<void> {
-    const reading = await request('recallReading', {})
-    if (reading) this.#changes.compare(reading)
+    const kept = await request('recallReading', {})
+    if (kept) this.#changes.recall(...kept)
+    else this.#changes.begin()
   }
 
   /** Tells that the page has looked at the file, and whether it was the same at the look before. */
@@ -279,6 +280,7 @@ export class DocumentView {
         this.#panel.element,
         ...(location.protocol === 'file:' ? [this.#crumbs] : []),
         this.article,
+        this.#changes.note.element,
         this.#source.element,
         this.#file.element,
       )

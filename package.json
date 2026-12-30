@@ -1,6 +1,6 @@
 {
   "name": "markblink",
-  "version": "1.0.0",
+  "version": "2026.1231.240",
   "private": true,
   "description": "A fast and safe Markdown viewer for Chrome.",
   "author": "Shinji Kashihara",
@@ -14,9 +14,9 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "package": "npm run build && node scripts/package.mjs",
+    "package": "npm run build -- --release && node scripts/package.mjs",
     "watch": "node scripts/build.mjs --watch",
-    "screenshots": "npm run build && node scripts/screenshots.mjs",
+    "screenshots": "npm run build -- --release && node scripts/screenshots.mjs",
     "icons": "node scripts/icons.mjs",
     "format": "prettier --write .",
     "check": "npm run check:format && npm run check:types && npm run test:unit",

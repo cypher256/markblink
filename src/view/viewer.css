@@ -18,6 +18,7 @@
     --link: light-dark(#0b61c4, #79b4ff);
     --mark: light-dark(#fff2a8, #5c4d00);
     --here: light-dark(#ffb84d, #a86400);
+    --change: light-dark(#e7effa, #26374f);
 
     --note: light-dark(#0b61c4, #79b4ff);
     --tip: light-dark(#1a7336, #63c97b);
@@ -95,10 +96,15 @@
     font-size: 0.8125rem;
     line-height: 1.6;
 
-    [data-changes] & {
-      --buttons: 28rem;
+    /* The buttons for changes need the room, and in a narrow window all of it. */
+    @media (min-width: 56rem) {
+      [data-changes] & {
+        --buttons: 28rem;
+      }
+    }
 
-      @media (max-width: 55.99rem) {
+    @media (max-width: 55.99rem) {
+      [data-changes] & {
         visibility: hidden;
       }
     }
@@ -164,7 +170,7 @@
     }
 
     @media screen {
-      /* A line beside what is new in the file. A shadow is not cut off where a wide block scrolls. */
+      /* A line beside what is new. A shadow is not cut off where a wide block scrolls. */
       [data-markblink-new] {
         --gap: 0.6rem;
         box-shadow:
@@ -202,6 +208,22 @@
             box-shadow: inset -3px 0 var(--link);
           }
         }
+      }
+
+      /* A short line where something is gone. */
+      :is([data-markblink-gone]:not(tr), tr[data-markblink-gone] > :first-child) {
+        background-image: linear-gradient(var(--caution), var(--caution));
+        background-position: left top;
+        background-size: 2.5rem 3px;
+        background-repeat: no-repeat;
+
+        &:dir(rtl) {
+          background-position-x: right;
+        }
+      }
+
+      :is([data-markblink-gone='after']:not(tr), tr[data-markblink-gone='after'] > :first-child) {
+        background-position-y: bottom;
       }
     }
 
@@ -836,7 +858,8 @@
     }
 
     /* In the color of the lines beside what is new in a document. */
-    & a[data-changed],
+    & a[data-changed]:not([data-open]),
+    :root:not([data-read]) & a[data-changed],
     :root[data-changes] & a[data-open],
     & details:not([open]) > summary[data-changed] {
       position: relative;
@@ -1233,12 +1256,71 @@
     }
   }
 
+  .look-version {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
   .look-help {
     display: block;
     margin-block-start: 0.7rem;
     padding-block-start: 0.7rem;
     border-block-start: 1px solid var(--border);
     color: var(--link);
+  }
+
+  .change-note {
+    position: fixed;
+    z-index: 3;
+    inset: 0 auto auto 0;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(40rem, 100vw - 12px);
+    max-height: 50vh;
+    overflow: auto;
+    padding: 0.5rem 0.8rem;
+    /* Its own color sets it apart from the text and from code. */
+    border: 1px solid color-mix(in srgb, var(--link) 45%, var(--background));
+    border-radius: 0.5rem;
+    background: var(--change);
+    box-shadow: 0 0.3rem 1.2rem rgb(0 0 0 / 0.3);
+    font-size: 0.875rem;
+    line-height: 1.6;
+
+    &[hidden],
+    [hidden] + & {
+      display: none;
+    }
+
+    & p {
+      margin: 0;
+    }
+
+    & .change-head {
+      color: var(--text);
+      font-size: 0.75rem;
+    }
+
+    & .change-text {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+
+      & + .change-head {
+        margin-block-start: 0.5rem;
+      }
+    }
+
+    /* A line through or below the words, because not everybody sees the colors. */
+    & del {
+      color: var(--caution);
+    }
+
+    & ins {
+      color: var(--tip);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
   }
 
   .notice {

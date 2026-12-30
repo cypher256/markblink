@@ -150,11 +150,11 @@
   "lookReset": {
     "message": "デフォルトに戻す"
   },
-  "doubleClick": {
-    "message": ".md をダブルクリックで開く方法"
+  "help": {
+    "message": "使い方"
   },
-  "doubleClickUrl": {
-    "message": "https://github.com/cypher256/markblink/blob/main/README.ja.md#ダブルクリックで開く"
+  "helpUrl": {
+    "message": "https://github.com/cypher256/markblink/blob/main/README.ja.md#使い方"
   },
   "isDefault": {
     "message": "デフォルト"
@@ -276,6 +276,15 @@
         "content": "$1"
       }
     }
+  },
+  "changeNew": {
+    "message": "新しく足した所"
+  },
+  "changeGone": {
+    "message": "消えた文"
+  },
+  "changeLook": {
+    "message": "文は同じで、書式、リンク、画像だけが変わりました"
   },
   "ownCss": {
     "message": "自分の CSS"

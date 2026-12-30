@@ -1,5 +1,15 @@
 // Makes the pictures for the store: the real extension in each language, and the promotional ones.
-import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  utimes,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -44,29 +54,37 @@ async function makeProject(language, name) {
     await writeFile(join(project, file), `# ${file}\n`)
   }
   await cp(join('store/demo', language), join(project, 'docs'), { recursive: true })
+  // Nothing has changed since the browser started.
+  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000)
+  for (const file of await readdir(project, { recursive: true }))
+    await utimes(join(project, file), yesterday, yesterday)
   return join(project, 'docs', name)
 }
 
-for (const [language, name, word, edits] of [
+for (const [language, name, word, other, edits] of [
   [
     'en',
     'plan.md',
     'help',
+    'pricing.md',
     [
+      ['10,000 visitors', '20,000 visitors'],
       [
         '- [ ] Translate the help pages',
         '- [x] Translate the help pages\n- [ ] Send the invitations',
       ],
-      ['|    3 |', '|    1 |'],
+      ['| Payment check | Mia   |    2 |\n', ''],
     ],
   ],
   [
     'ja',
     '計画.md',
     'ヘルプ',
+    '価格.md',
     [
+      ['1万人の来店', '2万人の来店'],
       ['- [ ] ヘルプを書く', '- [x] ヘルプを書く\n- [ ] 招待状を送る'],
-      ['|    3 |', '|    1 |'],
+      ['| 支払い確認 | 佐藤 |    2 |\n', ''],
     ],
   ],
 ]) {
@@ -133,10 +151,36 @@ for (const [language, name, word, edits] of [
   let text = await readFile(path, 'utf8')
   for (const [before, after] of edits) text = text.replace(before, after)
   await writeFile(path, text)
-  await page.locator('tr[data-markblink-new]').waitFor()
+  /** Points at the line beside the item that says something else now. */
+  const point = async () => {
+    const item = page.locator('li[data-markblink-new]').first()
+    await item.waitFor()
+    const { x, y, height } = await item.boundingBox()
+    await page.mouse.move(x - 32, y + height / 2)
+    await page.locator('.change-note').waitFor()
+  }
   // The results follow the file a moment later.
   await page.waitForTimeout(12_000)
+  await point()
   await shoot(5)
+
+  // All marks at once, for the explanation in the README.
+  await page.locator('.tree input').fill('')
+  await writeFile(join(dirname(path), other), '# Changed\n')
+  await page.locator('.tree a[data-changed]', { hasText: other }).waitFor()
+  await page
+    .locator('article h2')
+    .nth(1)
+    .evaluate((heading) => heading.scrollIntoView())
+  await page.evaluate(() => scrollBy(0, -160))
+  await page.mouse.move(700, 700)
+  await page.waitForTimeout(500)
+  await point()
+  await page.waitForTimeout(500)
+  await page.screenshot({
+    path: `store/images/${language}-marks.png`,
+    clip: { x: 0, y: 0, width: 1280, height: 560 },
+  })
   await context.close()
 }
 

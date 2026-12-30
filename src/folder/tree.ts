@@ -38,6 +38,8 @@ export class FolderTree {
   readonly #state = readState()
   /** The documents that have changed since the reader read them, and when they did. */
   #changed = new Map(this.#state.changed)
+  /** The document of the page was one of them. It is still shown as one until the reader leaves. */
+  readonly #wasChanged = this.#state.changed?.filter(([href]) => href === this.#current) ?? []
   /** The folders around them. */
   #changedFolders = foldersAround(this.#changed.keys())
   #turn = 0
@@ -305,8 +307,8 @@ export class FolderTree {
     if (turn !== this.#turn) return
     this.#rest(start)
     this.#state.changed = changed.filter(([href]) => href !== this.#current)
-    this.#changed = new Map(this.#state.changed)
-    this.#changedFolders = foldersAround(this.#changed.keys())
+    this.#changedFolders = foldersAround(this.#state.changed.map(([href]) => href))
+    this.#changed = new Map([...this.#state.changed, ...this.#wasChanged])
     // The reader may have opened a folder in the meantime.
     this.#show(root, await this.#readOpen(root))
     writeState(this.#state)

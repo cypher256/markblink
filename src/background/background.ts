@@ -59,7 +59,8 @@ async function answer(
     case 'recall':
       return tab.incognito ? {} : recallTab(tab.id)
     case 'keepReading':
-      if (!tab.incognito && url.startsWith('file:')) await keepReading(url, message.reading)
+      if (!tab.incognito && url.startsWith('file:'))
+        await keepReading(url, message.progress, message.reading)
       return true
     case 'recallReading':
       return tab.incognito || !url.startsWith('file:') ? null : recallReading(url)

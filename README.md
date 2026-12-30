@@ -20,7 +20,9 @@ To see it in action, [watch the 18-second video](https://www.youtube.com/watch?v
 
 > This page describes the latest source. Some of it may not be in the version in the store yet. To use it now, [build it from source](#build-it-from-source).
 
-## Open files with a double-click
+## How to use
+
+### Open files with a double-click
 
 Once `.md` files open in Chrome or Edge, a double-click is all it takes to read one in Markblink. No extension can change which app opens your files, so you have to change it yourself, but only once.
 
@@ -28,6 +30,37 @@ Once `.md` files open in Chrome or Edge, a double-click is all it takes to read 
 - **Windows:** In **Settings** > **Apps** > **Default apps**, search for `.md` and choose the browser that has Markblink.
 
 To open a file in your editor instead, right-click the file and choose your editor.
+
+### What the marks mean
+
+When a document changes, Markblink marks what is new since you last read it.
+
+![A changed document: a blue line beside a rewritten item, a note above it with an old word crossed out and a new one underlined, a short red line in a table, and a blue dot beside a file in the folder tree](store/images/en-marks.png)
+
+| You see                            | It means                                                                                                       |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| A blue line beside the text        | This is new or rewritten. Point at the line to see when it changed and, if it was rewritten, what is different |
+| <del>Crossed out</del> in the note | These words were removed                                                                                       |
+| <ins>Underlined</ins> in the note  | These words were added                                                                                         |
+| A short red line                   | A paragraph, list item or table row was removed here. Point at the line to read it                             |
+| A blue dot in the folder tree      | This document has changed since you last read it. A closed folder has a dot if a document in it has changed    |
+| ↑ ↓ at the top                     | Go to the previous or the next change                                                                          |
+| ✓ at the top                       | Mark all changes as read. The lines and the dot disappear                                                      |
+
+The marks go away on their own once you have seen all of them and open another document. Markblink remembers what you have read until you close the browser.
+
+### Shortcuts
+
+| Shortcut                | On a Mac       | Action                           |
+| ----------------------- | -------------- | -------------------------------- |
+| <kbd>Ctrl+Shift+F</kbd> | <kbd>⇧⌘F</kbd> | Search the folder, as in VS Code |
+| <kbd>Alt+Shift+S</kbd>  | <kbd>⌥⇧S</kbd> | Show or hide the sidebar         |
+| <kbd>Alt+Shift+L</kbd>  | <kbd>⌥⇧L</kbd> | Open the settings                |
+| <kbd>Alt+Shift+U</kbd>  | <kbd>⌥⇧U</kbd> | Show the source                  |
+| <kbd>Alt+Shift+H</kbd>  | <kbd>⌥⇧H</kbd> | Save as HTML                     |
+| <kbd>Alt+Shift+N</kbd>  | <kbd>⌥⇧N</kbd> | Go to the next change            |
+| <kbd>Alt+Shift+P</kbd>  | <kbd>⌥⇧P</kbd> | Go to the previous change        |
+| <kbd>Alt+Shift+R</kbd>  | <kbd>⌥⇧R</kbd> | Mark all changes as read         |
 
 ## Fast
 
@@ -42,12 +75,12 @@ To open a file in your editor instead, right-click the file and choose your edit
 Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page follows in about a second. You never have to reload.
 
 - **See what changed.** A line marks each new paragraph, list item and table row, and buttons at the top take you from one change to the next.
-- **See what changed while you were away.** Reload a file, or close it and open it again: the parts that are new since you last read it are marked, and you see when that was. Markblink remembers this until you close the browser.
-- **See which files changed.** In the folder tree, a dot marks each document that has changed since you last read it. A closed folder also shows a dot if a document in it has changed.
+- **See what changed while you were away.** Reload a file, or close it and open it again: the parts that are new since you last read it are marked, and you see when that was.
+- **See the old text, and which files changed.** Point at a line to see what was there before. In the folder tree, a dot marks each changed document. See [what the marks mean](#what-the-marks-mean).
 - **Keep your place.** Only the changed parts are updated, so the text you are reading does not move.
 - **Search results follow, too.** Search all Markdown files of a project by name and text. While the results are on the screen, Markblink checks the files again about every 10 seconds, and less often in very large folders.
 
-![Search results for a project on the left, and lines beside the parts of the open document that have just changed](store/images/en-5.png)
+![Search results for a project on the left, and changes in the open document on the right, with a note that shows the old text](store/images/en-5.png)
 
 ## Safe
 
@@ -88,19 +121,6 @@ Find in page, translate, the back button and links to headings work as on any pa
 **Can I change how it looks?** Press the gear button in the corner to change the theme, font and width, or to add your own CSS. Your CSS overrides the built-in styles, without `!important`. To make everything larger, use Chrome’s zoom.
 
 **Can my company use it?** Yes, for free. The [enterprise page](SECURITY.md) lists the permissions, why each is needed, and how to deploy Markblink across your organization.
-
-## Shortcuts
-
-| Shortcut                | On a Mac       | Action                           |
-| ----------------------- | -------------- | -------------------------------- |
-| <kbd>Ctrl+Shift+F</kbd> | <kbd>⇧⌘F</kbd> | Search the folder, as in VS Code |
-| <kbd>Alt+Shift+S</kbd>  | <kbd>⌥⇧S</kbd> | Show or hide the sidebar         |
-| <kbd>Alt+Shift+L</kbd>  | <kbd>⌥⇧L</kbd> | Open the settings                |
-| <kbd>Alt+Shift+U</kbd>  | <kbd>⌥⇧U</kbd> | Show the source                  |
-| <kbd>Alt+Shift+H</kbd>  | <kbd>⌥⇧H</kbd> | Save as HTML                     |
-| <kbd>Alt+Shift+N</kbd>  | <kbd>⌥⇧N</kbd> | Go to the next change            |
-| <kbd>Alt+Shift+P</kbd>  | <kbd>⌥⇧P</kbd> | Go to the previous change        |
-| <kbd>Alt+Shift+R</kbd>  | <kbd>⌥⇧R</kbd> | Mark all changes as read         |
 
 ## Build it from source
 

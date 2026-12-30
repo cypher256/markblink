@@ -1,15 +1,20 @@
 import type { PartName } from './parts'
+import type { Known } from './view/diff'
 
-/**
- * How far a document was read. It holds no text, only a code for each passage: a paragraph, an item
- * of a list, or a row of a table.
- */
+/** What was in a document when it was read, passage by passage. */
 export interface Reading {
   /** What the reader knows. */
-  known: string[]
-  /** What has changed since then and was on the screen. */
-  seen: string[]
-  /** There was no other change. */
+  known: Known[]
+  /** What was there when the page was last open, when that is something else. */
+  now?: Known[]
+  /** It was too long, so only the codes are there, without the text. */
+  isCut: boolean
+}
+
+/** How far the reader has got with what has changed. */
+export interface Progress {
+  marks: [key: string, time: number, isSeen: boolean][]
+  /** All of it was on the screen. */
   isDone: boolean
   /** When there was last nothing left to see. */
   time: number
@@ -49,10 +54,10 @@ export interface Requests {
   keep: { input: { key: string; text: string | null }; output: true }
   /** What the tab remembered. */
   recall: { input: object; output: Record<string, string> }
-  /** Keep how far the local file in the page was read. */
-  keepReading: { input: { reading: Reading }; output: true }
+  /** Keep how far the local file in the page was read, and its text when that has changed. */
+  keepReading: { input: { progress: Progress; reading?: Reading }; output: true }
   /** How far the local file in the page was read, in any tab. */
-  recallReading: { input: {}; output: Reading | null }
+  recallReading: { input: {}; output: [Reading, Progress] | null }
   /** The documents below a folder that have changed since they were read, and when they did. */
   changed: { input: { root: string }; output: [href: string, time: number][] }
   /** Open a document from the list of recent files. */

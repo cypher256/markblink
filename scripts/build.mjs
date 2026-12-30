@@ -1,8 +1,11 @@
 import { cp, readFile, rm, writeFile } from 'node:fs/promises'
 import { build, context } from 'esbuild'
 import { bundledPackages, licenseList } from './licenses.mjs'
+import { nameVersion } from './version.mjs'
 
 const watch = process.argv.includes('--watch')
+/** For the store. Everybody who builds it gets the same files, so nothing in them tells the time. */
+const isRelease = process.argv.includes('--release')
 
 /**
  * KaTeX's fonts stay separate files, so that a page loads only the ones it needs. A style sheet
@@ -51,6 +54,12 @@ const options = {
 
 await rm('dist', { recursive: true, force: true })
 await cp('static', 'dist', { recursive: true })
+if (!isRelease) {
+  // Chrome keeps the old version until it is reloaded, so the number tells which one is running.
+  const manifest = JSON.parse(await readFile('dist/manifest.json', 'utf8'))
+  manifest.version = nameVersion(new Date())
+  await writeFile('dist/manifest.json', JSON.stringify(manifest, null, 2))
+}
 await cp('node_modules/katex/dist/fonts', 'dist/fonts', {
   recursive: true,
   filter: (path) => !/\.(?:woff|ttf)$/.test(path),

@@ -168,8 +168,11 @@ export class LookPanel {
     const footer = document.createElement('div')
     footer.className = 'look-footer'
     footer.append(compare, reset)
-    const doubleClick = buildOutsideLink(text('doubleClickUrl'), text('doubleClick'))
-    doubleClick.className = 'look-help'
+    const help = buildOutsideLink(text('helpUrl'), text('help'))
+    help.className = 'look-help'
+    const version = document.createElement('p')
+    version.className = 'look-version'
+    version.textContent = `Markblink ${chrome.runtime.getManifest().version}`
     this.element.replaceChildren(
       this.#heading('lookThisFile'),
       this.#choice('theme', ['auto', 'light', 'dark']),
@@ -181,7 +184,8 @@ export class LookPanel {
       this.#choice('font', ['sans', 'serif', 'mono']),
       this.#cssEditor(),
       footer,
-      doubleClick,
+      help,
+      version,
     )
   }
 

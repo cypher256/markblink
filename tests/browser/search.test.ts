@@ -233,13 +233,19 @@ test('brings back earlier searches with the arrow keys', async ({ page, context,
   await expect(field(other)).toHaveValue('cherry')
   await field(other).press('ArrowUp')
   await expect(field(other)).toHaveValue('banana')
-  const kept = await context
-    .serviceWorkers()[0]!
-    .evaluate(async () => [
-      Object.keys(await chrome.storage.session.get(null)).filter((key) => !key.startsWith('tab:')),
-      JSON.stringify(await chrome.storage.local.get(null)).includes('cherry'),
-    ])
-  expect(kept).toEqual([['read-times', 'searches'], false])
+  // Only in memory, and only in its place.
+  const kept = await context.serviceWorkers()[0]!.evaluate(async () => {
+    const { session, local } = chrome.storage
+    const places = await Promise.all([session, local].map((area) => area.get(null)))
+    const hasIt = ([key, value]: [string, unknown]) =>
+      !key.startsWith('tab:') && JSON.stringify(value).includes('cherry')
+    return places.map((place) =>
+      Object.entries(place)
+        .filter(hasIt)
+        .map(([key]) => key),
+    )
+  })
+  expect(kept).toEqual([['searches'], []])
 })
 
 test('remembers a search when the reader stops writing', async ({ page, context, file }) => {

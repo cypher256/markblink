@@ -1,10 +1,11 @@
 import { codeOf, placesOf } from '../layout'
-import type { Reading } from '../messages'
+import type { Progress, Reading } from '../messages'
 import { walk } from './walk'
 
 const PREFIX = 'reading:'
+const PROGRESS = 'progress:'
 const TIMES = 'read-times'
-/** All that Markblink keeps in memory has to fit into 10 MB. */
+/** In bytes. All that Markblink keeps in memory has to fit into 10 MB. */
 const LIMIT = 5_000_000
 /** So many folders are looked through for changes, because the reader has not asked for it. */
 const FOLDERS = 2000
@@ -28,19 +29,27 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
 const codeFor = (url: string) => codeOf(placesOf(url)[0]!)
 
 /** Until the browser closes. */
-export const keepReading = (url: string, reading: Reading): Promise<void> =>
+export const keepReading = (url: string, progress: Progress, reading?: Reading): Promise<void> =>
   inTurn(async () => {
     const times = await recallTimes()
-    times.read[codeFor(url)] = reading.time
-    await chrome.storage.session.set({ [PREFIX + codeFor(url)]: reading, [TIMES]: times })
+    const code = codeFor(url)
+    times.read[code] = progress.time
+    await chrome.storage.session.set({
+      [PROGRESS + code]: progress,
+      [TIMES]: times,
+      ...(reading && { [PREFIX + code]: reading }),
+    })
   })
 
-export async function recallReading(url: string): Promise<Reading | null> {
-  const key = PREFIX + codeFor(url)
-  const reading = (await chrome.storage.session.get<Record<string, Reading>>(key))[key]
+export async function recallReading(url: string): Promise<[Reading, Progress] | null> {
+  const [text, progress] = [PREFIX + codeFor(url), PROGRESS + codeFor(url)]
+  const saved = await inTurn(() =>
+    chrome.storage.session.get<Record<string, unknown>>([text, progress]),
+  )
+  if (saved[text] && saved[progress]) return [saved[text] as Reading, saved[progress] as Progress]
   // Only another document takes up more room.
-  if (!reading) await inTurn(forgetOldReadings)
-  return reading ?? null
+  await inTurn(forgetOldReadings)
+  return null
 }
 
 /** From now on, a change to a document that was not read is new. */
@@ -72,11 +81,13 @@ async function recallTimes(): Promise<ReadTimes> {
 }
 
 async function forgetOldReadings(): Promise<void> {
-  const saved = Object.entries(await chrome.storage.session.get<Record<string, Reading>>(null))
+  const saved = await chrome.storage.session.get<Record<string, unknown>>(null)
+  const { read } = await recallTimes()
   let size = 0
-  const old = saved
-    .filter(([key]) => key.startsWith(PREFIX))
-    .toSorted(([, a], [, b]) => b.time - a.time)
-    .filter(([, reading]) => (size += JSON.stringify(reading).length) > LIMIT)
-  if (old.length > 0) await chrome.storage.session.remove(old.map(([key]) => key))
+  const old = Object.keys(saved)
+    .filter((key) => key.startsWith(PREFIX))
+    .map((key) => key.slice(PREFIX.length))
+    .toSorted((a, b) => (read[b] ?? 0) - (read[a] ?? 0))
+    .filter((code) => (size += new Blob([JSON.stringify(saved[PREFIX + code])]).size) > LIMIT)
+  await chrome.storage.session.remove(old.flatMap((code) => [PREFIX + code, PROGRESS + code]))
 }

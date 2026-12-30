@@ -150,11 +150,11 @@
   "lookReset": {
     "message": "Reset to defaults"
   },
-  "doubleClick": {
-    "message": "Open .md files with a double-click"
+  "help": {
+    "message": "How to use"
   },
-  "doubleClickUrl": {
-    "message": "https://github.com/cypher256/markblink/blob/main/README.md#open-files-with-a-double-click"
+  "helpUrl": {
+    "message": "https://github.com/cypher256/markblink/blob/main/README.md#how-to-use"
   },
   "isDefault": {
     "message": "Default"
@@ -276,6 +276,15 @@
         "content": "$1"
       }
     }
+  },
+  "changeNew": {
+    "message": "New"
+  },
+  "changeGone": {
+    "message": "Removed"
+  },
+  "changeLook": {
+    "message": "Only formatting, links or images have changed"
   },
   "ownCss": {
     "message": "Your own CSS"

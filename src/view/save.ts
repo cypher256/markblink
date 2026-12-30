@@ -1,7 +1,7 @@
 import { request } from '../messages'
 import { loadedParts } from '../parts'
 import { readCss } from '../settings'
-import { MARK } from './changes'
+import { GONE, MARK } from './changes'
 import { download } from './download'
 import { isSandboxed } from './location'
 
@@ -13,7 +13,8 @@ export async function savePage(article: HTMLElement): Promise<boolean> {
   const copy = article.cloneNode(true) as HTMLElement
   delete copy.dataset.title
   for (const element of copy.querySelectorAll('.ui')) element.remove()
-  for (const element of copy.querySelectorAll(`[${MARK}]`)) element.removeAttribute(MARK)
+  for (const name of [MARK, GONE])
+    for (const element of copy.querySelectorAll(`[${name}]`)) element.removeAttribute(name)
   for (const opener of copy.querySelectorAll('.image-button'))
     opener.replaceWith(...opener.childNodes)
   await Promise.all([...copy.querySelectorAll('img')].map(keepPicture))

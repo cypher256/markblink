@@ -1,11 +1,12 @@
 import { mkdir, utimes, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import type { BrowserContext, Page } from '@playwright/test'
-import { expect, test } from './extension'
+import type { BrowserContext, Locator, Page } from '@playwright/test'
+import { expect, hear, test } from './extension'
 
 const filler = (name: string) => Array.from({ length: 60 }, (_, i) => `${name} ${i}\n\n`).join('')
 const save = (url: string, text: string) => writeFile(fileURLToPath(url), text)
 const marked = (page: Page) => page.locator('article [data-markblink-new]')
+const gone = (page: Page) => page.locator('article [data-markblink-gone]')
 const bar = (page: Page) => page.locator('.toolbar-changes')
 const next = (page: Page) => page.locator('.next-button')
 const previous = (page: Page) => page.locator('.previous-button')
@@ -54,10 +55,11 @@ test('marks what is new when the file changes, and nothing before', async ({
   await expect(marked(page)).toHaveText(['One, changed'])
 
   await pause(context)
-  // There is nothing to mark where something is gone.
+  // A line above the next paragraph says that something is gone.
   await save(url, '# A\n\nOne, changed\n\nThree\n\nFour\n')
-  await expect(page.locator('article p')).toHaveCount(3)
+  await expect(gone(page)).toHaveText(['Three'])
   await expect(marked(page)).toHaveCount(0)
+  await counts(page, 1)
 
   await pause(context)
   await page.reload()
@@ -110,17 +112,17 @@ test('leads to the changes off the screen, without moving by itself', async ({ p
   expect(Math.abs((await place()) - before)).toBeLessThan(5)
 
   await next(page).click()
-  await expect(page.getByText('Last, new')).toBeInViewport()
+  await expect(page.locator('article').getByText('Last, new')).toBeInViewport()
   await counts(page, 2, 1)
 
   // Around to the other end, and back.
   await next(page).click()
-  await expect(page.getByText('First, new')).toBeInViewport()
+  await expect(page.locator('article').getByText('First, new')).toBeInViewport()
   await counts(page, 2)
   await previous(page).click()
-  await expect(page.getByText('Last, new')).toBeInViewport()
+  await expect(page.locator('article').getByText('Last, new')).toBeInViewport()
   await previous(page).click()
-  await expect(page.getByText('First, new')).toBeInViewport()
+  await expect(page.locator('article').getByText('First, new')).toBeInViewport()
   await expect(marked(page)).toHaveCount(2)
 })
 
@@ -144,10 +146,10 @@ test('keeps the marks that were not seen when the file changes again', async ({
   await counts(page, 3, 3)
 
   await pause(context)
-  // What is gone again is not left to see.
-  await save(url, text('First', 'a', 'b', 'Last'))
-  await expect(marked(page)).toHaveText(['a', 'b', 'Last'])
-  await counts(page, 3, 3)
+  // What the reader has read before is not new.
+  await save(url, text('First', 'a', 'b, new', 'Last'))
+  await expect(marked(page)).toHaveText(['b, new'])
+  await counts(page, 1, 1)
 })
 
 test('reaches a change far down in a long document', async ({ page, file }) => {
@@ -159,7 +161,7 @@ test('reaches a change far down in a long document', async ({ page, file }) => {
   await save(url, text('New'))
   await counts(page, 1, 1)
   await next(page).click()
-  await expect(page.getByText('New', { exact: true })).toBeInViewport()
+  await expect(page.locator('article').getByText('New', { exact: true })).toBeInViewport()
   await counts(page, 1)
 })
 
@@ -271,8 +273,8 @@ test('has read a document in all tabs at once', async ({ page, context, file }) 
   const isKept = () =>
     context.serviceWorkers()[0]!.evaluate(async () => {
       const all = Object.entries(await chrome.storage.session.get<Record<string, any>>(null))
-      const [, reading] = all.find(([key]) => key.startsWith('reading:'))!
-      return reading.isDone && reading.seen.length === 0
+      const [, progress] = all.find(([key]) => key.startsWith('progress:'))!
+      return progress.isDone && progress.marks.length === 0
     })
   await expect.poll(isKept).toBe(true)
   await expect(bar(second)).toBeHidden()
@@ -292,12 +294,12 @@ test('tells when the document was read and when it changed', async ({ page, cont
   await page.goto('about:blank')
   await context.serviceWorkers()[0]!.evaluate(async () => {
     const { storage } = chrome
-    for (const [key, reading] of Object.entries(
+    for (const [key, progress] of Object.entries(
       await storage.session.get<Record<string, any>>(null),
     )) {
-      if (!key.startsWith('reading:')) continue
-      reading.time = new Date(2026, 0, 2, 10, 42).getTime()
-      await storage.session.set({ [key]: reading })
+      if (!key.startsWith('progress:')) continue
+      progress.time = new Date(2026, 0, 2, 10, 42).getTime()
+      await storage.session.set({ [key]: progress })
     }
   })
   await save(url, long('First', 'Last, new'))
@@ -321,22 +323,95 @@ test('does not take a half-written file for one that was read', async ({ page, c
   await expect(marked(page)).toHaveText(['Last, new'])
 })
 
-test('keeps no text of what was read', async ({ page, context, file }) => {
+test('has room for the buttons in a narrow window', async ({ page, file }) => {
+  const url = await file('a.md', long('First', 'Last'))
+  await page.setViewportSize({ width: 400, height: 700 })
+  await page.goto(url)
+  await expect(page.locator('article h1')).toHaveText('A')
+  await save(url, long('First', 'Last, new'))
+  await expect(bar(page)).toBeInViewport({ ratio: 1 })
+  const sticksOut = () => {
+    const { scrollWidth, clientWidth } = document.documentElement
+    return scrollWidth - clientWidth
+  }
+  expect(await page.evaluate(sticksOut)).toBe(0)
+})
+
+test('keeps what was read only in memory', async ({ page, context, file }) => {
   const url = await file('secret-name.md', long('Secret text', 'Last'))
   await page.goto(url)
   await expect(page.locator('article h1')).toHaveText('A')
   await pause(context)
   const kept = await context.serviceWorkers()[0]!.evaluate(async () => {
-    const { session, local } = chrome.storage
-    const all = Object.entries(await session.get(null))
-    return {
-      readings: all.filter(([key]) => key.startsWith('reading:')),
-      local: Object.keys(await local.get(null)),
-    }
+    const { session, local, sync } = chrome.storage
+    return Promise.all(
+      [session, local, sync].map(async (area) => JSON.stringify(await area.get(null))),
+    )
   })
-  expect(kept.readings).toHaveLength(1)
-  expect(JSON.stringify(kept.readings)).not.toMatch(/secret/i)
-  expect(kept.local.filter((key) => key.startsWith('reading:'))).toEqual([])
+  expect(kept[0]).toContain('Secret text')
+  expect(kept[0]).not.toContain('secret-name')
+  expect(kept[1]! + kept[2]!).not.toMatch(/secret/i)
+})
+
+test('tells beside a line what was there before', async ({ page, context, file }) => {
+  const url = await file(
+    'a.md',
+    '# A\n\nThe price is 100 yen.\n\nAsk <b>Anna</b> &lt;b&gt;.\n\nMiddle\n\n- one\n- two\n- [ ] Write\n\n| h |\n|---|\n| Total 1 |\n',
+  )
+  await page.goto(url)
+  await expect(page.locator('article li')).toHaveCount(3)
+  await pause(context)
+  await page.goto('about:blank')
+  await save(
+    url,
+    '# A\n\nThe price is 120 yen.\n\nMiddle\n\n- one\n- two and more\n- Entirely different\n- [x] Write\n\n| h |\n|---|\n| Total 2 |\n',
+  )
+  await page.goto(url)
+  await expect(marked(page)).toHaveCount(5)
+  const note = page.locator('.change-note')
+  /** Points at the line, which is beside the passage. */
+  const point = async (passage: Locator, y = 0.5) => {
+    const box = (await passage.boundingBox())!
+    const left = await passage.evaluate((element) => (element.matches('li') ? 32 : 11))
+    const x = (await passage.evaluate((element) => element.matches('tr'))) ? 1 : -left
+    await page.mouse.move(box.x + x, box.y + box.height * y)
+  }
+  await expect(note).toBeHidden()
+  await point(marked(page).nth(0))
+  await expect(note.locator('.change-text')).toHaveText('The price is 100120 yen.')
+  await expect(note.locator('del')).toHaveText('100')
+  await expect(note.locator('ins')).toHaveText('120')
+  await expect(note.locator('.change-head')).toHaveText(/\d:\d\d/)
+
+  // The text in the paragraph is for reading and selecting.
+  await page.mouse.move(700, 300)
+  await expect(note).toBeHidden()
+
+  // What is gone, as text and nothing else.
+  await point(gone(page), 0)
+  await expect(note.locator('del')).toHaveText('Ask Anna <b>.')
+  await expect(note.locator('b')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(note).toBeHidden()
+
+  await point(marked(page).nth(1))
+  await expect(note.locator('ins')).toHaveText(' and more')
+  await point(marked(page).nth(2))
+  await expect(note.locator('.change-head')).toBeVisible()
+  await expect(note.locator('.change-text')).toHaveCount(0)
+  await point(marked(page).nth(3))
+  await expect(note.locator('del')).toHaveText('☐')
+  await expect(note.locator('ins')).toHaveText('☑')
+  await point(marked(page).nth(4))
+  await expect(note.locator('del')).toHaveText('1')
+
+  // The buttons tell it, too.
+  await page.mouse.move(700, 700)
+  await next(page).click()
+  await expect(note).toBeVisible()
+  await done(page).click()
+  await expect(note).toBeHidden()
+  await expect(gone(page)).toHaveCount(0)
 })
 
 test('shows in the tree which documents have changed', async ({ page, context, file }) => {
@@ -394,4 +469,18 @@ test('shows in the tree which documents have changed', async ({ page, context, f
   await done(page).click()
   await expect.poll(() => dot('read')).toBe(false)
   expect(await dot('never')).toBe(true)
+
+  // Also when nobody can tell what has changed in it, because it was never read.
+  const looked = await hear(context, 'changed')
+  await documents.filter({ hasText: 'never.md' }).click()
+  await expect(page.locator('article h1')).toHaveText('Never, new')
+  await looked()
+  await expect(marked(page)).toHaveCount(0)
+  // Nobody reads a file before it was written.
+  await at(never, -0.1)
+  await pause(context)
+  expect(await dot('never')).toBe(true)
+  await documents.filter({ hasText: 'same.md' }).click()
+  await expect(page.locator('article h1')).toHaveText('Same')
+  await expect.poll(() => dot('never')).toBe(false)
 })
