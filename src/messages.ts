@@ -25,6 +25,8 @@ export interface Requests {
   folder: { input: { url: string }; output: string }
   /** Keep the width of the sidebar for the project of the page, which may be closing. */
   sidebarWidth: { input: { width: number }; output: true }
+  /** What was searched for in a folder, the newest last, after adding a new text to it. */
+  searched: { input: { top: string; text?: string }; output: string[] }
   /** Open a document from the list of recent files. */
   open: { input: { url: string }; output: true }
   /** Remember the page in the list of recent files. */

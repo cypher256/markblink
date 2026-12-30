@@ -162,3 +162,89 @@ test('reads the tree again when the reader comes back to the tab', async ({
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
   await expect(names(page)).toHaveText(['a.md', 'b.md'])
 })
+
+test('brings back earlier searches with the arrow keys', async ({ page, context, file }) => {
+  const url = await file('a.md', '# A\n')
+  const root = new URL('.', url)
+  await write(root, {
+    'one/.git/HEAD': '',
+    'one/a.md': 'apple\n',
+    'one/docs/b.md': 'banana\n',
+    'two/.git/HEAD': '',
+    'two/c.md': 'cherry\n',
+  })
+  await search(page, new URL('one/a.md', root).href)
+  await field(page).fill('apple')
+  await field(page).press('Enter')
+  // Going to what was found is enough, too.
+  await field(page).fill('banana')
+  await hits(page).first().click()
+  await expect(page).toHaveURL(/b\.md$/)
+  await expect(field(page)).toHaveValue('banana')
+
+  await field(page).fill('dra')
+  await field(page).press('ArrowUp')
+  await expect(field(page)).toHaveValue('banana')
+  await expect(hits(page)).toHaveText(['banana'])
+  await field(page).press('ArrowUp')
+  await expect(field(page)).toHaveValue('apple')
+  await expect(hits(page)).toHaveText(['apple'])
+  // There is nothing older.
+  await field(page).press('ArrowUp')
+  await field(page).press('ArrowDown')
+  await expect(field(page)).toHaveValue('banana')
+  // Pressed quickly, no step is lost.
+  await field(page).evaluate((input) => {
+    for (const key of ['ArrowUp', 'ArrowDown', 'ArrowUp'])
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }))
+  })
+  await expect(field(page)).toHaveValue('apple')
+  await field(page).press('ArrowDown')
+  await expect(field(page)).toHaveValue('banana')
+  // In the end comes what the reader was writing, and nothing after it.
+  await field(page).press('ArrowDown')
+  await expect(field(page)).toHaveValue('dra')
+  await field(page).press('ArrowDown')
+  await expect(field(page)).toHaveValue('dra')
+
+  // Another tab has them, another project does not, and the folder around both has all.
+  await field(page).fill('')
+  const other = await context.newPage()
+  await search(other, new URL('two/c.md', root).href)
+  await field(other).press('ArrowUp')
+  await other.waitForTimeout(200)
+  await expect(field(other)).toHaveValue('')
+  await field(other).fill('cherry')
+  await field(other).press('Enter')
+  await field(other).fill('')
+  await other.locator('.tree-head button').click()
+  await field(other).focus()
+  await field(other).press('ArrowUp')
+  await expect(field(other)).toHaveValue('cherry')
+  await field(other).press('ArrowUp')
+  await expect(field(other)).toHaveValue('banana')
+  const kept = await context
+    .serviceWorkers()[0]!
+    .evaluate(async () => [
+      Object.keys(await chrome.storage.session.get(null)),
+      JSON.stringify(await chrome.storage.local.get(null)).includes('cherry'),
+    ])
+  expect(kept).toEqual([['searches'], false])
+})
+
+test('leaves the arrow keys to the reader who is writing Japanese', async ({ page, file }) => {
+  const url = await file('a.md', 'りんご\n')
+  await write(new URL('.', url), { '.git/HEAD': '' })
+  await search(page, url)
+  await field(page).fill('りんご')
+  await field(page).press('Enter')
+  await field(page).fill('み')
+  const isLeft = await field(page).evaluate((input) =>
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowUp', isComposing: true, cancelable: true }),
+    ),
+  )
+  expect(isLeft).toBe(true)
+  await page.waitForTimeout(200)
+  await expect(field(page)).toHaveValue('み')
+})

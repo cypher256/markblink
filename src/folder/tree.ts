@@ -45,6 +45,10 @@ export class FolderTree {
   #answer: ((results: Results) => void) | undefined
   /** What was found and is on the page. */
   #drawn = ''
+  /** What was searched for, the newest last. */
+  #past: Promise<string[]> = Promise.resolve([])
+  /** What the reader has written before going back to an earlier search. */
+  #draft: string | undefined
   #timer = 0
 
   constructor(
@@ -55,24 +59,32 @@ export class FolderTree {
     this.#head.className = 'tree-head'
     this.#filter.type = 'search'
     this.#filter.placeholder = text('treeFilter')
-    this.#filter.title = `${text('treeFilterHelp')} (${nameKeys('F', 'search')})`
+    this.#filter.title = `${text('treeFilterHelp')} (${nameKeys('F', 'search')})\n${text('treeFilterPast')}`
     this.#filter.setAttribute('aria-keyshortcuts', ariaKeys('F', 'search'))
     this.#filter.setAttribute('aria-label', text('treeFilterHelp'))
     if (this.#isElsewhere()) this.#state.filter = ''
     delete this.#state.goal
     this.#filter.value = this.#state.filter
+    // Chrome would show a list of its own over the tree.
+    this.#filter.autocomplete = 'off'
     this.#filter.addEventListener('input', () => {
-      this.#state.filter = this.#filter.value
-      // Before the top is known, the filter waits for it.
-      if (this.#state.root) void this.#draw()
-      if (this.#filter.value.trim()) return
-      this.reach(null)
-      this.#port?.disconnect()
-      this.#port = undefined
+      this.#draft = undefined
+      this.#filterChanged()
     })
     // The reader comes back to search, and the files may have changed.
     this.#filter.addEventListener('focus', () => {
+      this.#keepSearch()
       if (this.#answer) this.#lookAgain()
+    })
+    this.#filter.addEventListener('blur', () => this.#keepSearch(this.#filter.value.trim()))
+    this.#filter.addEventListener('keydown', (event) => {
+      const { key, isComposing, altKey, ctrlKey, metaKey, shiftKey } = event
+      // While the reader writes Japanese or Chinese, these keys choose the characters.
+      if (isComposing || altKey || ctrlKey || metaKey || shiftKey) return
+      if (key === 'Enter') this.#keepSearch(this.#filter.value.trim())
+      if (key !== 'ArrowUp' && key !== 'ArrowDown') return
+      event.preventDefault()
+      void this.#showPastSearch(key === 'ArrowUp' ? -1 : 1)
     })
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || !this.element.isConnected || !this.#state.root) return
@@ -104,6 +116,36 @@ export class FolderTree {
       !this.#current.startsWith(root) ||
       wordsNotIn(this.#current, root, wordsOf(filter)).length > 0
     )
+  }
+
+  #filterChanged(): void {
+    this.#state.filter = this.#filter.value
+    // Before the top is known, the filter waits for it.
+    if (this.#state.root) void this.#draw()
+    if (this.#filter.value.trim()) return
+    this.reach(null)
+    this.#port?.disconnect()
+    this.#port = undefined
+  }
+
+  /** Reads what was searched for, before the reader asks for it, and adds what is in the field. */
+  #keepSearch(text?: string): void {
+    this.#past = this.top()
+      .then((top) => request('searched', { top, text }))
+      .then((past) => past ?? [])
+  }
+
+  /** Goes back and forth in what was searched for, and in the end to what the reader has written. */
+  async #showPastSearch(step: -1 | 1): Promise<void> {
+    const past = await this.#past
+    const at = past.indexOf(this.#filter.value.trim())
+    if (at < 0 && step > 0) return
+    if (at < 0) this.#draft = this.#filter.value
+    const next = (at < 0 ? past.length : at) + step
+    const text = next < past.length ? past[next] : this.#draft
+    if (text === undefined) return
+    this.#filter.value = text
+    this.#filterChanged()
   }
 
   setCurrent(url: string): void {

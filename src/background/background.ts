@@ -5,6 +5,7 @@ import type { RequestMessage } from '../messages'
 import { readRecent, rememberOpened } from '../recent/store'
 import { readFile, readFolder, readModified, readPicture, readText } from '../source/file'
 import { SEARCH } from '../folder/search'
+import { keepSearch, readPastSearches } from './past-searches'
 import { answerSaved, isSaved, saveFile } from './save'
 import { answerSearch } from './search'
 import { syncSites } from './sites'
@@ -46,6 +47,9 @@ async function answer(
       if (!tab.incognito)
         await saveSidebarWidth(await findRoot(url, readKnownFolder), message.width)
       return true
+    case 'searched':
+      if (!tab.incognito && message.text) await keepSearch(message.text, message.top)
+      return tab.incognito ? [] : readPastSearches(message.top)
     case 'open':
       if (!(await readRecent()).some((file) => file.url === message.url)) return null
       await chrome.tabs.update(tab.id, { url: message.url })
