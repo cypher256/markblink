@@ -150,6 +150,23 @@
   "lookReset": {
     "message": "Reset to defaults"
   },
+  "isDefault": {
+    "message": "Default"
+  },
+  "defaultIs": {
+    "message": "Default: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "useDefault": {
+    "message": "Use the default"
+  },
+  "ownCssNone": {
+    "message": "none"
+  },
   "theme": {
     "message": "Theme"
   },

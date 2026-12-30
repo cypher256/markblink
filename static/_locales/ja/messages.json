@@ -150,6 +150,23 @@
   "lookReset": {
     "message": "デフォルトに戻す"
   },
+  "isDefault": {
+    "message": "デフォルト"
+  },
+  "defaultIs": {
+    "message": "デフォルト: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "useDefault": {
+    "message": "デフォルトに戻す"
+  },
+  "ownCssNone": {
+    "message": "なし"
+  },
   "theme": {
     "message": "配色"
   },

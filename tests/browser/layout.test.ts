@@ -157,3 +157,36 @@ test('each document keeps its own width of the sidebar, from its edge or from th
   await page.goto(b)
   await width(416)
 })
+
+test('the panel says what the defaults are, and goes back to each alone', async ({
+  page,
+  file,
+}) => {
+  await page.goto(await file('a.md', text))
+  await expect(page.locator('article')).toBeVisible()
+  await page.keyboard.press('Alt+Shift+L')
+  const defaults = page.locator('.look-panel .look-default')
+  const DEFAULT = /^(?:Default|デフォルト)$/
+  await expect(defaults).toHaveText([DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT])
+
+  await setWidth(page, 1200)
+  await page.locator('.look-panel input[name=markblink-theme]').last().check()
+  await page.locator('.look-panel input[name=markblink-font]').last().check()
+  await page.locator('.look-css summary').click()
+  await page.locator('.look-css textarea').fill('h1 { color: teal }')
+  // The theme, the text width, the sidebar width, the font and the reader's own CSS.
+  await expect(defaults).toHaveText([/: ./, /: 800px$/, DEFAULT, /: ./, /: ./])
+
+  await defaults.nth(1).click()
+  await expect(defaults.nth(1)).toHaveText(DEFAULT)
+  await expect(page.locator('.look-slider input').first()).toHaveValue('800')
+  await expect.poll(() => widthOf(page)).toBe(800)
+  await defaults.first().click()
+  await expect(page.locator('.look-panel input[name=markblink-theme]').first()).toBeChecked()
+  // The others stay as they were, and nothing takes the reader's own work away.
+  await expect(page.locator('html')).toHaveAttribute('data-font', 'mono')
+  await expect(page.locator('.look-css textarea')).toHaveValue('h1 { color: teal }')
+  await page.locator('.look-footer button').first().click()
+  await page.locator('.look-footer button').first().click()
+  await expect(page.locator('html')).toHaveAttribute('data-font', 'mono')
+})

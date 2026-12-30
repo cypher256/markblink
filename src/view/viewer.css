@@ -1002,24 +1002,17 @@
       border-block-start: 1px solid var(--border);
     }
 
-    & fieldset {
+    & .look-choice {
       display: flex;
       flex-wrap: wrap;
       gap: 0.2rem 0.8rem;
-      margin: 0 0 0.8rem;
-      padding: 0;
-      border: 0;
-    }
+      margin-block-end: 0.8rem;
 
-    & legend {
-      padding: 0;
-      color: var(--muted);
-    }
-
-    & fieldset label {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
+      & label {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
     }
 
     & input {
@@ -1027,20 +1020,68 @@
     }
   }
 
-  .look-slider {
-    display: grid;
-    grid-template-columns: 1fr auto;
+  .look-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
     color: var(--muted);
 
-    & input {
-      order: 1;
-      grid-column: 1 / -1;
-      width: 100%;
-      margin: 0.2rem 0 0.7rem;
+    & > :first-child {
+      margin-inline-end: auto;
     }
 
     & output {
+      min-width: 3.4em;
       color: var(--text);
+      text-align: end;
+    }
+  }
+
+  /* Quiet while an item has its default, and a way back to it when not. */
+  .look-default {
+    padding: 0 0.4rem;
+    border: 0;
+    border-radius: 0.3rem;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-size: 0.75rem;
+
+    &.is-default {
+      background: var(--surface);
+      color: var(--muted);
+    }
+  }
+
+  button.look-default:not(.is-default) {
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .look-track {
+    position: relative;
+    margin-block: 0.1rem 0.7rem;
+
+    & input {
+      display: block;
+      width: 100%;
+      margin: 0;
+    }
+
+    /* Where the default is. The middle of the handle stays half its size away from both ends. */
+    &::after {
+      --handle: 16px;
+      content: '';
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: calc(var(--handle) / 2 + var(--default) * (100% - var(--handle)));
+      width: 2px;
+      height: 5px;
+      margin-inline-start: -1px;
+      background: var(--muted);
     }
   }
 
@@ -1067,6 +1108,10 @@
     & summary {
       color: var(--muted);
       cursor: pointer;
+
+      & .look-default {
+        float: inline-end;
+      }
     }
 
     & textarea {

@@ -2,7 +2,7 @@ import { DEFAULTS, LIMITS, type Look, lookOf, saveCss, saveSettings } from '../s
 import type { LayoutKeeper } from './layout-keeper'
 import { applyCss, applyLook } from './look'
 
-const text = (name: string) => chrome.i18n.getMessage(name)
+const text = (name: string, value?: string) => chrome.i18n.getMessage(name, value)
 
 /**
  * Changes how the text looks while it stays in view. Each change shows at once, and one button
@@ -17,7 +17,8 @@ export class LookPanel {
   #cssBefore: string
   #cssTimer = 0
   readonly #editor = document.createElement('textarea')
-  readonly #sliders = new Map<string, HTMLInputElement>()
+  /** Shows the current value of each item. */
+  readonly #items = new Map<keyof Look | 'css', () => void>()
 
   constructor(
     look: Look,
@@ -47,15 +48,12 @@ export class LookPanel {
     if (this.#timer) return
     this.#look = lookOf(look)
     this.#apply(this.#look)
-    if (this.element.hidden) this.#draw()
+    for (const show of this.#items.values()) show()
   }
 
   /** Takes the width that the reader has given the sidebar at its edge. */
   setSidebarWidth(sidebarWidth: number): void {
     this.#change({ sidebarWidth })
-    const slider = this.#sliders.get('sidebarWidth')!
-    slider.value = String(sidebarWidth)
-    slider.nextElementSibling!.textContent = `${sidebarWidth}px`
   }
 
   #apply(look: Look): void {
@@ -67,6 +65,7 @@ export class LookPanel {
     if (this.#cssTimer || css === this.#css) return
     this.#css = css
     this.#editor.value = css
+    this.#items.get('css')!()
     applyCss(css)
   }
 
@@ -98,6 +97,7 @@ export class LookPanel {
 
   #changeCss(css: string): void {
     this.#css = css
+    this.#items.get('css')!()
     this.#compare.disabled = false
     this.#show(false)
     clearTimeout(this.#cssTimer)
@@ -106,6 +106,7 @@ export class LookPanel {
 
   #change(changes: Partial<Look>): void {
     this.#look = { ...this.#look, ...changes }
+    for (const name of Object.keys(changes)) this.#items.get(name as keyof Look)!()
     this.#compare.disabled = false
     this.#show(false)
     const { font, ...layout } = changes
@@ -198,22 +199,77 @@ export class LookPanel {
     return share
   }
 
+  /**
+   * Says whether an item has its default, or else what the default is. Pressing it then chooses the
+   * default for this item alone.
+   */
+  #defaultOf<K extends keyof Look>(name: K, show: (value: Look[K]) => string): HTMLElement {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'look-default'
+    button.addEventListener('click', () => {
+      if (this.#look[name] !== DEFAULTS[name]) this.#change({ [name]: DEFAULTS[name] })
+    })
+    this.#items.set(name, () => {
+      const isDefault = this.#look[name] === DEFAULTS[name]
+      button.textContent = isDefault
+        ? text('isDefault')
+        : text('defaultIs', show(DEFAULTS[name] as Look[K]))
+      button.title = isDefault ? '' : text('useDefault')
+      // Not `disabled`, which would take the focus away from the reader who has just pressed it.
+      button.ariaDisabled = String(isDefault)
+      button.classList.toggle('is-default', isDefault)
+    })
+    return button
+  }
+
+  /** The title of an item, and its default at the other end of the line. */
+  #title(name: string, ...rest: HTMLElement[]): HTMLElement {
+    const line = document.createElement('div')
+    line.className = 'look-title'
+    const title = document.createElement('span')
+    title.id = `markblink-title-${name}`
+    title.textContent = text(name)
+    line.append(title, ...rest)
+    return line
+  }
+
   #choice<K extends 'theme' | 'font'>(name: K, values: Look[K][]): HTMLElement {
-    const group = document.createElement('fieldset')
-    const legend = document.createElement('legend')
-    legend.textContent = text(name)
-    group.append(legend)
-    for (const value of values) {
+    const group = document.createElement('div')
+    group.className = 'look-choice'
+    group.role = 'radiogroup'
+    group.setAttribute('aria-labelledby', `markblink-title-${name}`)
+    const inputs = values.map((value) => {
       const label = document.createElement('label')
       const input = document.createElement('input')
       input.type = 'radio'
       input.name = `markblink-${name}`
-      input.checked = this.#look[name] === value
       input.addEventListener('change', () => this.#change({ [name]: value }))
       label.append(input, text(`${name}_${value}`))
       group.append(label)
+      return input
+    })
+    const item = document.createElement('div')
+    item.append(
+      this.#title(
+        name,
+        this.#defaultOf(name, (value) => text(`${name}_${value}`)),
+      ),
+      group,
+    )
+    this.#showing(name, (value) => inputs.forEach((x, i) => (x.checked = values[i] === value)))
+    return item
+  }
+
+  /** Lets an item follow its value, wherever that was changed. */
+  #showing<K extends keyof Look>(name: K, show: (value: Look[K]) => void): void {
+    const showDefault = this.#items.get(name)!
+    const update = () => {
+      show(this.#look[name])
+      showDefault()
     }
-    return group
+    this.#items.set(name, update)
+    update()
   }
 
   #cssEditor(): HTMLElement {
@@ -221,7 +277,19 @@ export class LookPanel {
     details.className = 'look-css'
     details.open = this.#css !== ''
     const summary = document.createElement('summary')
-    summary.textContent = text('ownCss')
+    // Only words, because the reader's own work must not be gone with one press.
+    const state = document.createElement('span')
+    state.className = 'look-default'
+    const update = () => {
+      const isDefault = this.#css.trim() === ''
+      state.textContent = isDefault ? text('isDefault') : text('defaultIs', text('ownCssNone'))
+      state.classList.toggle('is-default', isDefault)
+    }
+    this.#items.set('css', update)
+    update()
+    const title = document.createElement('span')
+    title.textContent = text('ownCss')
+    summary.append(title, state)
     const editor = this.#editor
     editor.value = this.#css
     editor.rows = 6
@@ -234,23 +302,33 @@ export class LookPanel {
   }
 
   #slider(name: 'textWidth' | 'sidebarWidth', title: string): HTMLElement {
-    const label = document.createElement('label')
-    label.className = 'look-slider'
+    const { min, max, step } = LIMITS[name]
     const input = document.createElement('input')
     input.type = 'range'
-    for (const [key, value] of Object.entries(LIMITS[name])) {
-      input.setAttribute(key, String(value))
-    }
-    input.value = String(this.#look[name])
-    this.#sliders.set(name, input)
+    input.min = String(min)
+    input.max = String(max)
+    input.step = String(step)
+    input.setAttribute('aria-labelledby', `markblink-title-${title}`)
+    input.addEventListener('input', () => this.#change({ [name]: Number(input.value) }))
     const shown = document.createElement('output')
-    const show = () => (shown.textContent = `${input.value}px`)
-    show()
-    input.addEventListener('input', () => {
-      show()
-      this.#change({ [name]: Number(input.value) })
+    const track = document.createElement('div')
+    track.className = 'look-track'
+    track.style.setProperty('--default', String((DEFAULTS[name] - min) / (max - min)))
+    track.append(input)
+    const item = document.createElement('div')
+    item.className = 'look-slider'
+    item.append(
+      this.#title(
+        title,
+        this.#defaultOf(name, (value) => `${value}px`),
+        shown,
+      ),
+      track,
+    )
+    this.#showing(name, (value) => {
+      input.value = String(value)
+      shown.textContent = `${value}px`
     })
-    label.append(text(title), input, shown)
-    return label
+    return item
   }
 }
