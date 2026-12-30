@@ -16,7 +16,7 @@ Markblink is a free, open source extension that shows Markdown files in Chrome, 
 2. Press the button on the page that opens, and turn on “Allow access to file URLs”.
 3. Drag a Markdown file into Chrome.
 
-To see it in action, [watch the 18-second video](https://www.youtube.com/watch?v=vnXMf2l_zG8).
+To see it in action, [watch the 18-second video](https://www.youtube.com/watch?v=Vdt4MiW6_jY).
 
 > This page describes the latest source. Some of it, such as marks on what is new and search in the text of all documents, is not in version 0.1.0 in the store and will come with 1.0.0. To use it now, [build it from source](#build-it-from-source).
 
