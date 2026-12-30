@@ -5,6 +5,10 @@
 @layer markblink {
   :root {
     color-scheme: light dark;
+    color: var(--text);
+    font:
+      1rem / 1.75 system-ui,
+      sans-serif;
 
     --background: light-dark(#ffffff, #14171c);
     --surface: light-dark(#f4f5f7, #1f242b);
@@ -55,13 +59,19 @@
     display: none;
   }
 
+  :root[data-waiting] {
+    background: var(--background);
+    /* Most documents have a scroll bar, and the buttons must not move when it appears. */
+    overflow-y: scroll;
+
+    & body {
+      display: none;
+    }
+  }
+
   body {
     margin: 0;
     background: var(--background);
-    color: var(--text);
-    font:
-      1rem / 1.75 system-ui,
-      sans-serif;
     overflow-wrap: break-word;
   }
 

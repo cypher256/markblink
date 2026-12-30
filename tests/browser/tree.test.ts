@@ -214,3 +214,87 @@ test('keeps the open folders while the tab shows another project', async ({ page
   await page.goto(book)
   await expect(documents).toHaveText(['x.md', 'y.md'])
 })
+
+test('the tree is there before the next document, and the same one stays', async ({
+  page,
+  file,
+}) => {
+  const url = await file('a.md', '# A\n')
+  await file('next.md', '# B\n')
+  // Without it, the folders of other tests around this one would be in the tree.
+  await file('package.json', '{}')
+  await page.goto(url)
+  await page.locator('.sidebar-tabs button').nth(1).click()
+  const next = page.locator('.tree li > a').filter({ hasText: /^next\.md$/ })
+  await expect(next).toBeVisible()
+  // Watches what is on the next page in each of its frames, from the very beginning.
+  await page.addInitScript(() => {
+    const seen: string[] = []
+    Object.assign(globalThis, { seen })
+    const look = () => {
+      const row = document.querySelector('.tree [aria-current]')
+      const text = document.querySelector('article h1')
+      seen.push(`${row ? 'tree' : 'no tree'}, ${text ? 'text' : 'no text'}`)
+      if (!text) requestAnimationFrame(look)
+    }
+    requestAnimationFrame(look)
+  })
+  await next.click()
+  await expect(page.locator('article h1')).toHaveText('B')
+  await expect(page.locator('.tree [aria-current]')).toHaveText('next.md')
+  const seen = await page.evaluate(() => (globalThis as unknown as { seen: string[] }).seen)
+  expect(seen.filter((frame) => frame.startsWith('no tree'))).toEqual([])
+  // Reading the folders again changes nothing, so nothing is drawn again.
+  const row = await page.locator('.tree [aria-current]').elementHandle()
+  await page.waitForTimeout(500)
+  expect(await row!.evaluate((x) => x.isConnected)).toBe(true)
+})
+
+test('takes nothing that another local page has put in the place of the tree', async ({
+  page,
+  file,
+}) => {
+  const url = await file('a.md', '# A\n')
+  await page.goto(url)
+  await page.locator('.sidebar-tabs button').nth(1).click()
+  await expect(page.locator('.tree [aria-current]')).toHaveText('a.md')
+  const root = await page.locator('.tree-head a').evaluate((x) => (x as HTMLAnchorElement).href)
+  const entry = (href: string) => ({ name: 'bad', href, folder: false })
+  const lists = (href: string) => [
+    [root, { folders: [], documents: [entry(url), entry(href)], others: [] }],
+  ]
+  const settings = { theme: 5, font: {}, tab: 'folder', textWidth: 'wide' }
+  const bad = [
+    { root, open: 1, filter: [], scroll: 'x', lists: lists('javascript:alert(1)') },
+    { root, lists: lists(`${root}../../outside.md`) },
+    { root, lists: [7], drawn: '{' },
+    { root, filter: 'zz', drawn: JSON.stringify([root, ['zz'], [{ href: 'https://a.example' }]]) },
+  ]
+  for (const state of bad) {
+    await page.addInitScript(
+      ([state, sidebar]) => {
+        sessionStorage.setItem('markblink-tree', state!)
+        sessionStorage.setItem('markblink-sidebar', sidebar!)
+        const seen: string[] = []
+        Object.assign(globalThis, { seen })
+        new MutationObserver(() => {
+          for (const link of document.querySelectorAll('.tree li > a')) seen.push(link.textContent)
+        }).observe(document, { childList: true, subtree: true })
+      },
+      [JSON.stringify(state), JSON.stringify({ width: 320, open: true, place: root, settings })],
+    )
+    await page.goto(url)
+    await expect(page.locator('article h1')).toHaveText('A')
+    if (!('filter' in state && state.filter === 'zz'))
+      await expect(page.locator('.tree [aria-current]')).toHaveText('a.md')
+    const seen = await page.evaluate(() => (globalThis as unknown as { seen: string[] }).seen)
+    expect(seen).not.toContain('bad')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'auto')
+  }
+  await page.addInitScript((root) => {
+    const sidebar = { width: 'x', open: 'false', place: root }
+    sessionStorage.setItem('markblink-sidebar', JSON.stringify(sidebar))
+  }, root)
+  await page.goto(url)
+  await expect(page.locator('.sidebar')).toHaveCSS('width', '300px')
+})

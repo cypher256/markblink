@@ -17,6 +17,9 @@ import {
 
 const text = (name: string, value?: string | string[]) => chrome.i18n.getMessage(name, value)
 
+/** No row of the tree is lower than this, in pixels. */
+const LEAST_ROW = 20
+
 /** How long to wait before looking for changed files again, in milliseconds, at the least. */
 const PAUSE = 10_000
 /** Looking takes seconds in a very large folder, so rest so many times longer than that. */
@@ -117,7 +120,7 @@ export class FolderTree {
     this.#filter.select()
   }
 
-  /** Where the sidebar keeps its width in this tab: in the tree, or in the folder without one. */
+  /** Where the sidebar stays as it is in this tab: in the tree, or in the folder without one. */
   get place(): string {
     return isInTree(this.#current, this.#state)
       ? this.#state.root!
@@ -130,8 +133,18 @@ export class FolderTree {
     return (this.#project ??= findRoot(this.#current, (url) => request('folder', { url })))
   }
 
-  /** Reads the folders again, because they change on their own. */
+  /** Draws at once what the page before has left, and then reads the folders again. */
   async show(): Promise<void> {
+    const { lists, drawn } = this.#state
+    if (isInTree(this.#current, this.#state)) {
+      try {
+        this.#restore(lists ?? [], drawn)
+      } catch {
+        // Something else wrote there. The tree is read below in any case.
+      }
+      this.#goToCurrent()
+    }
+    const hasCurrent = this.#list.querySelector('[aria-current]') !== null
     this.#folders.clear()
     const root = await this.top()
     if (root !== this.#state.root) {
@@ -139,6 +152,34 @@ export class FolderTree {
       this.#state.scroll = 0
     }
     await this.#draw(true)
+    if (!hasCurrent) this.#goToCurrent()
+  }
+
+  /** The page of a local file may have written this, so it can only name files in the tree. */
+  #restore(lists: [string, FolderList][], drawn: string | undefined): void {
+    const root = this.#state.root!
+    const isInside = ({ href }: { href: string }) =>
+      href.startsWith(root) && new URL(href).href === href
+    this.#drawHead(root)
+    const words = wordsOf(this.#filter.value)
+    if (words.length > 0) {
+      const [place, query, found] = JSON.parse(drawn ?? '[]') as [string?, string[]?, Found[]?]
+      if (place !== root || query?.join() !== words.join() || !found?.every(isInside)) return
+      this.#drawn = drawn!
+      this.#list.replaceChildren(this.#buildFound(root, words, found))
+      return
+    }
+    const known = new Map(lists)
+    const isSafe = lists.every(([, { folders, documents, others }]) =>
+      [...folders, ...documents, ...others].every(isInside),
+    )
+    if (!isSafe || !known.has(root)) return
+    // The text must not wait for rows that are out of sight. They follow with the real ones.
+    const rows = { left: (this.#state.scroll + innerHeight) / LEAST_ROW }
+    this.#list.replaceChildren(this.#buildFolder(root, known, rows))
+  }
+
+  #goToCurrent(): void {
     this.element.parentElement?.scrollTo(0, this.#state.scroll)
     const current = this.#list.querySelector('[aria-current]')
     const panel = this.element.parentElement
@@ -169,10 +210,31 @@ export class FolderTree {
     if (words.length > 0) return this.#find({ id: turn, root, words, again })
     this.#answer = undefined
     this.#drawn = ''
-    const list = await this.#buildFolder(root)
+    const lists = await this.#readOpen(root)
     if (turn !== this.#turn) return
     this.#status.textContent = ''
-    this.#list.replaceChildren(list)
+    const list = this.#buildFolder(root, lists)
+    // Drawing the same again would only disturb the reader.
+    if (!this.#list.firstElementChild?.isEqualNode(list)) this.#list.replaceChildren(list)
+    this.#state.lists = [...lists].filter((one): one is [string, FolderList] => one[1] !== null)
+    delete this.#state.drawn
+    writeState(this.#state)
+  }
+
+  #isOpen(folder: string): boolean {
+    return this.#current.startsWith(folder) || this.#state.open.includes(folder)
+  }
+
+  /** Reads a folder and the open ones in it. */
+  async #readOpen(
+    folder: string,
+    lists = new Map<string, FolderList | null>(),
+  ): Promise<Map<string, FolderList | null>> {
+    const list = await this.#read(folder)
+    lists.set(folder, list)
+    const open = (list?.folders ?? []).filter(({ href }) => this.#isOpen(href))
+    await Promise.all(open.map(({ href }) => this.#readOpen(href, lists)))
+    return lists
   }
 
   #drawHead(root: string): void {
@@ -197,6 +259,7 @@ export class FolderTree {
 
   #startAt(folder: string): void {
     this.#state.root = folder
+    writeState(this.#state)
     void this.#draw()
     this.element.parentElement?.scrollTo(0, 0)
   }
@@ -218,8 +281,12 @@ export class FolderTree {
     return button
   }
 
-  async #buildFolder(folder: string): Promise<HTMLElement> {
-    const content = await this.#read(folder)
+  #buildFolder(
+    folder: string,
+    lists: Map<string, FolderList | null>,
+    rows = { left: Infinity },
+  ): HTMLElement {
+    const content = lists.get(folder)
     const { folders = [], documents = [], others = [] } = content ?? {}
     if (folders.length + documents.length + others.length === 0) {
       const empty = document.createElement('p')
@@ -228,12 +295,15 @@ export class FolderTree {
     }
     const list = document.createElement('ul')
     list.className = 'files'
-    const rows = folders.map(async ({ name, href }) => {
-      const open = this.#current.startsWith(href) || this.#state.open.includes(href)
-      return this.#buildRow(name, href, open ? await this.#buildFolder(href) : null)
-    })
-    list.append(...(await Promise.all(rows)))
-    for (const { name, href } of documents) list.append(this.#buildDocument(name, href))
+    for (const { name, href } of folders) {
+      if (rows.left-- <= 0) return list
+      const isOpen = this.#isOpen(href) && lists.has(href)
+      list.append(this.#buildRow(name, href, isOpen ? this.#buildFolder(href, lists, rows) : null))
+    }
+    for (const { name, href } of documents) {
+      if (rows.left-- <= 0) return list
+      list.append(this.#buildDocument(name, href))
+    }
     if (others.length > 0) {
       const isAll = folders.length + documents.length === 0
       list.append(this.#buildOthers(folder, others, isAll))
@@ -256,10 +326,12 @@ export class FolderTree {
       const isChange = open !== wasOpen
       wasOpen = open
       this.#remember(details)
+      // At once, because the next page may ask before this one has left.
+      if (isChange) writeState(this.#state)
       // The tree was drawn anew while the reader pressed this folder.
       if (isChange && !details.isConnected) return void this.#draw()
       if (open && details.childElementCount === 1) {
-        const built = await this.#buildFolder(href)
+        const built = this.#buildFolder(href, await this.#readOpen(href))
         if (details.childElementCount === 1) details.append(built)
       }
     })
@@ -360,6 +432,8 @@ export class FolderTree {
           this.#drawn = drawing
           const list = found.length > 0 && this.#buildFound(query.root, query.words, found)
           this.#list.replaceChildren(...(list ? [list] : []))
+          this.#state.drawn = drawing
+          writeState(this.#state)
         }
         resolve()
       }

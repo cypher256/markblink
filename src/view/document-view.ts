@@ -3,12 +3,13 @@ import { features } from '../features'
 import { renderMarkdown } from '../render/markdown'
 import { sanitize } from '../render/sanitize'
 import { ALERT_KINDS, type AlertTitles } from '../render/syntax/alert'
-import { keepTabWidth } from '../folder/tree-state'
+import { keepTabSidebar, readTabSidebar } from '../folder/tree-state'
 import { request } from '../messages'
-import { saveSettings } from '../settings'
+import { saveSettings, type Settings } from '../settings'
 import { type Block, BlockList, prepareBlocks, toBlock, type Update } from './blocks'
 import { Changes } from './changes'
 import { buildCrumbs } from './crumbs'
+import { showFrame } from './curtain'
 import { decode } from './decode'
 import { Enhancer, nextFrame } from './enhancer'
 import { buildFrontMatter } from './front-matter'
@@ -21,7 +22,7 @@ import { LookPanel } from './look-panel'
 import { showNotice } from './notice'
 import { returnToPlace, scrollUntilThere } from './place'
 import { savePage } from './save'
-import { readSaved, type Saved, watchSaved } from './saved'
+import { readSaved, type Saved, savedOf, watchSaved } from './saved'
 import { createGrip } from './sidebar/grip'
 import { Sidebar } from './sidebar/sidebar'
 import { Slugger } from './slug'
@@ -51,6 +52,7 @@ export class DocumentView {
   #text = ''
   #turn = 0
   #follows = 0
+  #settings: Settings
   readonly #layout: LayoutKeeper
   readonly #grip: ReturnType<typeof createGrip>
   readonly #panel: LookPanel
@@ -70,9 +72,10 @@ export class DocumentView {
     [{ key: 'F', run: () => this.#search() }],
   )
 
-  constructor({ settings, css, found }: Saved) {
+  constructor({ settings, css, found, staysOpen }: Saved) {
     const look = { ...settings, ...found.layout }
-    this.#layout = new LayoutKeeper(found, () => this.follow())
+    this.#settings = look
+    this.#layout = new LayoutKeeper(found, staysOpen, () => this.follow())
     applyLook(look)
     if (css) applyCss(css)
     this.article.className = 'markblink'
@@ -81,7 +84,10 @@ export class DocumentView {
       css,
       this.#layout,
       () => this.#openLook(),
-      (width) => this.#grip.follow(width),
+      (width) => {
+        this.#grip.follow(width)
+        this.#keepSidebar()
+      },
       (width) => void request('sidebarWidth', { width }),
       () => this.#sidebar.top(),
     )
@@ -100,11 +106,17 @@ export class DocumentView {
     })
     this.#grip = createGrip(settings.sidebarWidth, (width) => this.#panel.setSidebarWidth(width))
     this.#sidebar.element.append(this.#grip.element)
-    addEventListener('pagehide', () => keepTabWidth(this.#panel.sidebarWidth, this.#sidebar.place))
+    addEventListener('pagehide', () => this.#keepSidebar())
     this.#toolbar.setPressed('look', false)
     this.#toolbar.setPressed('source', false)
     this.#fitSidebar()
     wide.addEventListener('change', () => this.#fitSidebar())
+  }
+
+  /** Shows what is around the text. It is not in the body, which Chrome may still have to make. */
+  frame(): void {
+    if (!this.#toolbar.element.isConnected)
+      root.prepend(this.#toolbar.element, this.#sidebar.element)
   }
 
   /**
@@ -225,10 +237,9 @@ export class DocumentView {
     const update = this.#blocks.update(blocks)
     this.#describePage(frontMatter)
     if (!this.article.isConnected) {
+      this.frame()
       document.body.replaceChildren(
-        this.#toolbar.element,
         this.#panel.element,
-        this.#sidebar.element,
         ...(location.protocol === 'file:' ? [this.#crumbs] : []),
         this.article,
         this.#changes.button,
@@ -257,27 +268,39 @@ export class DocumentView {
     if (open) this.#sidebar.show()
     if (!save) return
     this.#layout.change({ sidebar: open })
+    this.#keepSidebar()
     this.#panel.layoutChanged()
+  }
+
+  /** Also at once when it changes, because the next page may ask before this one has left. */
+  #keepSidebar(): void {
+    keepTabSidebar({
+      width: this.#panel.sidebarWidth,
+      open: this.#layout.isOpen,
+      place: this.#sidebar.place,
+      settings: this.#settings,
+    })
   }
 
   /** The sidebar is open when this document has it open and the window is wide enough for it. */
   #fitSidebar(): void {
-    this.#openSidebar(wide.matches && this.#layout.layout.sidebar, false)
+    this.#openSidebar(wide.matches && this.#layout.isOpen, false)
   }
 
   /** Follows a change that was saved, here or in another tab. */
-  async follow(): Promise<void> {
+  async follow(isFirst = false): Promise<void> {
     const follow = ++this.#follows
     const { settings, css, found } = await readSaved()
     // Another change came in the meantime, and knows better.
     if (follow !== this.#follows) return
-    const { sidebar } = this.#layout.layout
-    this.#layout.follow(found)
+    const { isOpen } = this.#layout
+    this.#layout.follow(found, isFirst)
     const { layout } = this.#layout
+    this.#settings = { ...settings, ...layout }
     // The sidebar of an open tab changes only in that tab.
     this.#panel.follow({ ...settings, ...layout, sidebarWidth: this.#panel.sidebarWidth })
     this.#panel.followCss(css)
-    if (layout.sidebar !== sidebar) this.#fitSidebar()
+    if (this.#layout.isOpen !== isOpen) this.#fitSidebar()
   }
 
   #openLook(): void {
@@ -317,7 +340,14 @@ export async function createView(): Promise<DocumentView> {
     missed = true
   }
   watchSaved(() => follow())
-  const view = new DocumentView(await readSaved())
+  // The sidebar of the page before is there from the first frame on, so that it does not flicker.
+  const tab = wide.matches ? readTabSidebar(location.href) : undefined
+  const view = new DocumentView(tab?.open ? savedOf(tab) : await readSaved())
+  if (tab?.open) {
+    view.frame()
+    showFrame()
+    await view.follow(true)
+  }
   follow = () => void view.follow()
   if (missed) follow()
   return view

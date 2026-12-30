@@ -48,14 +48,32 @@ test('each document keeps its own width and sidebar', async ({ page, context, fi
   await page.goto(b)
   await expect(sidebar).toBeVisible()
   expect(await widthOf(page)).toBe(1012)
+  // The sidebar that the reader uses stays open, and the document still remembers its own.
   await page.goto(a)
-  await expect(page.locator('article')).toBeVisible()
-  await expect(sidebar).toBeHidden()
-  expect(await widthOf(page)).toBe(1200)
-
+  await expect.poll(() => widthOf(page)).toBe(1200)
+  await expect(sidebar).toBeVisible()
+  await page.keyboard.press('Alt+Shift+L')
+  await setWidth(page, 1100)
+  await page.waitForTimeout(600)
   const other = await context.newPage()
   await other.goto(a)
-  await expect.poll(() => widthOf(other)).toBe(1200)
+  await expect.poll(() => widthOf(other)).toBe(1100)
+  await expect(other.locator('.sidebar')).toBeHidden()
+  // Closed by the reader, it is closed. A document that has it open opens it again.
+  await page.keyboard.press('Alt+Shift+S')
+  await expect(sidebar).toBeHidden()
+  await page.reload()
+  await expect.poll(() => widthOf(page)).toBe(1100)
+  await expect(sidebar).toBeHidden()
+  await page.goto(b)
+  await expect(sidebar).toBeVisible()
+  // What is seen is what the others get.
+  await page.goto(a)
+  await expect(sidebar).toBeVisible()
+  await page.keyboard.press('Alt+Shift+L')
+  await page.locator('.look-share button').first().click()
+  await expect(other.locator('.sidebar')).toBeVisible()
+  await expect(sidebar).toBeVisible()
 })
 
 test('a button uses the layout for the folder, the tree or all projects', async ({
@@ -63,12 +81,14 @@ test('a button uses the layout for the folder, the tree or all projects', async 
   context,
   file,
 }) => {
+  test.slow()
   const root = await projects(file)
   const at = (name: string) => new URL(name, root).href
   /** Opens a document with a width and a theme of its own. */
   const openOwn = async (name: string) => {
     const other = await context.newPage()
     await other.goto(at(name))
+    await expect(other.locator('article')).toBeVisible()
     await other.keyboard.press('Alt+Shift+L')
     await setOwn(other)
     return other
@@ -87,6 +107,7 @@ test('a button uses the layout for the folder, the tree or all projects', async 
   }
   await page.bringToFront()
   await page.goto(at('one/docs/a.md'))
+  await expect(page.locator('article')).toBeVisible()
   await page.keyboard.press('Alt+Shift+L')
   const buttons = page.locator('.look-share button')
   await expect(buttons).toHaveCount(3)
@@ -219,7 +240,16 @@ test('the sidebar stays as wide as it is while the tab shows the same tree', asy
   const other = await context.newPage()
   await other.goto(at('one/docs/a.md'))
   await width(other, 316)
+  // Nor does an open sidebar stay open in another tree, where a document has it closed.
+  const third = await context.newPage()
+  await third.goto(at('two/c.md'))
+  await third.keyboard.press('Alt+Shift+S')
+  await expect(third.locator('.sidebar')).toBeHidden()
+  await third.waitForTimeout(600)
   await other.goto(at('two/c.md'))
+  await expect(other.locator('article')).toBeVisible()
+  await expect(other.locator('.sidebar')).toBeHidden()
+  await other.keyboard.press('Alt+Shift+S')
   await width(other, 300)
   await other.locator('.sidebar-grip').press('ArrowLeft')
   await width(other, 284)

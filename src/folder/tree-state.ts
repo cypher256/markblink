@@ -1,3 +1,6 @@
+import type { Settings } from '../settings'
+import type { FolderList } from './list'
+
 /** Kept for the tab, so that the tree looks the same after opening the next document. */
 export interface State {
   root?: string
@@ -6,45 +9,79 @@ export interface State {
   scroll: number
   /** The document that the reader has opened from what was found. */
   goal?: string
+  /** What the tree was drawn from, so that the next page has it at once. */
+  lists?: [folder: string, list: FolderList][]
+  /** The same for what was found. */
+  drawn?: string
 }
+
+/** Longer than this, lists take too long to keep. The tree then appears a moment later. */
+const LIMIT = 1_000_000
+
 const KEY = 'markblink-tree'
 
+/**
+ * Scripts of other local pages in the tab may write there, too. So take only what has the right
+ * type, and what is used as an address must be checked where it is used.
+ */
 export function readState(): State {
-  const first: State = { open: [], filter: '', scroll: 0 }
+  const state: State = { open: [], filter: '', scroll: 0 }
   try {
-    return { ...first, ...(JSON.parse(sessionStorage.getItem(KEY) ?? '{}') as Partial<State>) }
+    const saved = JSON.parse(sessionStorage.getItem(KEY) ?? '{}') as Partial<State>
+    for (const name of ['root', 'filter', 'goal', 'drawn'] as const)
+      if (typeof saved[name] === 'string') state[name] = saved[name]
+    if (typeof saved.scroll === 'number') state.scroll = saved.scroll
+    if (Array.isArray(saved.open)) state.open = saved.open.map(String)
+    if (Array.isArray(saved.lists)) state.lists = saved.lists
   } catch {
-    return first
+    // The tree starts anew.
   }
+  return state
 }
 
 export function writeState(state: State): void {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify(state))
+    let text = JSON.stringify(state)
+    if (text.length > LIMIT) {
+      delete state.lists
+      delete state.drawn
+      text = JSON.stringify(state)
+    }
+    sessionStorage.setItem(KEY, text)
   } catch {
     // The page may not store anything. The tree then starts anew.
   }
 }
 
 /** Whether the tree of the tab, which may start at any folder, has the document in it. */
-export const isInTree = (address: string, { root } = readState()): boolean =>
-  root !== undefined && address.startsWith(root)
+export const isInTree = (address: string, { root }: { root?: string } = readState()): boolean =>
+  root !== undefined && root.endsWith('/') && address.startsWith(root)
 
-const WIDTH = 'markblink-sidebar-width'
+const SIDEBAR = 'markblink-sidebar'
 
-/** The width of the sidebar stays as it is while the tab shows the same tree. */
-export function readTabWidth(address: string): number | undefined {
+/** What the sidebar of a tab was like, and the folder where that counts. */
+export interface TabSidebar {
+  width: number
+  open: boolean
+  place: string
+  /** What the page looked like, for the moment until the settings are read. */
+  settings: Settings
+}
+
+/** The sidebar stays as it is while the tab shows the same tree. */
+export function readTabSidebar(address: string): TabSidebar | undefined {
   try {
-    const [width, place] = JSON.parse(sessionStorage.getItem(WIDTH)!) as [number, string]
-    return address.startsWith(place) ? width : undefined
+    const saved = JSON.parse(sessionStorage.getItem(SIDEBAR)!) as TabSidebar
+    const isWhole = typeof saved.width === 'number' && typeof saved.open === 'boolean'
+    return isWhole && isInTree(address, { root: saved.place }) ? saved : undefined
   } catch {
     return undefined
   }
 }
 
-export function keepTabWidth(width: number, place: string): void {
+export function keepTabSidebar(sidebar: TabSidebar): void {
   try {
-    sessionStorage.setItem(WIDTH, JSON.stringify([width, place]))
+    sessionStorage.setItem(SIDEBAR, JSON.stringify(sidebar))
   } catch {
     // The page may not store anything. The next one then has the width of its project.
   }
