@@ -42,11 +42,13 @@ test('shows the project as a tree, and filters it', async ({ page, file }) => {
   await folder('empty').click()
   await expect(documents.filter({ hasText: 'a.txt' })).toBeHidden()
   await folder('api').click()
-  await expect(documents).toHaveCount(5)
+  // What a closed folder holds may still be there, out of sight.
+  const seen = documents.filter({ visible: true })
+  await expect(seen).toHaveText([/ド\.md$|ト\u3099\.md$/, 'guide.md', '2.md', '10.md', 'README.md'])
   await documents.filter({ hasText: '10.md' }).click()
   await expect(page.locator('h1')).toHaveText('Ten')
   // The folders stay as they were.
-  await expect(documents).toHaveCount(5)
+  await expect(seen).toHaveCount(5)
 
   const filter = tree.getByRole('searchbox')
   await filter.fill('GUIDE')
