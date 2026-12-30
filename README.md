@@ -10,7 +10,15 @@ Opens Markdown files in a blink. Your documents stay on your device.
 
 Markblink is a free, open source extension that shows Markdown files in Chrome, ready to read. It is for anyone who works with `.md` files: developers reading READMEs, teams sharing documentation, and people reading what an AI has written.
 
-> Markblink is in early development and is not in the Chrome Web Store yet. To try it now, [build it from source](#try-it).
+## Get started
+
+1. **[Add Markblink to Chrome](https://chromewebstore.google.com/detail/gedabfjogljejpplkeimpjnlmmdphkil)** from the Chrome Web Store.
+2. Press the button on the page that opens, and turn on “Allow access to file URLs”.
+3. Drag a Markdown file into Chrome.
+
+To see it in action, [watch the 18-second video](https://www.youtube.com/watch?v=vnXMf2l_zG8).
+
+> This page describes the latest source. Some of it, such as marks on what is new and search in the text of all documents, is not in version 0.1.0 in the store and will come with 1.0.0. To use it now, [build it from source](#build-it-from-source).
 
 ## Fast
 
@@ -79,7 +87,7 @@ Find in page, translate, the back button and links to headings work as on any pa
 | <kbd>Alt+Shift+U</kbd>  | <kbd>⌥⇧U</kbd> | Show the source                  |
 | <kbd>Alt+Shift+H</kbd>  | <kbd>⌥⇧H</kbd> | Save as HTML                     |
 
-## Try it
+## Build it from source
 
 You need Node.js 22.12 or later.
 

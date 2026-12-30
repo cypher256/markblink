@@ -26,11 +26,11 @@ A document can come from anyone. Its HTML goes through [DOMPurify](https://githu
 
 ## Deploy Markblink across your organization
 
-Administrators can use the [`ExtensionSettings`](https://support.google.com/chrome/a/answer/9867568) policy. The extension ID will be listed here once Markblink is in the Chrome Web Store.
+Administrators can use the [`ExtensionSettings`](https://support.google.com/chrome/a/answer/9867568) policy.
 
 ```json
 {
-  "<extension ID>": {
+  "gedabfjogljejpplkeimpjnlmmdphkil": {
     "installation_mode": "force_installed",
     "update_url": "https://clients2.google.com/service/update2/crx"
   }
@@ -43,10 +43,10 @@ To read local files, each user must turn on “Allow access to file URLs” once
 
 Releases are built by [a public workflow](.github/workflows/release.yml) from the source tagged with the same version. The same source is meant to produce exactly the same file on every computer, so you can verify a release in two ways.
 
-Build it yourself, with the Node.js version in `.node-version`, and compare the checksum with the one in the release:
+Replace `<version>` with the version of the release. Build it yourself, with the Node.js version in `.node-version`, and compare the checksum with the one in the release:
 
 ```sh
-git clone --branch v1.0.0 https://github.com/cypher256/markblink
+git clone --branch 'v<version>' https://github.com/cypher256/markblink
 cd markblink
 npm ci --ignore-scripts
 npm run package
@@ -55,7 +55,7 @@ npm run package
 Or ask GitHub where the file came from:
 
 ```sh
-gh attestation verify markblink-1.0.0.zip --repo cypher256/markblink
+gh attestation verify 'markblink-<version>.zip' --repo cypher256/markblink
 ```
 
 The Chrome Web Store adds its own signature (`_metadata`) to what it delivers. All other files are the same as in the release.
