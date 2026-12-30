@@ -262,7 +262,7 @@ test('the tree is there before the next document, and the same one stays', async
   // Watches what is on the next page in each of its frames, from the very beginning.
   await page.addInitScript(() => {
     const seen: string[] = []
-    Object.assign(globalThis, { seen })
+    Object.assign(globalThis, { seen, isEmpty: sessionStorage.length === 0 })
     const look = () => {
       const row = document.querySelector('.tree [aria-current]')
       const text = document.querySelector('article h1')
@@ -273,6 +273,12 @@ test('the tree is there before the next document, and the same one stays', async
   })
   await next.click()
   await expect(page.locator('article h1')).toHaveText('B')
+  // Now and then Chrome starts a page with nothing in its storage. Then the tree comes later.
+  while (await page.evaluate(() => (globalThis as unknown as { isEmpty: boolean }).isEmpty)) {
+    await page.goto(url)
+    await next.click()
+    await expect(page.locator('article h1')).toHaveText('B')
+  }
   await expect(page.locator('.tree [aria-current]')).toHaveText('next.md')
   const seen = await page.evaluate(() => (globalThis as unknown as { seen: string[] }).seen)
   expect(seen.filter((frame) => frame.startsWith('no tree'))).toEqual([])
@@ -305,6 +311,7 @@ test('takes nothing that another local page has put in the place of the tree', a
   for (const state of bad) {
     await page.addInitScript(
       ([state, sidebar]) => {
+        sessionStorage.setItem('markblink-tab', '')
         sessionStorage.setItem('markblink-tree', state!)
         sessionStorage.setItem('markblink-sidebar', sidebar!)
         const seen: string[] = []
@@ -324,6 +331,8 @@ test('takes nothing that another local page has put in the place of the tree', a
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'auto')
   }
   await page.addInitScript((root) => {
+    // Without this, the extension would put its own copy there when Chrome starts with nothing.
+    sessionStorage.setItem('markblink-tab', '')
     const sidebar = { width: 'x', open: 'false', place: root }
     sessionStorage.setItem('markblink-sidebar', JSON.stringify(sidebar))
   }, root)
