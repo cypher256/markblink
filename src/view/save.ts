@@ -11,13 +11,16 @@ import { isSandboxed } from './location'
  */
 export async function savePage(article: HTMLElement): Promise<boolean> {
   const copy = article.cloneNode(true) as HTMLElement
+  // A copy that is not on the page does not know which of its files a picture shows.
+  const shown = [...article.querySelectorAll('img')].map(({ currentSrc, src }) => currentSrc || src)
+  const images = [...copy.querySelectorAll('img')]
   delete copy.dataset.title
   for (const element of copy.querySelectorAll('.ui')) element.remove()
   for (const name of [MARK, GONE])
     for (const element of copy.querySelectorAll(`[${name}]`)) element.removeAttribute(name)
   for (const opener of copy.querySelectorAll('.image-button'))
     opener.replaceWith(...opener.childNodes)
-  await Promise.all([...copy.querySelectorAll('img')].map(keepPicture))
+  await Promise.all(images.map((image, i) => keepPicture(image, shown[i]!)))
 
   const page = document.implementation.createHTMLDocument(document.title)
   const { lang } = document.documentElement
@@ -46,12 +49,14 @@ export async function savePage(article: HTMLElement): Promise<boolean> {
 }
 
 /** Puts a local picture into the file, and gives one from the web its full address. */
-async function keepPicture(image: HTMLImageElement): Promise<void> {
+async function keepPicture(image: HTMLImageElement, url: string): Promise<void> {
   image.removeAttribute('srcset')
-  const url = image.src
   if (!url) return
   const data = url.startsWith('file:') ? await request('picture', { url }) : null
   // Without the picture, keep what the document says rather than the reader's own folders.
-  if (data) image.src = data
-  else if (!url.startsWith('file:')) image.src = url
+  if (data) {
+    image.src = data
+    // The others may be local files, which are not there for somebody else.
+    for (const source of image.closest('picture')?.querySelectorAll('source') ?? []) source.remove()
+  } else if (!url.startsWith('file:')) image.src = url
 }

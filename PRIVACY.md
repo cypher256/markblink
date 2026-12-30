@@ -12,7 +12,7 @@ Markblink shows Markdown documents on your device. **It never sends your documen
 - The names of files and folders around a local document, when you open the folder tree in the sidebar, change the width of the sidebar, or use your settings for the whole tree. To find your project, Markblink looks in the document’s folder and up to eight folders above it. It also reads the folders you open in the tree. While the tree is visible, Markblink rereads the list of files and their modification times in every folder of the tree about every 10 seconds, so that it can show what has changed. When you type in the search field, or open the list of links to a document, it looks through the folders inside the one at the top of the tree.
 - The text of the Markdown files in those folders, when you type in the search field, and for as long as you keep the list of links to a document open. Markblink keeps this text only in memory, so that the next search is fast, and never saves it. The browser clears this text from memory when Markblink has been idle for a while.
 - Other files in the tree, such as images and code, when you open them there. A web page (HTML file) runs in a frame just as it does when the browser opens it, so it may load things from the web.
-- Local images in a document, when you save it as HTML.
+- Local images in a document, to show them again when they change, and when you save the document as HTML.
 
 ## What it stores
 
@@ -52,7 +52,7 @@ Markblink は、Markdown の文書を端末の中で表示します。**文書�
 - サイドバーでフォルダのツリーを開くと、フォルダの中のファイルとフォルダの名前を読みます。サイドバーの幅を変えたときと、設定をツリー全体に使うときは、プロジェクトのフォルダを探します。プロジェクトのフォルダを探すときは、文書のあるフォルダと、その上の最大8つのフォルダの一覧を読みます。ツリーで開いたフォルダの一覧も読みます。ツリーを表示している間は、変わったファイルが分かるように、約10秒おきに、ツリーの下の階層まで、ファイルの一覧と更新時刻を読み直します。検索の文字を入力したときと、「この文書へのリンク」の一覧を開いているときは、ツリーの一番上に表示しているフォルダの中を、下の階層まで調べます。
 - 検索の文字を入力したときと、「この文書へのリンク」の一覧を開いているときは、そのフォルダの中にある Markdown ファイルの本文も読みます。そのために読み込んだ本文は、次の検索を速くするためにメモリにだけ置き、保存しません。Markblink をしばらく使わないでいると、ブラウザーがメモリから消します。
 - ツリーで画像やコードなどのファイルを開くと、そのファイルを読みます。Web ページ（HTML ファイル）は、ブラウザーで直接開いたときと同じように動くので、Web から何かを読み込むことがあります。
-- HTML で保存するときに、文書の中のローカルの画像を読みます。
+- 文書の中のローカルの画像を、変わったときに表示し直すためと、HTML で保存するために読みます。
 
 ## 保存する情報
 

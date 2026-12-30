@@ -72,7 +72,7 @@ The marks go away on their own once you have seen all of them and open another d
 
 ## Always up to date
 
-Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page follows in about a second. You never have to reload.
+Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page follows in about a second. Images that are added later or drawn again show up, too. You never have to reload.
 
 - **See what changed.** A line marks each new paragraph, list item and table row, and buttons at the top take you from one change to the next.
 - **See what changed while you were away.** Reload a file, or close it and open it again: the parts that are new since you last read it are marked, and you see when that was.

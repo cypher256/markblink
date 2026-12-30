@@ -10,7 +10,8 @@ export const zoom: Feature = {
   enhance(blocks) {
     for (const image of findAll<HTMLImageElement>(blocks, 'img')) {
       if (image.closest('a, button')) continue
-      if (image.complete) addImage(image)
+      if (image.complete && image.naturalWidth > 0) addImage(image)
+      // One that is missing may come later.
       else image.addEventListener('load', () => addImage(image), { once: true })
     }
   },
@@ -21,10 +22,13 @@ function addImage(image: HTMLImageElement): void {
   const opener = document.createElement('button')
   opener.type = 'button'
   opener.className = 'image-button'
-  image.replaceWith(opener)
-  opener.append(image)
+  // A picture has one image for each theme, and chooses only among its own children.
+  const picture = image.closest('picture') ?? image
+  picture.replaceWith(opener)
+  opener.append(picture)
   opener.addEventListener('click', () => {
     const large = image.cloneNode() as HTMLImageElement
+    large.src = image.currentSrc
     large.removeAttribute('width')
     large.removeAttribute('height')
     large.removeAttribute('style')

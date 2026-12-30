@@ -22,6 +22,7 @@ import { isPressed } from './keys'
 import { LayoutKeeper } from './layout-keeper'
 import { LookPanel } from './look-panel'
 import { showNotice } from './notice'
+import { Pictures } from './pictures'
 import { returnToPlace, scrollUntilThere } from './place'
 import { savePage } from './save'
 import { readSaved, type Saved, savedOf, watchSaved } from './saved'
@@ -46,6 +47,7 @@ export class DocumentView {
   /** Where the reader was in the document when another file took its place. */
   #top = 0
   readonly #blocks = new BlockList(this.article)
+  readonly #pictures = new Pictures(this.article)
   readonly #sidebar: Sidebar
   readonly #found = new FoundText(this.article)
   readonly #enhancer = new Enhancer(this.article, (blocks) => this.#found.mark(blocks))
@@ -233,6 +235,7 @@ export class DocumentView {
   look(modified: string | null, isSame: boolean): void {
     this.#changes.date(modified)
     if (isSame) this.#changes.pause()
+    void this.#pictures.look()
   }
 
   async #update(text: string, started?: () => void): Promise<Update | void> {
