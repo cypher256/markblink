@@ -105,7 +105,7 @@ npm run build
 
 ## 作者
 
-[Shinji Kashihara](https://github.com/cypher256)。Eclipse を日本語化する [Pleiades](https://willbrains.jp/) の作者です。
+[Shinji Kashihara](https://github.com/cypher256)。Eclipse を日本語化する [Pleiades](https://willbrains.jp/) と、AI に開発を任せるための方法論 [3R Harness](https://github.com/cypher256/3r-harness/blob/main/docs/ja/README.md) の作者です。
 
 ## ライセンス
 

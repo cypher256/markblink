@@ -105,7 +105,7 @@ Please [open an issue](https://github.com/cypher256/markblink/issues) to share a
 
 ## Author
 
-[Shinji Kashihara](https://github.com/cypher256), who also makes [Pleiades](https://willbrains.jp/), the Japanese localization of Eclipse.
+[Shinji Kashihara](https://github.com/cypher256), who also makes [Pleiades](https://willbrains.jp/), the Japanese localization of Eclipse, and [3R Harness](https://github.com/cypher256/3r-harness), a methodology for handing over development to AI.
 
 ## License
 
