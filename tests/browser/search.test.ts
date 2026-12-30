@@ -1,0 +1,164 @@
+import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { Page } from '@playwright/test'
+import { expect, test } from './extension'
+
+test.use({ viewport: { width: 1300, height: 800 } })
+
+const filler = 'Text.\n\n'.repeat(200)
+const write = async (root: URL, files: Record<string, string>) => {
+  for (const [name, content] of Object.entries(files)) {
+    const path = fileURLToPath(new URL(encodeURI(name), root))
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, content)
+  }
+}
+const tree = (page: Page) => page.locator('.tree')
+const names = (page: Page) => tree(page).locator('li > a')
+const hits = (page: Page) => tree(page).locator('.hits a')
+const field = (page: Page) => tree(page).getByRole('searchbox')
+/** Opens a document, and the search as soon as it is there. */
+const search = async (page: Page, url: string) => {
+  await page.goto(url)
+  await expect(page.locator('article > .part').first()).toBeVisible()
+  await page.keyboard.press('Alt+Shift+F')
+}
+/** What is colored as the place that the reader came for. */
+const here = (page: Page) =>
+  page.evaluate(() => {
+    const [range] = [...(CSS as any).highlights.get('markblink-here')] as Range[]
+    if (!range) return null
+    const { top } = range.getBoundingClientRect()
+    return { text: range.toString(), isOnScreen: top > 0 && top < innerHeight }
+  })
+
+test('searches the text of all documents, and opens the place', async ({ page, file }) => {
+  const root = new URL('.', await file('README.md', '# Read me\n\nNothing here.\n'))
+  await write(root, {
+    '.git/HEAD': '',
+    'docs/guide.md': `# Guide\n\n${filler}The **Needle** is [here](x.md).\n\n${filler}`,
+    'docs/deep/code.md': `# Code\n\n${filler}\`\`\`js\nconst needle = 1\n\`\`\`\n\n${filler}`,
+    'needle.md': '# Only the name\n',
+    'node_modules/x/a.md': 'needle\n',
+    'notes.txt': 'needle\n',
+  })
+  await page.bringToFront()
+  await search(page, new URL('README.md', root).href)
+  await expect(field(page)).toBeFocused()
+  await page.keyboard.type('needle')
+  await expect(names(page)).toHaveText(['code.md', 'guide.md', 'needle.md'])
+  await expect(tree(page).locator('summary')).toHaveText(['docs', 'deep'])
+  await expect(hits(page)).toHaveText(['const needle = 1', 'The **Needle** is [here](x.md).'])
+  await expect(hits(page).locator('mark')).toHaveText(['needle', 'Needle'])
+
+  await hits(page).nth(1).click()
+  await expect(page.locator('h1')).toContainText('Guide')
+  await expect.poll(() => here(page)).toEqual({ text: 'Needle', isOnScreen: true })
+  // The search goes on.
+  await expect(field(page)).toHaveValue('needle')
+  await expect(names(page)).toHaveCount(3)
+
+  // Colors for code come later, and must not take this one away.
+  await hits(page).first().click()
+  await expect(page.locator('h1')).toContainText('Code')
+  await expect(page.locator('.hljs-keyword')).toBeVisible()
+  await expect.poll(() => here(page)).toEqual({ text: 'needle', isOnScreen: true })
+
+  await field(page).fill('')
+  await expect.poll(() => here(page)).toBeNull()
+  await expect(names(page).first()).toHaveText('code.md')
+})
+
+test('goes to a place in the document that is open', async ({ page, file }) => {
+  const url = await file(
+    'a.md',
+    `---\nkey: hidden\n---\n\n# A\n\n${filler}first\n\n${filler}last\n`,
+  )
+  await write(new URL('.', url), { '.git/HEAD': '' })
+  await search(page, url)
+  await field(page).fill('last')
+  await page.evaluate(() => ((globalThis as any).same = true))
+  await hits(page).click()
+  await expect.poll(() => here(page)).toEqual({ text: 'last', isOnScreen: true })
+
+  // Also from the source, and into what is folded.
+  await page.keyboard.press('Alt+Shift+U')
+  await field(page).fill('hidden')
+  await hits(page).click()
+  await expect.poll(() => here(page)).toEqual({ text: 'hidden', isOnScreen: true })
+  await expect(page.locator('article')).toBeVisible()
+  expect(await page.evaluate(() => (globalThis as any).same)).toBe(true)
+})
+
+test('puts folders with nothing else in them on one row', async ({ page, file }) => {
+  const url = await file('a.md', '# A\n')
+  await write(new URL('.', url), {
+    '.git/HEAD': '',
+    'x/y z/1/a.md': 'word\n',
+    'x/y z/2/b.md': 'word\n',
+    'w/c.md': 'word\n',
+  })
+  await search(page, url)
+  await field(page).fill('word')
+  await expect(tree(page).locator('summary')).toHaveText(['w', 'x/y z', '1', '2'])
+  await expect(names(page)).toHaveText(['c.md', 'a.md', 'b.md'])
+})
+
+test('searches for what is selected', async ({ page, file }) => {
+  const url = await file('a.md', '# A\n\nselected\n')
+  await write(new URL('.', url), { '.git/HEAD': '', 'b.md': 'also selected\n' })
+  await page.goto(url)
+  await page.locator('article p').dblclick()
+  await page.keyboard.press('Alt+Shift+F')
+  await expect(field(page)).toHaveValue('selected')
+  await expect(hits(page)).toHaveText(['selected', 'also selected'])
+})
+
+test('finds what has changed since the last search', async ({ page, file }) => {
+  test.slow()
+  const url = await file('a.md', '# A\n')
+  const root = new URL('.', url)
+  await write(root, { '.git/HEAD': '', 'b.md': 'old word\n', 'c.md': 'old word\n' })
+  await search(page, url)
+  await field(page).fill('word')
+  await expect(names(page)).toHaveText(['b.md', 'c.md'])
+
+  await write(root, { 'b.md': 'new\n', 'd.md': 'new word\n' })
+  await rm(fileURLToPath(new URL('c.md', root)))
+  // Without touching anything.
+  await expect(names(page)).toHaveText(['d.md'], { timeout: 45_000 })
+  await write(root, { 'f.md': 'word\n' })
+  await page.locator('h1').click()
+  await field(page).focus()
+  await expect(names(page)).toHaveText(['d.md', 'f.md'])
+})
+
+test('shows a part when a word is everywhere', async ({ page, file }) => {
+  const url = await file('a.md', '# A\n')
+  const files = Array.from({ length: 320 }, (_, i) => [`${i}.md`, 'word\n'.repeat(9)])
+  await write(new URL('.', url), { '.git/HEAD': '', ...Object.fromEntries(files) })
+  await search(page, url)
+  await field(page).fill('word')
+  await expect(tree(page).getByRole('status')).toContainText('320')
+  await expect(names(page)).toHaveCount(300)
+  await expect(tree(page).locator('.hits').first().locator('a')).toHaveCount(5)
+  await expect(tree(page).locator('.hits p').first()).toContainText('4')
+})
+
+test('reads the tree again when the reader comes back to the tab', async ({
+  page,
+  context,
+  file,
+}) => {
+  const url = await file('a.md', '# A\n')
+  await write(new URL('.', url), { '.git/HEAD': '' })
+  await page.goto(url)
+  await page.locator('.sidebar-tabs button').nth(1).click()
+  await expect(names(page)).toHaveText(['a.md'])
+  await write(new URL('.', url), { 'b.md': '# B\n' })
+  const other = await context.newPage()
+  await other.bringToFront()
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(names(page)).toHaveText(['a.md', 'b.md'])
+})

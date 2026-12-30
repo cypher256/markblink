@@ -47,9 +47,28 @@ async function makeProject(language, name) {
   return join(project, 'docs', name)
 }
 
-for (const [language, name] of [
-  ['en', 'plan.md'],
-  ['ja', '計画.md'],
+for (const [language, name, word, edits] of [
+  [
+    'en',
+    'plan.md',
+    'help',
+    [
+      [
+        '- [ ] Translate the help pages',
+        '- [x] Translate the help pages\n- [ ] Send the invitations',
+      ],
+      ['|    3 |', '|    1 |'],
+    ],
+  ],
+  [
+    'ja',
+    '計画.md',
+    'ヘルプ',
+    [
+      ['- [ ] ヘルプを書く', '- [x] ヘルプを書く\n- [ ] 招待状を送る'],
+      ['|    3 |', '|    1 |'],
+    ],
+  ],
 ]) {
   const extension = await inLanguage(language)
   const context = await chromium.launchPersistentContext(await temporary(), {
@@ -63,7 +82,8 @@ for (const [language, name] of [
     ],
   })
   const page = await context.newPage()
-  const url = pathToFileURL(await makeProject(language, name)).href
+  const path = await makeProject(language, name)
+  const url = pathToFileURL(path).href
   const shoot = async (number) => {
     await page.waitForTimeout(500)
     await page.screenshot({ path: `store/images/${language}-${number}.png` })
@@ -107,7 +127,15 @@ for (const [language, name] of [
   await shoot(4)
 
   await open('light')
-  await page.keyboard.press('Alt+Shift+U')
+  await page.keyboard.press('Alt+Shift+F')
+  await page.locator('.tree input').fill(word)
+  await page.locator('.hits').first().waitFor()
+  let text = await readFile(path, 'utf8')
+  for (const [before, after] of edits) text = text.replace(before, after)
+  await writeFile(path, text)
+  await page.locator('tr[data-markblink-new]').waitFor()
+  // The results follow the file a moment later.
+  await page.waitForTimeout(12_000)
   await shoot(5)
   await context.close()
 }

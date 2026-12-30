@@ -3,7 +3,9 @@ import { forgetOldLayouts } from '../layout'
 import type { RequestMessage } from '../messages'
 import { readRecent, rememberOpened } from '../recent/store'
 import { readFile, readFolder, readModified, readPicture } from '../source/file'
+import { SEARCH } from '../folder/search'
 import { answerSaved, isSaved, saveFile } from './save'
+import { answerSearch } from './search'
 import { syncSites } from './sites'
 import { readStyles } from './styles'
 import { loadPartInto, openViewer } from './viewer'
@@ -52,6 +54,10 @@ chrome.runtime.onMessage.addListener((message: RequestMessage, sender, sendRespo
     sendResponse(null)
   })
   return true
+})
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name === SEARCH) answerSearch(port)
 })
 
 addEventListener('fetch', (event) => {

@@ -2,14 +2,15 @@
 
 [日本語](#プライバシーポリシー)
 
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
 Markblink shows Markdown documents on your device. **It never sends your documents, or anything about you, to us or anyone else.** It has no server, needs no account, and does not track how you use it. What it keeps is listed below: it stays on your device, except for settings that Chrome syncs for you.
 
 ## What it reads
 
 - The documents you open, to show them. It can read local files only if you turn on “Allow access to file URLs”, and web pages only if you allow the site or press the toolbar button on the page.
-- The names of files and folders around a local document, when you open the folder tree in the sidebar. To find your project, Markblink looks in the document’s folder and up to eight folders above it. It also reads the folders you open in the tree. When you type in the filter, it looks through the folders inside the one at the top of the tree.
+- The names of files and folders around a local document, when you open the folder tree in the sidebar. To find your project, Markblink looks in the document’s folder and up to eight folders above it. It also reads the folders you open in the tree. When you type in the search field, it looks through the folders inside the one at the top of the tree.
+- The text of the Markdown files in those folders, when you type in the search field. Markblink keeps this text only in memory, so that the next search is fast, and never saves it. Chrome clears it when Markblink has had nothing to do for a while.
 - Local images in a document, when you save it as HTML.
 
 ## What it stores
@@ -38,14 +39,15 @@ Questions? [Open an issue](https://github.com/cypher256/markblink/issues).
 
 # プライバシーポリシー
 
-最終更新: 2026年12月29日
+最終更新: 2026年12月30日
 
 Markblink は、Markdown の文書を端末の中で表示します。**文書の内容も、使う人の情報も、開発者やほかの誰かに送ることはありません。** サーバーもアカウントもなく、使い方の計測もしません。保存する情報は下の表のとおりで、Chrome が同期する設定を除いて、端末の外に出ません。
 
 ## 読み取る情報
 
 - 表示するために、開いた文書を読みます。ローカルのファイルは、「ファイルの URL へのアクセスを許可する」をオンにしたときだけ読みます。Web のページは、そのサイトを許可したときか、ツールバーのボタンを押したときだけ読みます。
-- サイドバーでフォルダのツリーを開くと、フォルダの中のファイルとフォルダの名前を読みます。プロジェクトのフォルダを探すときは、文書のあるフォルダと、その上の最大8つのフォルダの一覧を読みます。ツリーで開いたフォルダの一覧も読みます。絞り込みの文字を入力したときは、ツリーの一番上に表示しているフォルダの中を、下の階層まで調べます。
+- サイドバーでフォルダのツリーを開くと、フォルダの中のファイルとフォルダの名前を読みます。プロジェクトのフォルダを探すときは、文書のあるフォルダと、その上の最大8つのフォルダの一覧を読みます。ツリーで開いたフォルダの一覧も読みます。検索の文字を入力したときは、ツリーの一番上に表示しているフォルダの中を、下の階層まで調べます。
+- 検索の文字を入力したときは、そのフォルダの中にある Markdown ファイルの本文も読みます。読んだ本文は、次の検索を速くするためにメモリにだけ置き、保存しません。Markblink がしばらく動いていないと、Chrome が消します。
 - HTML で保存するときに、文書の中のローカルの画像を読みます。
 
 ## 保存する情報

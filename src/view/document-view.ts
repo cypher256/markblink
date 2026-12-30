@@ -11,9 +11,12 @@ import { decode } from './decode'
 import { Enhancer, nextFrame } from './enhancer'
 import { buildFrontMatter } from './front-matter'
 import { applyCss, applyLook } from './look'
+import { FoundText } from './found-text'
+import type { Goal } from './goal'
 import { LayoutKeeper } from './layout-keeper'
 import { LookPanel } from './look-panel'
 import { showNotice } from './notice'
+import { scrollUntilThere } from './place'
 import { savePage } from './save'
 import { readSaved, type Saved, watchSaved } from './saved'
 import { createGrip } from './sidebar/grip'
@@ -35,19 +38,29 @@ export class DocumentView {
   readonly #blocks = new BlockList(this.article)
   readonly #changes = new Changes(this.article)
   readonly #sidebar: Sidebar
-  readonly #enhancer = new Enhancer(this.article)
+  readonly #found = new FoundText(this.article)
+  readonly #enhancer = new Enhancer(this.article, (blocks) => this.#found.mark(blocks))
   #text = ''
   #turn = 0
   #follows = 0
   readonly #layout: LayoutKeeper
   readonly #grip: ReturnType<typeof createGrip>
   readonly #panel: LookPanel
-  readonly #toolbar = new Toolbar([
-    { icon: 'sidebar', label: 'sidebar', key: 'S', side: 'start', run: () => this.#openSidebar() },
-    { icon: 'look', label: 'look', key: 'L', side: 'end', run: () => this.#openLook() },
-    { icon: 'source', label: 'source', key: 'U', side: 'end', run: () => this.#showSource() },
-    { icon: 'save', label: 'save', key: 'H', side: 'end', run: () => this.#save() },
-  ])
+  readonly #toolbar = new Toolbar(
+    [
+      {
+        icon: 'sidebar',
+        label: 'sidebar',
+        key: 'S',
+        side: 'start',
+        run: () => this.#openSidebar(),
+      },
+      { icon: 'look', label: 'look', key: 'L', side: 'end', run: () => this.#openLook() },
+      { icon: 'source', label: 'source', key: 'U', side: 'end', run: () => this.#showSource() },
+      { icon: 'save', label: 'save', key: 'H', side: 'end', run: () => this.#save() },
+    ],
+    [{ key: 'F', run: () => this.#search() }],
+  )
 
   constructor({ settings, css, found }: Saved) {
     const look = { ...settings, ...found.layout }
@@ -56,7 +69,12 @@ export class DocumentView {
     if (css) applyCss(css)
     this.article.className = 'markblink'
     this.#panel = new LookPanel(look, css, this.#layout, () => this.#openLook())
-    this.#sidebar = new Sidebar(this.article, settings.tab, (tab) => void saveSettings({ tab }))
+    this.#sidebar = new Sidebar(
+      this.article,
+      settings.tab,
+      (tab) => void saveSettings({ tab }),
+      (goal) => (goal ? void this.reach(goal) : this.#found.clear()),
+    )
     this.#sidebar.element.addEventListener('click', ({ target }) => {
       const inPage = target instanceof HTMLAnchorElement && target.hash
       if (inPage && !wide.matches) this.#openSidebar(false)
@@ -78,6 +96,29 @@ export class DocumentView {
    */
   async open(text: string, started?: () => void): Promise<void> {
     await this.#update(text, started)
+  }
+
+  /** Goes to what a search has found. */
+  async reach(goal: Goal): Promise<void> {
+    if (this.article.hidden) this.#showSource()
+    if (!wide.matches) this.#openSidebar(false)
+    const block = this.#found.show(goal, this.#text)
+    if (!block) return
+    for (const details of [block, ...block.querySelectorAll('details')]) {
+      if (details instanceof HTMLDetailsElement) details.open = true
+    }
+    await scrollUntilThere(block, innerHeight / 3)
+    // Colors for code put new letters on the page, so the word is found after that.
+    await this.#enhancer.hurry(block)
+    await scrollUntilThere(this.#found, innerHeight / 3)
+  }
+
+  /** Searches the folder for what the reader has selected, or lets them type. */
+  #search(): void {
+    if (location.protocol !== 'file:') return
+    const selected = getSelection()?.toString().trim().split('\n', 1)[0] ?? ''
+    if (!root.hasAttribute('data-sidebar')) this.#openSidebar(true)
+    this.#sidebar.search(selected.slice(0, 100))
   }
 
   /** Shows the text after the file has changed, and marks what is new in it. */

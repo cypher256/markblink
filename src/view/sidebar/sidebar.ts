@@ -2,6 +2,7 @@ import { FolderTree } from '../../folder/tree'
 import { request } from '../../messages'
 import { showRecent } from '../../recent/list'
 import type { SidebarTab } from '../../settings'
+import type { Goal } from '../goal'
 import { isSandboxed } from '../location'
 import { Outline } from './outline'
 
@@ -28,13 +29,20 @@ const TABS: SidebarTab[] = isLocal ? ['outline', 'folder', 'recent'] : ['outline
 export class Sidebar {
   readonly element = document.createElement('nav')
   readonly #panel = document.createElement('div')
-  readonly #tree = new FolderTree()
+  readonly #tree: FolderTree
   readonly #recent = document.createElement('div')
   readonly #outline: Outline
   readonly #buttons = new Map<SidebarTab, HTMLButtonElement>()
   #tab: SidebarTab
 
-  constructor(article: HTMLElement, tab: SidebarTab, chosen: (tab: SidebarTab) => void) {
+  constructor(
+    article: HTMLElement,
+    tab: SidebarTab,
+    private readonly chosen: (tab: SidebarTab) => void,
+    /** Goes to a place in this document, or ends the search when there is none. */
+    reach: (goal: Goal | null) => void,
+  ) {
+    this.#tree = new FolderTree(reach)
     this.#outline = new Outline(article)
     this.#tab = TABS.includes(tab) ? tab : 'outline'
     this.element.className = 'sidebar ui'
@@ -48,11 +56,7 @@ export class Sidebar {
       button.type = 'button'
       button.className = 'text-button'
       button.textContent = chrome.i18n.getMessage(`tab_${name}`)
-      button.addEventListener('click', () => {
-        this.#tab = name
-        this.show()
-        chosen(name)
-      })
+      button.addEventListener('click', () => this.#choose(name))
       this.#buttons.set(name, button)
       tabs.append(button)
     }
@@ -60,6 +64,19 @@ export class Sidebar {
     brand.className = 'brand'
     brand.append(buildStoreLink())
     this.element.append(brand, tabs, this.#panel)
+  }
+
+  /** Searches the folder, or lets the reader type when there is nothing to search for yet. */
+  search(text: string): void {
+    if (text) this.#tree.search(text)
+    if (this.#tab !== 'folder') this.#choose('folder')
+    this.#tree.focus()
+  }
+
+  #choose(tab: SidebarTab): void {
+    this.#tab = tab
+    this.show()
+    this.chosen(tab)
   }
 
   updateOutline(): void {

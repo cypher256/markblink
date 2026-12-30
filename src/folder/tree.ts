@@ -1,17 +1,28 @@
 import { request } from '../messages'
-import { decode } from '../view/decode'
 import { stepsTo } from '../view/location'
-import { arrangeFolder, type FolderList, parseFolder } from './list'
+import { decode } from '../view/decode'
+import { type Goal, leaveGoal } from '../view/goal'
+import { arrangeFolder, compare, type FolderList, parseFolder } from './list'
 import { chooseRoot } from './root'
+import {
+  type Found,
+  type Hit,
+  type Query,
+  type Results,
+  SEARCH,
+  wordsNotIn,
+  wordsOf,
+} from './search'
 
-const text = (name: string, value?: string) => chrome.i18n.getMessage(name, value)
+const text = (name: string, value?: string | string[]) => chrome.i18n.getMessage(name, value)
 
 /** How far up to look for the folder of a project: the folder of the document and eight above. */
 const LEVELS = 9
-/** The filter looks into at most this many folders. */
-const FOLDERS = 1500
-const AT_ONCE = 8
-const SKIPPED = /\/(?:node_modules|bower_components|__pycache__)\/$/
+
+/** How long to wait before looking for changed files again, in milliseconds, at the least. */
+const PAUSE = 10_000
+/** Looking takes seconds in a very large folder, so rest so many times longer than that. */
+const REST = 100
 
 /** Kept for the tab, so that the tree looks the same after opening the next document. */
 interface State {
@@ -19,6 +30,8 @@ interface State {
   open: string[]
   filter: string
   scroll: number
+  /** The document that the reader has opened from what was found. */
+  goal?: string
 }
 const KEY = 'markblink-tree'
 
@@ -34,19 +47,40 @@ export class FolderTree {
   readonly #state = readState()
   #turn = 0
   #searches = 0
+  #port: chrome.runtime.Port | undefined
+  /** Draws the answer to the last query. */
+  #answer: ((results: Results) => void) | undefined
+  /** What was found and is on the page. */
+  #drawn = ''
+  #timer = 0
 
-  constructor() {
+  constructor(private readonly reach: (goal: Goal | null) => void) {
     this.element.className = 'tree'
     this.#head.className = 'tree-head'
     this.#filter.type = 'search'
     this.#filter.placeholder = text('treeFilter')
     this.#filter.setAttribute('aria-label', text('treeFilter'))
     if (this.#isElsewhere()) this.#state.filter = ''
+    delete this.#state.goal
     this.#filter.value = this.#state.filter
     this.#filter.addEventListener('input', () => {
       this.#state.filter = this.#filter.value
       // Before the top is known, the filter waits for it.
       if (this.#state.root) void this.#draw()
+      if (this.#filter.value.trim()) return
+      this.reach(null)
+      this.#port?.disconnect()
+      this.#port = undefined
+    })
+    // The reader comes back to search, and the files may have changed.
+    this.#filter.addEventListener('focus', () => {
+      if (this.#answer) this.#lookAgain()
+    })
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || !this.element.isConnected || !this.#state.root) return
+      this.#folders.clear()
+      if (this.#answer) this.#lookAgain()
+      else void this.#draw()
     })
     this.#status.setAttribute('role', 'status')
     this.element.append(this.#head, this.#filter, this.#status, this.#list)
@@ -63,10 +97,22 @@ export class FolderTree {
   #isElsewhere(): boolean {
     const { root, filter } = this.#state
     const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
-    if (navigation!.type !== 'navigate') return false
+    if (navigation!.type !== 'navigate' || this.#state.goal === this.#current) return false
     return (
-      !root || !this.#current.startsWith(root) || !isFound(this.#current, root, wordsOf(filter))
+      !root ||
+      !this.#current.startsWith(root) ||
+      wordsNotIn(this.#current, root, wordsOf(filter)).length > 0
     )
+  }
+
+  search(text: string): void {
+    this.#filter.value = this.#state.filter = text
+    if (this.element.isConnected && this.#state.root) void this.#draw(true)
+  }
+
+  focus(): void {
+    this.#filter.focus()
+    this.#filter.select()
   }
 
   /** Reads the folders again, because they change on their own. */
@@ -80,7 +126,7 @@ export class FolderTree {
       this.#state.root = found
       this.#state.scroll = 0
     }
-    await this.#draw()
+    await this.#draw(true)
     this.element.parentElement?.scrollTo(0, this.#state.scroll)
     const current = this.#list.querySelector('[aria-current]')
     const panel = this.element.parentElement
@@ -102,12 +148,15 @@ export class FolderTree {
     return list
   }
 
-  async #draw(): Promise<void> {
+  async #draw(again = false): Promise<void> {
+    clearTimeout(this.#timer)
     const turn = ++this.#turn
     const root = this.#state.root!
     this.#drawHead(root)
     const words = wordsOf(this.#filter.value)
-    if (words.length > 0) return this.#search(root, words, turn)
+    if (words.length > 0) return this.#find({ id: turn, root, words, again })
+    this.#answer = undefined
+    this.#drawn = ''
     const list = await this.#buildFolder(root)
     if (turn !== this.#turn) return
     this.#status.textContent = ''
@@ -207,91 +256,170 @@ export class FolderTree {
     return row
   }
 
-  /** Looks into all folders, also closed ones, and shows what it has found so far. */
-  async #search(root: string, words: string[], turn: number): Promise<void> {
-    const found = new Map<string, FolderList>()
-    const waiting = [root]
-    let count = 0
-    let shown = 0
-    const show = (done: boolean) => {
-      shown = performance.now()
-      const list = this.#buildFound(root, root, words, found)
-      this.#status.textContent = !done
-        ? text('treeSearching')
-        : waiting.length > 0
-          ? text('treeLimit', String(count))
-          : list
-            ? ''
-            : text('treeNothing')
-      this.#list.replaceChildren(...(list ? [list] : []))
-    }
-    // Several at once, and one that is slow to answer must not hold up the others.
-    const reading = new Set<Promise<void>>()
-    while (reading.size > 0 || (waiting.length > 0 && count < FOLDERS)) {
-      while (reading.size < AT_ONCE && waiting.length > 0 && count < FOLDERS) {
-        const folder = waiting.shift()!
-        count++
-        const task: Promise<void> = this.#read(folder).then((list) => {
-          reading.delete(task)
-          if (!list) return
-          found.set(folder, list)
-          waiting.push(
-            ...list.folders.map(({ href }) => href).filter((href) => !SKIPPED.test(href)),
-          )
-        })
-        reading.add(task)
-      }
-      await Promise.race([...reading, new Promise((resolve) => setTimeout(resolve, 200))])
-      if (turn !== this.#turn) return
-      if (performance.now() - shown > 200) show(false)
-    }
-    show(true)
+  /** Follows the files while their contents are shown, without a word when nothing has changed. */
+  #lookAgain(): void {
+    clearTimeout(this.#timer)
+    // The next time the reader sees the tree, it looks again anyway.
+    if (document.hidden || !this.element.isConnected) return
+    const words = wordsOf(this.#filter.value)
+    if (words.length === 0) return
+    void this.#find({ id: ++this.#turn, root: this.#state.root!, words, again: true }, true)
   }
 
-  #buildFound(
-    root: string,
-    folder: string,
-    words: string[],
-    found: Map<string, FolderList>,
-  ): HTMLElement | null {
-    const content = found.get(folder)
-    if (!content) return null
-    const rows: HTMLElement[] = content.folders.flatMap(({ name, href }) => {
-      const inside = this.#buildFound(root, href, words, found)
-      if (!inside) return []
-      const details = document.createElement('details')
-      const summary = document.createElement('summary')
-      summary.textContent = name
-      summary.dir = 'auto'
-      details.open = true
-      details.append(summary, inside)
-      const row = document.createElement('li')
-      row.append(details, this.#topButton(name, href))
-      return [row]
+  /** Asks the background, and shows what it has found so far. Resolves with the first answer. */
+  #find(query: Query, isQuiet = false): Promise<void> {
+    const start = performance.now()
+    return new Promise((resolve) => {
+      this.#answer = ({ id, found, total, isPart, done }) => {
+        if (id !== this.#turn) return
+        if (done) {
+          const pause = Math.max(PAUSE, (performance.now() - start) * REST)
+          clearTimeout(this.#timer)
+          this.#timer = window.setTimeout(() => this.#lookAgain(), pause)
+        }
+        if (!done && isQuiet) return
+        this.#status.textContent = !done
+          ? text('treeSearching')
+          : isPart
+            ? text('treeLimit')
+            : total === 0
+              ? text('treeNothing')
+              : total > found.length
+                ? text('treeMany', [String(found.length), String(total)])
+                : ''
+        // Drawing the same again would take the focus from a link.
+        const drawing = JSON.stringify([query.root, query.words, found])
+        if (drawing !== this.#drawn) {
+          this.#drawn = drawing
+          const list = found.length > 0 && this.#buildFound(query.root, query.words, found)
+          this.#list.replaceChildren(...(list ? [list] : []))
+        }
+        resolve()
+      }
+      try {
+        this.#port ??= this.#connect()
+        this.#port.postMessage(query)
+      } catch {
+        // The extension was updated or removed while the page was open.
+        this.#status.textContent = ''
+        resolve()
+      }
     })
-    for (const { name, href } of content.documents) {
-      if (isFound(href, root, words)) rows.push(this.#buildDocument(name, href))
+  }
+
+  #connect(): chrome.runtime.Port {
+    const port = chrome.runtime.connect({ name: SEARCH })
+    port.onMessage.addListener((results: Results) => this.#answer?.(results))
+    // Chrome ends the background now and then. The next query starts it again.
+    port.onDisconnect.addListener(() => {
+      this.#port = undefined
+      if (!this.#answer) return
+      clearTimeout(this.#timer)
+      this.#timer = window.setTimeout(() => this.#lookAgain(), PAUSE)
+    })
+    return port
+  }
+
+  #buildFound(folder: string, words: string[], found: Found[]): HTMLElement {
+    const inside = new Map<string, Found[]>()
+    const documents: Found[] = []
+    for (const one of found) {
+      const end = one.href.indexOf('/', folder.length)
+      if (end < 0) {
+        documents.push(one)
+        continue
+      }
+      const href = one.href.slice(0, end + 1)
+      if (!inside.get(href)?.push(one)) inside.set(href, [one])
     }
-    if (rows.length === 0) return null
     const list = document.createElement('ul')
     list.className = 'files'
-    list.append(...rows)
+    for (const [href, name] of inOrder([...inside.keys()])) {
+      const details = document.createElement('details')
+      const summary = document.createElement('summary')
+      details.open = true
+      const content = inside.get(href)!
+      // Folders with nothing else in them share a row, which leaves more room for the text.
+      const end = wayInto(href, content)
+      summary.textContent = `${name}${decode(end.slice(href.length - 1, -1))}`
+      summary.dir = 'auto'
+      details.append(summary, this.#buildFound(end, words, content))
+      const row = document.createElement('li')
+      row.append(details, this.#topButton(summary.textContent, end))
+      list.append(row)
+    }
+    const byAddress = new Map(documents.map((one) => [one.href, one]))
+    for (const [href, name] of inOrder([...byAddress.keys()])) {
+      const { hits, more } = byAddress.get(href)!
+      const row = this.#buildDocument(name, href)
+      this.#lead(row.querySelector('a')!, { href, words })
+      if (hits.length > 0) row.append(this.#buildHits(href, words, hits, more))
+      list.append(row)
+    }
     return list
   }
-}
 
-/** File names on a Mac can hold letters and their marks apart, unlike what a keyboard types. */
-const normalize = (value: string) => value.normalize('NFKC').toLowerCase()
+  #buildHits(href: string, words: string[], hits: Hit[], more: number): HTMLElement {
+    const box = document.createElement('div')
+    box.className = 'hits'
+    for (const { line, text, marks } of hits) {
+      const link = document.createElement('a')
+      link.href = href
+      link.title = text
+      link.dir = 'auto'
+      let end = 0
+      for (const [from, to] of marks) {
+        const mark = document.createElement('mark')
+        mark.textContent = text.slice(from, to)
+        link.append(text.slice(end, from), mark)
+        end = to
+      }
+      link.append(text.slice(end))
+      this.#lead(link, { href, words, line })
+      box.append(link)
+    }
+    if (more > 0) {
+      const rest = document.createElement('p')
+      rest.textContent = text('treeMore', String(more))
+      box.append(rest)
+    }
+    return box
+  }
 
-const wordsOf = (filter: string) => normalize(filter).split(/\s+/).filter(Boolean)
-
-/** Whether every word is somewhere in the path below the top of the tree. */
-function isFound(address: string, root: string, words: string[]): boolean {
-  const path = normalize(decode(address.slice(root.length)))
-  return words.every((word) => path.includes(word))
+  /** Lets a link go to what was found in its document. */
+  #lead(link: HTMLAnchorElement, goal: Goal): void {
+    link.addEventListener('click', (event) => {
+      // Another tab opens the document as usual.
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      if (goal.href === this.#current) {
+        event.preventDefault()
+        this.reach(goal)
+        return
+      }
+      this.#state.goal = goal.href
+      leaveGoal(goal)
+    })
+  }
 }
 
 const nameOf = (folder: string) => stepsTo(folder).at(-1)!.name
+
+/** The deepest folder that has all of the documents in it. */
+function wayInto(folder: string, found: Found[]): string {
+  let way = folder
+  for (;;) {
+    const next = found[0]!.href.indexOf('/', way.length) + 1
+    const deeper = found[0]!.href.slice(0, next)
+    if (next === 0 || !found.every(({ href }) => href.startsWith(deeper))) return way
+    way = deeper
+  }
+}
+
+/** Addresses and their names, sorted by name. */
+const inOrder = (addresses: string[]): [string, string][] =>
+  addresses
+    .map((href): [string, string] => [href, nameOf(href)])
+    .sort(([, a], [, b]) => compare(a, b))
 
 /** The best top for the tree, from the folders around a document. */
 async function findRoot(address: string): Promise<string> {

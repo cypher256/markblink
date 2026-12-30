@@ -29,7 +29,7 @@ const test = base.extend<{ at: (path: string) => string }>({
 test.use({ viewport: { width: 1300, height: 800 } })
 
 const showTree = (page: Page) => page.locator('.sidebar-tabs button').nth(1).click()
-const documents = (page: Page) => page.locator('.tree li a')
+const documents = (page: Page) => page.locator('.tree li > a')
 const top = (page: Page) => page.locator('.tree-head a')
 const filter = (page: Page) => page.locator('.tree').getByRole('searchbox')
 const folder = (page: Page, name: string) =>

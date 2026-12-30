@@ -25,7 +25,7 @@ test('shows the project as a tree, and filters it', async ({ page, file }) => {
   await page.goto(new URL('docs/guide.md', root).href)
   await page.locator('.sidebar-tabs button').nth(1).click()
   const tree = page.locator('.tree')
-  const documents = tree.locator('li a')
+  const documents = tree.locator('li > a')
   const folder = (name: string) => tree.locator('summary', { hasText: name })
   await expect(tree.locator('summary')).toHaveText(['docs', 'api', 'empty', 'node_modules'])
   await expect(documents).toHaveText(['guide.md', '2.md', '10.md', 'README.md'])
@@ -83,9 +83,9 @@ test('says which folder cannot be read, and shows the others', async ({ page, fi
     await tree.locator('summary', { hasText: 'locked' }).click()
     await expect(tree.locator('details p')).toHaveText(/permission|権限がありません/)
     await tree.locator('summary', { hasText: 'open' }).click()
-    await expect(tree.locator('li a')).toHaveText(['inside.md', 'top.md'])
+    await expect(tree.locator('li > a')).toHaveText(['inside.md', 'top.md'])
     await tree.getByRole('searchbox').fill('inside')
-    await expect(tree.locator('li a')).toHaveText(['inside.md'])
+    await expect(tree.locator('li > a')).toHaveText(['inside.md'])
   } finally {
     await chmod(locked!, 0o700)
   }
@@ -102,7 +102,7 @@ test('takes a filter that is typed before the tree is there', async ({ page, fil
     filter.value = 'other'
     filter.dispatchEvent(new Event('input'))
   })
-  await expect(page.locator('.tree li a').first()).toHaveText('other.md')
+  await expect(page.locator('.tree li > a').first()).toHaveText('other.md')
 })
 
 test('keeps the filter for the documents it finds, and drops it for others', async ({
@@ -118,7 +118,7 @@ test('keeps the filter for the documents it finds, and drops it for others', asy
   await page.locator('.sidebar-tabs button').nth(1).click()
   const tree = page.locator('.tree')
   const filter = tree.getByRole('searchbox')
-  await expect(tree.locator('li a')).toHaveCount(3)
+  await expect(tree.locator('li > a')).toHaveCount(3)
   await filter.fill('note')
   await page.reload()
   await expect(filter).toHaveValue('note')
@@ -129,7 +129,7 @@ test('keeps the filter for the documents it finds, and drops it for others', asy
     await tree.locator('li a', { hasText: name }).click()
     await expect(page.locator('h1')).toHaveText(title)
     await expect(filter).toHaveValue('note')
-    await expect(tree.locator('li a')).toHaveCount(2)
+    await expect(tree.locator('li > a')).toHaveCount(2)
   }
   // Going back is part of the same search, even to a document that the filter hides.
   await page.goBack()
@@ -149,7 +149,7 @@ test('goes up from the folder of a document, and down again', async ({ page, fil
   await writeFile(fileURLToPath(new URL('sub/a.md', root)), '# A\n')
   await page.goto(new URL('sub/a.md', root).href)
   await page.locator('.sidebar-tabs button').nth(1).click()
-  const documents = page.locator('.tree li a')
+  const documents = page.locator('.tree li > a')
   await expect(documents).toHaveText(['a.md'])
   await page.locator('.tree-head button').click()
   await expect(documents).toHaveText(['a.md', 'top.md'])
@@ -182,7 +182,7 @@ test('opens a folder that is pressed just before the tree is drawn anew', async 
     // Chrome tells about a press a moment later, when the old tree may be gone.
     folder.click()
   })
-  await expect(page.locator('.tree li a')).toHaveText(['guide.md', 'README.md'])
+  await expect(page.locator('.tree li > a')).toHaveText(['guide.md', 'README.md'])
 })
 
 test('keeps the open folders while the tab shows another project', async ({ page, file }) => {
@@ -196,7 +196,7 @@ test('keeps the open folders while the tab shows another project', async ({ page
   const book = new URL('book/ja/y.md', root).href
   await page.goto(book)
   await page.locator('.sidebar-tabs button').nth(1).click()
-  const documents = page.locator('.tree li a')
+  const documents = page.locator('.tree li > a')
   await expect(documents).toHaveText(['y.md'])
   await page.locator('.tree summary', { hasText: 'en' }).click()
   await expect(documents).toHaveText(['x.md', 'y.md'])

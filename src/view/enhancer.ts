@@ -17,11 +17,22 @@ export class Enhancer {
   #running: Promise<void> | undefined
   #hurry = false
 
-  constructor(private readonly container: HTMLElement) {}
+  constructor(
+    private readonly container: HTMLElement,
+    /** Hears about the blocks that the features have worked on. */
+    private readonly finished: (blocks: Element[]) => void,
+  ) {}
 
   add(blocks: Element[]): void {
     for (const block of blocks) this.#waiting.add(block)
     void this.#start()
+  }
+
+  /** Works on one block before all others. */
+  async hurry(block: Element): Promise<void> {
+    if (!this.#waiting.delete(block)) return
+    await enhance([block])
+    this.finished([block])
   }
 
   /** Works without a break, and resolves when nothing is left to do. */
@@ -43,8 +54,11 @@ export class Enhancer {
       const near = this.#findNear()
       if (near.length === 0 && !this.#hurry) await idle()
       const start = performance.now()
-      do await enhance(this.#take(near.length > 0 ? near.splice(0, CHUNK) : this.#waiting))
-      while (this.#waiting.size > 0 && performance.now() - start < SLICE)
+      do {
+        const blocks = this.#take(near.length > 0 ? near.splice(0, CHUNK) : this.#waiting)
+        await enhance(blocks)
+        this.finished(blocks)
+      } while (this.#waiting.size > 0 && performance.now() - start < SLICE)
       await new Promise((resolve) => setTimeout(resolve))
     }
   }

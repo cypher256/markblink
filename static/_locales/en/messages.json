@@ -237,7 +237,7 @@
     "message": "Drag to change the width"
   },
   "treeFilter": {
-    "message": "Filter files"
+    "message": "Search names and text"
   },
   "treeEmpty": {
     "message": "No Markdown files"
@@ -249,10 +249,24 @@
     "message": "Searching…"
   },
   "treeNothing": {
-    "message": "No matching files"
+    "message": "Nothing found"
   },
   "treeLimit": {
-    "message": "Searched the first $COUNT$ folders.",
+    "message": "This folder is very large, so only a part of it was searched."
+  },
+  "treeMany": {
+    "message": "Showing $SHOWN$ of $COUNT$ documents.",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "treeMore": {
+    "message": "$COUNT$ more lines",
     "placeholders": {
       "count": {
         "content": "$1"

@@ -237,7 +237,7 @@
     "message": "ドラッグで幅を変更"
   },
   "treeFilter": {
-    "message": "ファイルを絞り込む"
+    "message": "ファイル名と本文を検索"
   },
   "treeEmpty": {
     "message": "Markdown ファイルはありません"
@@ -249,10 +249,24 @@
     "message": "探しています…"
   },
   "treeNothing": {
-    "message": "一致するファイルはありません"
+    "message": "見つかりませんでした"
   },
   "treeLimit": {
-    "message": "最初の $COUNT$ 個のフォルダだけを探しました。",
+    "message": "フォルダがとても大きいため、一部だけを探しました。"
+  },
+  "treeMany": {
+    "message": "$COUNT$ 件のうち、$SHOWN$ 件を表示しています。",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "treeMore": {
+    "message": "ほか $COUNT$ 行",
     "placeholders": {
       "count": {
         "content": "$1"

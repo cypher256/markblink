@@ -3,6 +3,7 @@ import { request } from '../messages'
 import { readSource, watchSource } from '../source/source'
 import { hidePage, showPage } from './curtain'
 import { createView } from './document-view'
+import { takeGoal } from './goal'
 import { goToPlace, hasPlace, rememberPlace } from './place'
 
 const state = globalThis as typeof globalThis & { markblinkStarted?: true }
@@ -12,10 +13,12 @@ async function start(): Promise<void> {
   try {
     const [view] = await Promise.all([createView(), pageLoaded()])
     const text = await readSource()
+    const goal = takeGoal()
     // A place further down must exist before the page can go there.
-    await view.open(text, hasPlace() ? undefined : showPage)
+    await view.open(text, goal || hasPlace() ? undefined : showPage)
     showPage()
     await goToPlace(view.article)
+    if (goal) await view.reach(goal)
     rememberPlace(view.article)
     void request('opened', { title: document.title })
     watchSource(text, {

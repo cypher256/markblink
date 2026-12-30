@@ -1,13 +1,16 @@
 import { button, describe, type Icon } from './button'
 
-export interface Action {
-  icon: Icon
-  label: string
+interface Shortcut {
   /** The letter used together with Alt and Shift. */
   key: string
+  run: () => unknown
+}
+
+export interface Action extends Shortcut {
+  icon: Icon
+  label: string
   /** Where the button is: before the text, or after it. */
   side: 'start' | 'end'
-  run: () => unknown
 }
 
 const isMac = /Mac/.test(navigator.platform)
@@ -20,7 +23,7 @@ export class Toolbar {
   readonly element = document.createElement('div')
   readonly #buttons = new Map<string, HTMLButtonElement>()
 
-  constructor(actions: Action[]) {
+  constructor(actions: Action[], others: Shortcut[]) {
     this.element.className = 'toolbar ui'
     for (const side of ['start', 'end'] as const) {
       const group = document.createElement('div')
@@ -37,7 +40,7 @@ export class Toolbar {
     addEventListener('keydown', (event) => {
       if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return
       // `code`, because Alt changes the letter itself on a Mac.
-      const action = actions.find(({ key }) => event.code === `Key${key}`)
+      const action = [...actions, ...others].find(({ key }) => event.code === `Key${key}`)
       if (!action) return
       event.preventDefault()
       action.run()

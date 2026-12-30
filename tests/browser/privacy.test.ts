@@ -18,7 +18,7 @@ test('sends nothing, whatever the document contains', async ({ page, context, fi
   await page.locator('.look-share button').first().click()
   await page.locator('.sidebar-tabs button').nth(1).click()
   await page.locator('.tree').getByRole('searchbox').fill('a')
-  await expect(page.locator('.tree li a').first()).toBeVisible()
+  await expect(page.locator('.tree li > a').first()).toBeVisible()
   await page.keyboard.press('Alt+Shift+U')
   await expect(page.locator('.source .line').first()).toBeVisible()
   await page.waitForTimeout(500)

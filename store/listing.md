@@ -14,7 +14,11 @@ FAST
 • The first text of a 100 KB document appears in about 0.15 seconds (opening a local file, Chrome 151 on a Mac).
 • The text appears first. Colors, math and diagrams follow, starting with what is on your screen.
 • Change theme, font and width while you look at your own text. Compare before and after with one click.
-• Save the file in your editor, and only the changed paragraphs update. You keep your place, and a line marks what is new.
+
+ALWAYS UP TO DATE
+• Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page follows in about a second, without reloading.
+• A line marks what is new, and a button takes you to changes off the screen. The text you are reading does not move.
+• Search all Markdown files of a project by name and text. The results follow the files, too.
 
 SAFE
 • Nothing you open is sent anywhere. No server, no account, no tracking. Chrome itself blocks Markblink’s background script from connecting to the web. If a document includes images from the web, Chrome loads them as on any web page.
@@ -25,7 +29,7 @@ COMPLETE
 • GitHub-style tables, task lists, footnotes, alerts and emoji
 • Syntax highlighting with a copy button, KaTeX math, Mermaid diagrams
 • Each document remembers its own theme and width, and whether the sidebar is open. One click applies the current settings to a folder or to all documents
-• Sidebar with a table of contents, a tree of your Markdown files with a filter, and, if you turn it on, a list of recent files that stays on your device
+• Sidebar with a table of contents, a tree of your Markdown files, and, if you turn it on, a list of recent files that stays on your device
 • Enlarged view for diagrams and images, printing, and saving as a single HTML file
 • Right-to-left languages, Chinese and Japanese line breaks, older encodings
 • Your own CSS and keyboard shortcuts
@@ -48,7 +52,11 @@ Markblink は、.md ファイルを Chrome で瞬く間に表示します。と�
 • 100KB の文書を、約 0.15 秒で読み始められます（パソコンの中のファイルを Mac の Chrome 151 で開いて測定）。
 • まず本文を表示。コードの色分け、数式、図は、見えている部分から順に表示します。
 • 配色（ライト・ダーク）、字体、本文の幅を、自分の文書を見ながら変更できます。変更前の見た目と、ワンクリックで見比べられます。
-• エディターで保存すると、変更した段落だけが更新されます。読んでいる場所は動かず、変わった所に線が付きます。
+
+いつも最新
+• AI やエディターが書き換えている間も、開いたままで大丈夫。パソコンの中のファイルが保存されると、約1秒で表示に反映されます。読み込み直す必要はありません。
+• 変わった所に線が付き、画面の外の変更へはボタンで移動できます。読んでいる場所は動きません。
+• プロジェクトの中の Markdown ファイルを、ファイル名と本文で検索。検索結果も、ファイルの変更を追いかけます。
 
 安全
 • 何も送りません。サーバーも、アカウントも、計測もありません。Markblink のバックグラウンド処理は、Chrome の制限により Web に接続できません。文書が Web 上の画像を使っているときは、普通のページと同じく、その画像を Web から読み込みます。
@@ -59,7 +67,7 @@ Markblink は、.md ファイルを Chrome で瞬く間に表示します。と�
 • GitHub の表、チェック欄、脚注、注意書き、絵文字
 • コードの色分けとコピーボタン、KaTeX の数式、Mermaid の図
 • 配色、本文の幅、サイドバーの開閉を、ファイルごとに記憶。フォルダ全体や、すべてのファイルに同じ設定を使うことも可能
-• 目次、絞り込みのできる Markdown ファイルのツリー、最近開いたファイルを、切り替えて表示できるサイドバー（最近開いたファイルは、オンにしたときだけ、端末の中に記録）
+• 目次、Markdown ファイルのツリー、最近開いたファイルを、切り替えて表示できるサイドバー（最近開いたファイルは、オンにしたときだけ、端末の中に記録）
 • 図と画像の拡大、印刷、1つの HTML ファイルでの保存
 • 日本語や中国語の改行、右から左に書く言語、古い文字コード
 • 自分の CSS、キーボードのショートカット

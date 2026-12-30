@@ -13,6 +13,7 @@
     --border: light-dark(#d9dde3, #363d47);
     --link: light-dark(#0b61c4, #79b4ff);
     --mark: light-dark(#fff2a8, #5c4d00);
+    --here: light-dark(#ffb84d, #a86400);
 
     --note: light-dark(#0b61c4, #79b4ff);
     --tip: light-dark(#1a7336, #63c97b);
@@ -546,6 +547,16 @@
     }
   }
 
+  @media screen {
+    ::highlight(markblink-found) {
+      background: var(--mark);
+    }
+
+    ::highlight(markblink-here) {
+      background: var(--here);
+    }
+  }
+
   .diagram-dark {
     display: none;
   }
@@ -802,6 +813,39 @@
 
       @media (hover: none) {
         opacity: 1;
+      }
+    }
+
+    & .hits {
+      margin-inline-start: 1.05rem;
+      font-size: 0.8125rem;
+
+      & a {
+        overflow: hidden;
+        padding: 0.1em 0.5em;
+        border-radius: 0.4em;
+        color: var(--muted);
+        text-decoration: none;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        &::before {
+          content: none;
+        }
+
+        &:hover {
+          background: var(--surface);
+          color: var(--text);
+        }
+      }
+
+      & mark {
+        background: var(--mark);
+        color: var(--text);
+      }
+
+      & p {
+        padding-inline-start: 0.5em;
       }
     }
 

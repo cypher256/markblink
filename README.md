@@ -17,9 +17,18 @@ Markblink is a free, open source extension that shows Markdown files in Chrome, 
 - A 100 KB document is readable in about 0.15 seconds, and a 1 MB one in about 0.25. That is the time from opening a local file until its first text appears, measured with Chrome 151 on a Mac. Your times will vary with the computer and the document.
 - The text appears first. Colors, math and diagrams follow, starting with what is on your screen.
 - Changes to the theme, font and width apply instantly, so you see them on your own text.
-- When a file changes, only the edited paragraphs are updated, and you keep your place. A line marks what is new, and a button takes you to changes off the screen.
 
 ![The panel for theme, width and font, open next to the text it changes](store/images/en-3.png)
+
+## Always up to date
+
+Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page follows in about a second. You never have to reload.
+
+- **See what changed.** A line marks each new paragraph, list item and table row, and a button takes you to changes off the screen.
+- **Keep your place.** Only the changed parts are updated, so the text you are reading does not move.
+- **Search results follow, too.** Search all Markdown files of a project by name and text. While the results are on the screen, Markblink checks the files again about every 10 seconds, and less often in very large folders.
+
+![Search results for a project on the left, and lines beside the parts of the open document that have just changed](store/images/en-5.png)
 
 ## Safe
 
@@ -34,13 +43,14 @@ One thing to know: if a document includes images from the web, Chrome loads them
 
 - GitHub Flavored Markdown: tables, task lists, footnotes, alerts and emoji names. Also `==marked text==` and YAML or TOML front matter.
 - Syntax-highlighted code with a copy button, math with KaTeX, and Mermaid diagrams. Diagrams and images can be enlarged.
-- A sidebar with a table of contents, a tree of your project’s Markdown files that you can filter and, if you turn it on, a list of recent files. You can pin the ones you use most. Drag its edge to change its width.
+- A search through all Markdown files of a project. Results appear as you type, and open at the line you choose.
+- A sidebar with a table of contents, a tree of your project’s Markdown files and, if you turn it on, a list of recent files. You can pin the ones you use most. Drag its edge to change its width.
 - The Markdown source with line numbers and colors, one click away.
 - The file’s path above the text, with a link to each folder.
 - Each document remembers its own theme and width, and whether the sidebar is open. One click applies the same settings to the whole folder or to all documents.
 - Text from around the world: right-to-left languages, line breaks in Chinese and Japanese, and older encodings.
 
-![The sidebar with the Markdown files of a project as a tree, a field to filter them, and the path of the open file above the text](store/images/en-2.png)
+![The sidebar with the Markdown files of a project as a tree, a field to search them, and the path of the open file above the text](store/images/en-2.png)
 
 ![The same document in light and in dark colors](store/images/en-4.png)
 
@@ -63,6 +73,7 @@ Find in page, translate, the back button and links to headings work as on any pa
 | Shortcut (on a Mac, ⌥⇧ instead of Alt+Shift) | Action                    |
 | -------------------------------------------- | ------------------------- |
 | <kbd>Alt+Shift+S</kbd>                       | Show or hide the sidebar  |
+| <kbd>Alt+Shift+F</kbd>                       | Search the folder         |
 | <kbd>Alt+Shift+L</kbd>                       | Open the appearance panel |
 | <kbd>Alt+Shift+U</kbd>                       | Show the source           |
 | <kbd>Alt+Shift+H</kbd>                       | Save as HTML              |
