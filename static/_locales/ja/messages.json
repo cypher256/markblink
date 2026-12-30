@@ -204,6 +204,17 @@
   "saveFailed": {
     "message": "文書が大きすぎて、このページからは保存できませんでした。"
   },
+  "changes": {
+    "message": "変更 $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "nextChange": {
+    "message": "次の変更へ移動"
+  },
   "ownCss": {
     "message": "自分の CSS"
   },

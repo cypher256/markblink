@@ -54,6 +54,13 @@ function wrap(content: DocumentFragment, selector: string, className: string): v
   }
 }
 
+/** What is different after a change of the document. */
+export interface Update {
+  added: Element[]
+  /** The keys of the blocks that are gone. */
+  removed: string[]
+}
+
 /** How many blocks go into one part of the page. */
 const PART = 50
 
@@ -69,8 +76,8 @@ export class BlockList {
 
   constructor(private readonly container: HTMLElement) {}
 
-  /** Puts the blocks on the page and returns the elements that are new on it. */
-  update(blocks: Block[]): Element[] {
+  /** Puts the blocks on the page and returns what is new on it, and what is gone. */
+  update(blocks: Block[]): Update {
     const unused = Map.groupBy(this.#shown, ({ key }) => key)
     const added: Element[] = []
     const kept = new Set<Node>()
@@ -82,7 +89,8 @@ export class BlockList {
     })
 
     const returnToPlace = keepPlace(this.container, kept)
-    for (const { node } of [...unused.values()].flat()) this.#inPart(node).remove()
+    const removed = [...unused.values()].flat()
+    for (const { node } of removed) this.#inPart(node).remove()
     for (const part of [...this.container.children]) if (!part.firstChild) part.remove()
 
     let last: ChildNode | null = null
@@ -108,7 +116,7 @@ export class BlockList {
     this.container.append(...parts)
     for (const part of this.container.children) splitPart(part)
     returnToPlace()
-    return added
+    return { added, removed: removed.map(({ key }) => key) }
   }
 
   /** The child of a part that holds a block, which a feature may have wrapped. */

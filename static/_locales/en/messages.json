@@ -204,6 +204,17 @@
   "saveFailed": {
     "message": "This document is too large to save from this page."
   },
+  "changes": {
+    "message": "Changes: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "nextChange": {
+    "message": "Go to the next change"
+  },
   "ownCss": {
     "message": "Your own CSS"
   },

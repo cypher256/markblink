@@ -13,12 +13,15 @@ async function start(): Promise<void> {
     const [view] = await Promise.all([createView(), pageLoaded()])
     const text = await readSource()
     // A place further down must exist before the page can go there.
-    await view.update(text, hasPlace() ? undefined : showPage)
+    await view.open(text, hasPlace() ? undefined : showPage)
     showPage()
     await goToPlace(view.article)
     rememberPlace(view.article)
     void request('opened', { title: document.title })
-    watchSource(text, (changed) => view.update(changed))
+    watchSource(text, {
+      changed: (text) => view.change(text),
+      paused: () => view.pause(),
+    })
   } finally {
     showPage()
   }

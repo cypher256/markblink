@@ -130,6 +130,51 @@
     &.long > .part {
       content-visibility: auto;
       contain-intrinsic-size: auto 200rem;
+      /* Chrome cuts off what sticks out, so leave room for the lines beside changes. */
+      margin-inline: -1rem;
+      padding-inline: 1rem;
+    }
+
+    @media screen {
+      /* A line beside what is new in the file. A shadow is not cut off where a wide block scrolls. */
+      [data-markblink-new] {
+        --gap: 0.6rem;
+        box-shadow:
+          calc(-1 * var(--gap)) 0 var(--background),
+          calc(-1 * var(--gap) - 3px) 0 var(--link);
+
+        &:dir(rtl) {
+          box-shadow:
+            var(--gap) 0 var(--background),
+            calc(var(--gap) + 3px) 0 var(--link);
+        }
+      }
+
+      /* Beyond the bullet or the number. */
+      li[data-markblink-new] {
+        --gap: 1.9em;
+
+        /* The items of a list in it have lines of their own, so hide the outer one there. */
+        & > :is(ul, ol) {
+          box-shadow: calc(-1 * var(--gap) - 4px) 0 var(--background);
+
+          &:dir(rtl) {
+            box-shadow: calc(var(--gap) + 4px) 0 var(--background);
+          }
+        }
+      }
+
+      tr[data-markblink-new] {
+        box-shadow: none;
+
+        & > :first-child {
+          box-shadow: inset 3px 0 var(--link);
+
+          &:dir(rtl) {
+            box-shadow: inset -3px 0 var(--link);
+          }
+        }
+      }
     }
 
     p,
@@ -993,6 +1038,30 @@
 
     & button {
       white-space: nowrap;
+    }
+  }
+
+  .changes-button {
+    position: fixed;
+    z-index: 1;
+    inset-block-end: 1.2rem;
+    inset-inline-end: 1.2rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    background: var(--background);
+    box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 0.18);
+    color: var(--link);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface);
+    }
+
+    [hidden] + & {
+      display: none;
     }
   }
 

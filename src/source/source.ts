@@ -22,8 +22,14 @@ export async function readSource(): Promise<string> {
 
 const INTERVAL = 700
 
-/** Calls back with the new text each time the local file is saved. */
-export function watchSource(text: string, changed: (text: string) => unknown): void {
+interface Watcher {
+  /** The local file was saved with another text. */
+  changed: (text: string) => unknown
+  /** The file is still as it was at the last look. */
+  paused: () => void
+}
+
+export function watchSource(text: string, { changed, paused }: Watcher): void {
   if (!isLocal) return
   let modified: string | null = null
   let timer = 0
@@ -32,16 +38,20 @@ export function watchSource(text: string, changed: (text: string) => unknown): v
     clearTimeout(timer)
     if (document.hidden) return
     const now = await request('modified', {})
+    const before = text
+    let isWritten = true
     // Times have whole seconds, so a file that was just saved may change again unnoticed.
     const fresh = now !== null && Date.now() - Date.parse(now) < 3000
     if (now !== null && (now !== modified || fresh)) {
       const next = await readFile()
       // Some editors empty a file before they write it.
-      if (next !== null && (next !== '' || now === modified)) {
+      isWritten = next !== null && (next !== '' || now === modified)
+      if (next !== null && isWritten) {
         modified = now
         if (next !== text) await changed((text = next))
       }
     }
+    if (isWritten && text === before) paused()
     clearTimeout(timer)
     timer = window.setTimeout(check, INTERVAL)
   }

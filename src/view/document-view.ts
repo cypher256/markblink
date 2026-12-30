@@ -4,7 +4,8 @@ import { renderMarkdown } from '../render/markdown'
 import { sanitize } from '../render/sanitize'
 import { ALERT_KINDS, type AlertTitles } from '../render/syntax/alert'
 import { saveSettings } from '../settings'
-import { type Block, BlockList, prepareBlocks, toBlock } from './blocks'
+import { type Block, BlockList, prepareBlocks, toBlock, type Update } from './blocks'
+import { Changes } from './changes'
 import { buildCrumbs } from './crumbs'
 import { decode } from './decode'
 import { Enhancer, nextFrame } from './enhancer'
@@ -32,6 +33,7 @@ export class DocumentView {
   readonly article = document.createElement('article')
   readonly #source = new SourceView()
   readonly #blocks = new BlockList(this.article)
+  readonly #changes = new Changes(this.article)
   readonly #sidebar: Sidebar
   readonly #enhancer = new Enhancer(this.article)
   #text = ''
@@ -71,10 +73,25 @@ export class DocumentView {
   }
 
   /**
-   * Shows the text. Can be called again with a changed text. The beginning of a long document is on
-   * the page when `started` is called, and all of it when the promise resolves.
+   * Shows the text. The beginning of a long document is on the page when `started` is called, and
+   * all of it when the promise resolves.
    */
-  async update(text: string, started?: () => void): Promise<void> {
+  async open(text: string, started?: () => void): Promise<void> {
+    await this.#update(text, started)
+  }
+
+  /** Shows the text after the file has changed, and marks what is new in it. */
+  async change(text: string): Promise<void> {
+    const update = await this.#update(text)
+    if (update) this.#changes.show(update)
+  }
+
+  /** Tells that the file has not changed since the last look at it. */
+  pause(): void {
+    this.#changes.pause()
+  }
+
+  async #update(text: string, started?: () => void): Promise<Update | void> {
     const turn = ++this.#turn
     this.#text = text
     if (!this.#source.element.hidden) this.#source.show(text)
@@ -103,14 +120,15 @@ export class DocumentView {
       blocks.push(...part)
       isFirst = false
     }
-    this.#show(blocks, frontMatter)
+    const update = this.#show(blocks, frontMatter)
     this.#sidebar.updateOutline()
     started?.()
+    return update
   }
 
-  #show(blocks: Block[], frontMatter: FrontMatter | null): void {
+  #show(blocks: Block[], frontMatter: FrontMatter | null): Update {
     this.article.classList.toggle('long', blocks.length > LONG)
-    const added = this.#blocks.update(blocks)
+    const update = this.#blocks.update(blocks)
     this.#describePage(frontMatter)
     if (!this.article.isConnected) {
       document.body.replaceChildren(
@@ -119,10 +137,12 @@ export class DocumentView {
         this.#sidebar.element,
         ...(location.protocol === 'file:' ? [buildCrumbs(location.href)] : []),
         this.article,
+        this.#changes.button,
         this.#source.element,
       )
     }
-    this.#enhancer.add(added)
+    this.#enhancer.add(update.added)
+    return update
   }
 
   #describePage(frontMatter: FrontMatter | null): void {

@@ -14,7 +14,7 @@ FAST
 • The first text of a 100 KB document appears in about 0.15 seconds (opening a local file, Chrome 151 on a Mac).
 • The text appears first. Colors, math and diagrams follow, starting with what is on your screen.
 • Change theme, font and width while you look at your own text. Compare before and after with one click.
-• Save the file in your editor, and only the changed paragraphs update. You keep your place.
+• Save the file in your editor, and only the changed paragraphs update. You keep your place, and a line marks what is new.
 
 SAFE
 • Nothing you open is sent anywhere. No server, no account, no tracking. Chrome itself blocks Markblink’s background script from connecting to the web. If a document includes images from the web, Chrome loads them as on any web page.
@@ -48,7 +48,7 @@ Markblink は、.md ファイルを Chrome で瞬く間に表示します。と�
 • 100KB の文書を、約 0.15 秒で読み始められます（パソコンの中のファイルを Mac の Chrome 151 で開いて測定）。
 • まず本文を表示。コードの色分け、数式、図は、見えている部分から順に表示します。
 • 配色（ライト・ダーク）、字体、本文の幅を、自分の文書を見ながら変更できます。変更前の見た目と、ワンクリックで見比べられます。
-• エディターで保存すると、変更した段落だけが更新されます。読んでいる場所は動きません。
+• エディターで保存すると、変更した段落だけが更新されます。読んでいる場所は動かず、変わった所に線が付きます。
 
 安全
 • 何も送りません。サーバーも、アカウントも、計測もありません。Markblink のバックグラウンド処理は、Chrome の制限により Web に接続できません。文書が Web 上の画像を使っているときは、普通のページと同じく、その画像を Web から読み込みます。

@@ -47,7 +47,7 @@ export function rememberPlace(article: HTMLElement): void {
 }
 
 /** Blocks get their real height only when they come near, which moves the ones after them. */
-async function scrollUntilThere(element: Element, offset: number): Promise<void> {
+export async function scrollUntilThere(element: Element, offset: number): Promise<void> {
   for (let i = 0; i < 20; i++) {
     const distance = element.getBoundingClientRect().top - offset
     if (i > 1 && Math.abs(distance) < 2) return
