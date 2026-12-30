@@ -3,6 +3,8 @@ import { features } from '../features'
 import { renderMarkdown } from '../render/markdown'
 import { sanitize } from '../render/sanitize'
 import { ALERT_KINDS, type AlertTitles } from '../render/syntax/alert'
+import { keepTabWidth } from '../folder/tree-state'
+import { request } from '../messages'
 import { saveSettings } from '../settings'
 import { type Block, BlockList, prepareBlocks, toBlock, type Update } from './blocks'
 import { Changes } from './changes'
@@ -80,6 +82,8 @@ export class DocumentView {
       this.#layout,
       () => this.#openLook(),
       (width) => this.#grip.follow(width),
+      (width) => void request('sidebarWidth', { width }),
+      () => this.#sidebar.top(),
     )
     this.#sidebar = new Sidebar(
       this.article,
@@ -94,10 +98,9 @@ export class DocumentView {
       if (this.#file.url) this.#showFile(undefined)
       if (!wide.matches) this.#openSidebar(false)
     })
-    this.#grip = createGrip(look.sidebarWidth, (sidebarWidth) =>
-      this.#panel.setSidebarWidth(sidebarWidth),
-    )
+    this.#grip = createGrip(settings.sidebarWidth, (width) => this.#panel.setSidebarWidth(width))
     this.#sidebar.element.append(this.#grip.element)
+    addEventListener('pagehide', () => keepTabWidth(this.#panel.sidebarWidth, this.#sidebar.place))
     this.#toolbar.setPressed('look', false)
     this.#toolbar.setPressed('source', false)
     this.#fitSidebar()
@@ -271,7 +274,8 @@ export class DocumentView {
     const { sidebar } = this.#layout.layout
     this.#layout.follow(found)
     const { layout } = this.#layout
-    this.#panel.follow({ ...settings, ...layout })
+    // The sidebar of an open tab changes only in that tab.
+    this.#panel.follow({ ...settings, ...layout, sidebarWidth: this.#panel.sidebarWidth })
     this.#panel.followCss(css)
     if (layout.sidebar !== sidebar) this.#fitSidebar()
   }

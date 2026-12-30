@@ -23,6 +23,8 @@ export interface Requests {
   styles: { input: { parts: PartName[] }; output: string }
   /** What Chrome shows for a local folder. Only a local file may ask. */
   folder: { input: { url: string }; output: string }
+  /** Keep the width of the sidebar for the project of the page, which may be closing. */
+  sidebarWidth: { input: { width: number }; output: true }
   /** Open a document from the list of recent files. */
   open: { input: { url: string }; output: true }
   /** Remember the page in the list of recent files. */

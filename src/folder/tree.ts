@@ -3,7 +3,8 @@ import { stepsTo } from '../view/location'
 import { decode } from '../view/decode'
 import { type Goal, leaveGoal } from '../view/goal'
 import { arrangeFolder, compare, type Entry, type FolderList, parseFolder } from './list'
-import { chooseRoot } from './root'
+import { findRoot } from './root'
+import { isInTree, readState, writeState } from './tree-state'
 import {
   type Found,
   type Hit,
@@ -16,24 +17,10 @@ import {
 
 const text = (name: string, value?: string | string[]) => chrome.i18n.getMessage(name, value)
 
-/** How far up to look for the folder of a project: the folder of the document and eight above. */
-const LEVELS = 9
-
 /** How long to wait before looking for changed files again, in milliseconds, at the least. */
 const PAUSE = 10_000
 /** Looking takes seconds in a very large folder, so rest so many times longer than that. */
 const REST = 100
-
-/** Kept for the tab, so that the tree looks the same after opening the next document. */
-interface State {
-  root?: string
-  open: string[]
-  filter: string
-  scroll: number
-  /** The document that the reader has opened from what was found. */
-  goal?: string
-}
-const KEY = 'markblink-tree'
 
 /** The folders around a local document, read only when they are opened. */
 export class FolderTree {
@@ -48,7 +35,7 @@ export class FolderTree {
   readonly #folders = new Map<string, Promise<FolderList | null>>()
   readonly #state = readState()
   #turn = 0
-  #searches = 0
+  #project: Promise<string> | undefined
   #port: chrome.runtime.Port | undefined
   /** Draws the answer to the last query. */
   #answer: ((results: Results) => void) | undefined
@@ -130,15 +117,25 @@ export class FolderTree {
     this.#filter.select()
   }
 
+  /** Where the sidebar keeps its width in this tab: in the tree, or in the folder without one. */
+  get place(): string {
+    return isInTree(this.#current, this.#state)
+      ? this.#state.root!
+      : new URL('./', this.#current).href
+  }
+
+  /** The top of the tree that has the document in it, whatever the reader looks at just now. */
+  async top(): Promise<string> {
+    if (isInTree(this.#current, this.#state)) return this.#state.root!
+    return (this.#project ??= findRoot(this.#current, (url) => request('folder', { url })))
+  }
+
   /** Reads the folders again, because they change on their own. */
   async show(): Promise<void> {
     this.#folders.clear()
-    const { root } = this.#state
-    if (!root || !this.#current.startsWith(root)) {
-      const search = ++this.#searches
-      const found = await findRoot(this.#current)
-      if (search !== this.#searches) return
-      this.#state.root = found
+    const root = await this.top()
+    if (root !== this.#state.root) {
+      this.#state.root = root
       this.#state.scroll = 0
     }
     await this.#draw(true)
@@ -495,30 +492,3 @@ const inOrder = (addresses: string[]): [string, string][] =>
     .sort(([, a], [, b]) => compare(a, b))
 
 /** The best top for the tree, from the folders around a document. */
-async function findRoot(address: string): Promise<string> {
-  const folders: string[] = []
-  let folder = new URL('./', address).href
-  while (folders.length < LEVELS && folders.at(-1) !== folder) {
-    folders.push(folder)
-    folder = new URL('../', folder).href
-  }
-  const pages = await Promise.all(folders.map((url) => request('folder', { url })))
-  return chooseRoot(folders.map((url, i) => ({ url, html: pages[i] ?? null })))
-}
-
-function readState(): State {
-  const first: State = { open: [], filter: '', scroll: 0 }
-  try {
-    return { ...first, ...(JSON.parse(sessionStorage.getItem(KEY) ?? '{}') as Partial<State>) }
-  } catch {
-    return first
-  }
-}
-
-function writeState(state: State): void {
-  try {
-    sessionStorage.setItem(KEY, JSON.stringify(state))
-  } catch {
-    // The page may not store anything. The tree then starts anew.
-  }
-}

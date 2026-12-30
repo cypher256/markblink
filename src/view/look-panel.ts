@@ -3,6 +3,7 @@ import type { LayoutKeeper } from './layout-keeper'
 import { applyCss, applyLook } from './look'
 
 const text = (name: string, value?: string) => chrome.i18n.getMessage(name, value)
+const isLocal = location.protocol === 'file:'
 
 /**
  * Changes how the text looks while it stays in view. Each change shows at once, and one button
@@ -13,6 +14,8 @@ export class LookPanel {
   #look: Look
   #before: Look
   #timer = 0
+  /** What counts for more than this document, and is not saved yet. */
+  #unsaved: Partial<Look> = {}
   #css: string
   #cssBefore: string
   #cssTimer = 0
@@ -28,6 +31,9 @@ export class LookPanel {
     private readonly closed: () => void,
     /** Shows the width of the sidebar, which the reader may just be dragging. */
     private readonly showSidebarWidth: (width: number) => void,
+    private readonly saveSidebarWidth: (width: number) => void,
+    /** The folder at the top of the tree. */
+    private readonly top: () => Promise<string>,
   ) {
     this.#look = lookOf(look)
     this.#before = this.#look
@@ -43,12 +49,16 @@ export class LookPanel {
     this.#draw()
   }
 
-  /** Follows a change made in another tab. */
+  /** Follows a change made in another tab, but keeps what still has to be saved here. */
   follow(look: Look): void {
-    if (this.#timer) return
-    this.#look = lookOf(look)
+    this.#look = { ...lookOf(look), ...this.#unsaved }
     this.#apply(this.#look)
     for (const show of this.#items.values()) show()
+  }
+
+  /** The chosen width, also while the one from before is shown. */
+  get sidebarWidth(): number {
+    return this.#look.sidebarWidth
   }
 
   /** Takes the width that the reader has given the sidebar at its edge. */
@@ -81,11 +91,14 @@ export class LookPanel {
 
   /** Saves what is still waiting to be saved. */
   #save(): void {
-    if (this.#timer) void saveSettings({ font: this.#look.font })
+    const { font, sidebarWidth } = this.#unsaved
+    if (font !== undefined) void saveSettings({ font })
+    if (sidebarWidth !== undefined) this.saveSidebarWidth(sidebarWidth)
     if (this.#cssTimer) void saveCss(this.#css)
     clearTimeout(this.#timer)
     clearTimeout(this.#cssTimer)
     this.#timer = this.#cssTimer = 0
+    this.#unsaved = {}
   }
 
   /** Shows the look from when the panel was opened, or the current one. */
@@ -109,12 +122,14 @@ export class LookPanel {
     for (const name of Object.keys(changes)) this.#items.get(name as keyof Look)!()
     this.#compare.disabled = false
     this.#show(false)
-    const { font, ...layout } = changes
+    const { font, sidebarWidth, ...layout } = changes
     if (Object.keys(layout).length > 0) {
       this.layout.change(layout)
       this.layoutChanged()
     }
-    if (font === undefined) return
+    if (font !== undefined) this.#unsaved.font = font
+    if (sidebarWidth !== undefined) this.#unsaved.sidebarWidth = sidebarWidth
+    if (font === undefined && sidebarWidth === undefined) return
     // Chrome limits how often synced settings are saved.
     clearTimeout(this.#timer)
     this.#timer = window.setTimeout(() => this.#save(), 400)
@@ -156,8 +171,9 @@ export class LookPanel {
       this.#heading('lookThisFile'),
       this.#choice('theme', ['auto', 'light', 'dark']),
       this.#slider('textWidth', 'textWidth'),
-      this.#slider('sidebarWidth', 'menuWidth'),
       this.#share(),
+      this.#heading(isLocal ? 'lookThisTree' : 'lookThisSite'),
+      this.#slider('sidebarWidth', 'menuWidth'),
       this.#heading('lookAllFiles'),
       this.#choice('font', ['sans', 'serif', 'mono']),
       this.#cssEditor(),
@@ -180,6 +196,7 @@ export class LookPanel {
     share.append(help)
     const actions = {
       layoutFolder: () => this.layout.useForFolder(),
+      ...(isLocal && { layoutTree: async () => this.layout.useForFolder(await this.top()) }),
       layoutAll: () => this.layout.useForAll(),
     }
     for (const [name, action] of Object.entries(actions)) {

@@ -1,5 +1,6 @@
 import { MARKDOWN_EXTENSION } from '../detect/detect'
-import { forgetOldLayouts } from '../layout'
+import { findRoot } from '../folder/root'
+import { forgetOldLayouts, saveSidebarWidth } from '../layout'
 import type { RequestMessage } from '../messages'
 import { readRecent, rememberOpened } from '../recent/store'
 import { readFile, readFolder, readModified, readPicture, readText } from '../source/file'
@@ -10,6 +11,10 @@ import { syncSites } from './sites'
 import { readStyles } from './styles'
 import { loadPartInto, openViewer, reloadFrame } from './viewer'
 import { markMissingAccess, remindOnce, welcome } from './welcome'
+
+/** Nothing for a page from the web, or for a folder that cannot be read. */
+const readKnownFolder = (url: string) =>
+  url.startsWith('file:') ? readFolder(url).catch(() => null) : Promise.resolve(null)
 
 async function answer(
   message: RequestMessage,
@@ -37,6 +42,10 @@ async function answer(
       return readStyles(message.parts)
     case 'folder':
       return url.startsWith('file:') ? readFolder(message.url) : null
+    case 'sidebarWidth':
+      if (!tab.incognito)
+        await saveSidebarWidth(await findRoot(url, readKnownFolder), message.width)
+      return true
     case 'open':
       if (!(await readRecent()).some((file) => file.url === message.url)) return null
       await chrome.tabs.update(tab.id, { url: message.url })

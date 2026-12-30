@@ -1,3 +1,4 @@
+import { isTooHigh } from './home'
 import { arrangeFolder, parseFolder } from './list'
 
 export interface Candidate {
@@ -16,12 +17,6 @@ const PROJECT = [
   String.raw`composer\.json|mkdocs\.yml|book\.toml|_config\.yml`,
 ].join('|')
 
-/** Home folders and disks hold much more than one project. */
-const HOMES = String.raw`(?:users|home)(?:\/[^/]+)?`
-const DISKS = String.raw`(?:volumes|mnt)(?:\/[^/]+)?|(?:run\/)?media(?:\/[^/]+){0,2}`
-const TOO_HIGH = new RegExp(String.raw`^file:\/\/\/(?:[a-z]:\/)?(?:(?:${HOMES}|${DISKS})\/)?$`, 'i')
-const isTooHigh = (url: string) => TOO_HIGH.test(url)
-
 /**
  * Chooses the top of the tree from the folder of a document and those above it, the nearest first:
  * a repository, else what looks like a project, else the highest folder that can be reached through
@@ -39,4 +34,22 @@ export function chooseRoot(folders: Candidate[]): string {
     root = url
   }
   return root
+}
+
+/** How far up to look for the folder of a project: the folder of the document and eight above. */
+const LEVELS = 9
+
+/** The folder of the project that a document is in. */
+export async function findRoot(
+  address: string,
+  read: (folder: string) => Promise<string | null>,
+): Promise<string> {
+  const folders: string[] = []
+  let folder = new URL('./', address).href
+  while (folders.length < LEVELS && folders.at(-1) !== folder) {
+    folders.push(folder)
+    folder = new URL('../', folder).href
+  }
+  const pages = await Promise.all(folders.map(read))
+  return chooseRoot(folders.map((url, i) => ({ url, html: pages[i] ?? null })))
 }

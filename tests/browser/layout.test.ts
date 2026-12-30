@@ -1,3 +1,6 @@
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
 import { expect, test } from './extension'
 
@@ -8,6 +11,28 @@ const widthOf = (page: Page) =>
   page.locator('article p').evaluate((element) => element.getBoundingClientRect().width)
 const setWidth = (page: Page, width: number) =>
   page.locator('.look-slider input').first().fill(String(width))
+
+const width = (page: Page, value: number) =>
+  expect(page.locator('.sidebar')).toHaveCSS('width', `${value}px`)
+
+/** Two projects beside each other. Gives the folder around them. */
+async function projects(file: (name: string, content: string) => Promise<string>) {
+  const root = new URL('.', await file('beside.txt', ''))
+  const files = {
+    'one/.git/HEAD': '',
+    'one/top.md': text,
+    'one/docs/a.md': text,
+    'one/docs/b.md': text,
+    'two/.git/HEAD': '',
+    'two/c.md': text,
+  }
+  for (const [name, content] of Object.entries(files)) {
+    const path = fileURLToPath(new URL(name, root))
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, content)
+  }
+  return root
+}
 
 test('each document keeps its own width and sidebar', async ({ page, context, file }) => {
   const [a, b] = [await file('a.md', text), await file('b.md', text)]
@@ -33,36 +58,52 @@ test('each document keeps its own width and sidebar', async ({ page, context, fi
   await expect.poll(() => widthOf(other)).toBe(1200)
 })
 
-test('one button uses the layout for the folder or for all', async ({ page, context, file }) => {
-  const [a, b] = [await file('a.md', text), await file('b.md', text)]
-  const other = await context.newPage()
-  await other.goto(b)
+test('a button uses the layout for the folder, the tree or all projects', async ({
+  page,
+  context,
+  file,
+}) => {
+  const root = await projects(file)
+  const at = (name: string) => new URL(name, root).href
+  /** Opens a document with a width and a theme of its own. */
+  const openOwn = async (name: string) => {
+    const other = await context.newPage()
+    await other.goto(at(name))
+    await other.keyboard.press('Alt+Shift+L')
+    await setOwn(other)
+    return other
+  }
+  const setOwn = async (other: Page) => {
+    await setWidth(other, 700)
+    await other.locator('.look-panel input[name=markblink-theme]').last().check()
+    await expect.poll(() => widthOf(other)).toBe(700)
+    // Saved, so that a button pressed elsewhere comes after it.
+    await other.waitForTimeout(600)
+  }
+  const others = {
+    folder: await openOwn('one/docs/b.md'),
+    tree: await openOwn('one/top.md'),
+    all: await openOwn('two/c.md'),
+  }
   await page.bringToFront()
-  await page.goto(a)
-  await expect(page.locator('article')).toBeVisible()
+  await page.goto(at('one/docs/a.md'))
   await page.keyboard.press('Alt+Shift+L')
-  await setWidth(page, 1000)
-  const [folder, all] = [0, 1].map((i) => page.locator('.look-share button').nth(i))
-  await folder!.click()
-  await expect(folder!).toBeDisabled()
-  // A document that is already open follows, too.
-  await expect.poll(() => widthOf(other)).toBe(1000)
-
-  await setWidth(page, 600)
-  await expect(folder!).toBeEnabled()
-  await all!.click()
-  await expect(all!).toBeDisabled()
-  // The folder still has its own layout, until it equals the one for all.
-  const worker = context.serviceWorkers()[0]!
-  const kept = () => worker.evaluate(async () => Object.keys(await chrome.storage.local.get(null)))
-  await expect.poll(kept).toHaveLength(2)
-  await expect(folder!).toBeEnabled()
-  await folder!.click()
-  await expect.poll(kept).toEqual([])
-  await expect.poll(() => widthOf(other)).toBe(600)
-  await page.goto(new URL('../', a).href)
-  await page.goto(a)
-  await expect.poll(() => widthOf(page)).toBe(600)
+  const buttons = page.locator('.look-share button')
+  await expect(buttons).toHaveCount(3)
+  const reach = { folder: ['folder'], tree: ['folder', 'tree'], all: ['folder', 'tree', 'all'] }
+  for (const [index, [button, reached]] of Object.entries(reach).entries()) {
+    const width = 800 + index * 100
+    await setWidth(page, width)
+    await buttons.nth(index).click()
+    await expect(buttons.nth(index), button).toBeDisabled()
+    for (const [name, other] of Object.entries(others)) {
+      const isReached = reached.includes(name)
+      await expect.poll(() => widthOf(other), `${button}: ${name}`).toBe(isReached ? width : 700)
+      const theme = isReached ? 'auto' : 'dark'
+      await expect(other.locator('html')).toHaveAttribute('data-theme', theme)
+      if (isReached) await setOwn(other)
+    }
+  }
 })
 
 test('each document keeps its own theme, and a folder can have one', async ({ page, file }) => {
@@ -123,39 +164,70 @@ test('the edge of the sidebar can be dragged', async ({ page, context, file }) =
   await expect(sidebar).toHaveCSS('width', '300px')
 })
 
-test('each document keeps its own width of the sidebar, from its edge or from the panel', async ({
-  page,
-  file,
-}) => {
-  const [a, b] = [await file('a.md', text), await file('b.md', text)]
-  await page.goto(a)
-  const sidebar = page.locator('.sidebar')
+test('the panel and the edge of the sidebar follow each other', async ({ page, file }) => {
+  await page.goto(await file('a.md', text))
   const slider = page.locator('.look-slider', { has: page.locator('[max="560"]') })
-  const width = (value: number) => expect(sidebar).toHaveCSS('width', `${value}px`)
-  await width(300)
+  await width(page, 300)
   await page.keyboard.press('Alt+Shift+L')
   await slider.locator('input').fill('400')
-  await width(400)
+  await width(page, 400)
   await expect(page.locator('.sidebar-grip')).toHaveAttribute('aria-valuenow', '400')
-  // The panel follows the edge, and shows the width from before, too.
   await page.locator('.sidebar-grip').press('ArrowRight')
-  await width(416)
+  await width(page, 416)
   await expect(slider.locator('output')).toHaveText('416px')
   await expect(slider.locator('input')).toHaveValue('416')
+  // Looking at the width from before does not choose it.
   await page.locator('.look-footer button').first().click()
-  await width(300)
-  await page.locator('.look-footer button').first().click()
-  await width(416)
+  await width(page, 300)
+  await page.reload()
+  await width(page, 416)
+})
 
-  // Leaves at once, before the change would be saved on its own.
-  await page.goto(b)
-  await width(300)
-  await page.goto(a)
-  await width(416)
+test('the sidebar stays as wide as it is while the tab shows the same tree', async ({
+  page,
+  context,
+  file,
+}) => {
+  const root = await projects(file)
+  const at = (name: string) => new URL(name, root).href
+  const pick = (name: string) => page.locator('.tree li > a').filter({ hasText: name }).click()
+  await page.goto(at('one/docs/a.md'))
+  await page.locator('.sidebar-tabs button').nth(1).click()
+  await pick('b.md')
+  await expect(page).toHaveURL(/b\.md$/)
+  await page.locator('.sidebar-grip').press('ArrowRight')
+  await width(page, 316)
+
+  // Whatever is chosen in the tree, also when it has a layout of its own.
   await page.keyboard.press('Alt+Shift+L')
-  await page.locator('.look-share button').first().click()
-  await page.goto(b)
-  await width(416)
+  await setWidth(page, 700)
+  await pick('top.md')
+  await expect(page).toHaveURL(/top\.md$/)
+  await width(page, 316)
+
+  // Up and down, and then into another project.
+  await page.locator('.tree-head button').click()
+  await width(page, 316)
+  await page.locator('.tree summary').filter({ hasText: 'two' }).click()
+  await pick('c.md')
+  await expect(page).toHaveURL(/two\/c\.md$/)
+  await width(page, 316)
+  await page.locator('.tree li').filter({ hasText: 'two' }).locator('.tree-top').first().click()
+  await width(page, 316)
+
+  // Another tab begins with what its project had, and changes nothing in this one.
+  const other = await context.newPage()
+  await other.goto(at('one/docs/a.md'))
+  await width(other, 316)
+  await other.goto(at('two/c.md'))
+  await width(other, 300)
+  await other.locator('.sidebar-grip').press('ArrowLeft')
+  await width(other, 284)
+  await other.waitForTimeout(600)
+  await width(page, 316)
+  // Back in the first project, whose tree this tab did not show.
+  await other.goto(at('one/top.md'))
+  await width(other, 316)
 })
 
 test('the panel says what the defaults are, and goes back to each alone', async ({

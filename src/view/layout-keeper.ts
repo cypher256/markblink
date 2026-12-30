@@ -1,4 +1,11 @@
-import { type FoundLayout, type Layout, saveForAll, saveForFolder, saveForPage } from '../layout'
+import {
+  type FoundLayout,
+  type Layout,
+  placesOf,
+  saveForAll,
+  saveForFolder,
+  saveForPage,
+} from '../layout'
 
 /** Remembers the layout of the document in the page a moment after it changes. */
 export class LayoutKeeper {
@@ -32,18 +39,15 @@ export class LayoutKeeper {
     this.#timer = window.setTimeout(() => void this.#savePage(), 400)
   }
 
-  async useForFolder(): Promise<void> {
-    const { layout, aroundFolder } = this.found
-    this.found = { ...this.found, around: layout }
-    await this.#save(saveForFolder(location.href, layout, aroundFolder))
+  /** For the folder of the document, or for one around it. */
+  async useForFolder(folder = placesOf(location.href)[1]!): Promise<void> {
+    this.found = { ...this.found, around: this.layout }
+    await this.#save(Promise.all([saveForFolder(folder, this.layout), this.#savePage()]))
   }
 
-  /** The page keeps its own layout when a folder has another one than all documents now have. */
   async useForAll(): Promise<void> {
-    await this.#save(Promise.all([saveForAll(this.layout), this.#savePage()]))
-    // Knowing what is around it now, the page may need nothing of its own any more.
-    await this.missed()
-    await this.#savePage()
+    this.found = { ...this.found, around: this.layout }
+    await this.#save(saveForAll(this.layout))
   }
 
   #savePage(): Promise<unknown> {

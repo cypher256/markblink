@@ -241,17 +241,26 @@
   "lookThisFile": {
     "message": "This document"
   },
+  "lookThisTree": {
+    "message": "This tree"
+  },
+  "lookThisSite": {
+    "message": "This site"
+  },
   "lookAllFiles": {
-    "message": "All documents"
+    "message": "All projects"
   },
   "layoutHelp": {
-    "message": "Markblink remembers the theme, the widths, and whether the sidebar is open, for each document. To use the same settings elsewhere:"
+    "message": "Markblink remembers the theme, the text width, and whether the sidebar is open, for each document. To use the same settings for all documents in one of these, in place of any others:"
   },
   "layoutFolder": {
-    "message": "Apply to this folder"
+    "message": "This folder"
+  },
+  "layoutTree": {
+    "message": "The whole tree"
   },
   "layoutAll": {
-    "message": "Apply to all documents"
+    "message": "All projects"
   },
   "sidebarWidth": {
     "message": "Drag to change the width"

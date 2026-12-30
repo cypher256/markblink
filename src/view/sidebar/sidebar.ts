@@ -75,6 +75,16 @@ export class Sidebar {
     this.#tree.focus()
   }
 
+  /** The folder at the top of the tree, also while the tree is not shown. */
+  top(): Promise<string> {
+    return this.#tree.top()
+  }
+
+  /** Where the sidebar keeps its width in this tab. */
+  get place(): string {
+    return this.#tree.place
+  }
+
   /** Marks what is shown beside the tree. */
   setCurrent(url: string): void {
     this.#tree.setCurrent(url)

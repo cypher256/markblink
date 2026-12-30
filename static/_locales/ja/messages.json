@@ -241,17 +241,26 @@
   "lookThisFile": {
     "message": "このファイル"
   },
+  "lookThisTree": {
+    "message": "このツリー"
+  },
+  "lookThisSite": {
+    "message": "このサイト"
+  },
   "lookAllFiles": {
-    "message": "すべてのファイル"
+    "message": "すべてのプロジェクト"
   },
   "layoutHelp": {
-    "message": "配色、本文とサイドバーの幅、サイドバーの開閉は、ファイルごとに記憶します。同じ設定をほかのファイルにも適用するには:"
+    "message": "配色、本文の幅、サイドバーの開閉は、ファイルごとに記憶します。同じ設定を、次の範囲の全ファイルにも適用できます（個別に変えた設定も置き換わります）:"
   },
   "layoutFolder": {
-    "message": "このフォルダに適用"
+    "message": "このフォルダ"
+  },
+  "layoutTree": {
+    "message": "ツリー全体"
   },
   "layoutAll": {
-    "message": "すべてのファイルに適用"
+    "message": "すべてのプロジェクト"
   },
   "sidebarWidth": {
     "message": "ドラッグで幅を変更"

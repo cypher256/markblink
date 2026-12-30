@@ -998,7 +998,7 @@
       line-height: inherit;
     }
 
-    & .look-share + h2 {
+    & h2:not(:first-child) {
       margin-block-start: 0.8rem;
       padding-block-start: 0.8rem;
       border-block-start: 1px solid var(--border);

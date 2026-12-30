@@ -1,4 +1,5 @@
-import { findLayout, type FoundLayout, keysOf, readLayouts } from '../layout'
+import { readTabWidth } from '../folder/tree-state'
+import { findLayout, type FoundLayout, keysOf, readLayouts, readSidebarWidth } from '../layout'
 import { readCss, readSettings, type Settings } from '../settings'
 
 /** Everything the reader has set that this document uses. */
@@ -9,12 +10,19 @@ export interface Saved {
 }
 
 export async function readSaved(): Promise<Saved> {
-  const [settings, css, layouts] = await Promise.all([
+  const { href } = location
+  const [settings, css, layouts, sidebarWidth] = await Promise.all([
     readSettings(),
     readCss(),
-    readLayouts(location.href),
+    readLayouts(href),
+    readTabWidth(href) ?? readSidebarWidth(href),
   ])
-  return { settings, css, found: findLayout(layouts, location.href, settings) }
+  return {
+    // Version 0.1.0 had one width for all projects, which counts for those without their own.
+    settings: { ...settings, sidebarWidth: sidebarWidth ?? settings.sidebarWidth },
+    css,
+    found: findLayout(layouts, href, settings),
+  }
 }
 
 /** Calls back when any of it changes: in this tab, in another one, or on another computer. */
