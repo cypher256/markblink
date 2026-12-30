@@ -28,12 +28,17 @@ export const DEFAULTS: Settings = {
 
 export const LIMITS = {
   textWidth: { min: 480, max: 1760, step: 20 },
-  sidebarWidth: { min: 220, max: 560 },
+  sidebarWidth: { min: 220, max: 560, step: 1 },
 }
 
-export type Look = Pick<Settings, 'theme' | 'font' | 'textWidth'>
+export type Look = Pick<Settings, 'theme' | 'font' | 'textWidth' | 'sidebarWidth'>
 
-export const lookOf = ({ theme, font, textWidth }: Look): Look => ({ theme, font, textWidth })
+export const lookOf = ({ theme, font, textWidth, sidebarWidth }: Look): Look => ({
+  theme,
+  font,
+  textWidth,
+  sidebarWidth,
+})
 
 export const readSettings = (): Promise<Settings> =>
   chrome.storage.sync.get({ ...DEFAULTS }) as Promise<unknown> as Promise<Settings>

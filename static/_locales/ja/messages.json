@@ -177,6 +177,9 @@
   "textWidth": {
     "message": "本文の幅"
   },
+  "menuWidth": {
+    "message": "サイドバーの幅"
+  },
   "openStore": {
     "message": "Chrome ウェブストアで Markblink を見る"
   },
@@ -225,7 +228,7 @@
     "message": "すべてのファイル"
   },
   "layoutHelp": {
-    "message": "配色、本文の幅、サイドバーの開閉は、ファイルごとに記憶します。同じ設定をほかのファイルにも適用するには:"
+    "message": "配色、本文とサイドバーの幅、サイドバーの開閉は、ファイルごとに記憶します。同じ設定をほかのファイルにも適用するには:"
   },
   "layoutFolder": {
     "message": "このフォルダに適用"

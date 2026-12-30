@@ -175,7 +175,10 @@
     "message": "Mono"
   },
   "textWidth": {
-    "message": "Width"
+    "message": "Text width"
+  },
+  "menuWidth": {
+    "message": "Sidebar width"
   },
   "openStore": {
     "message": "Markblink in the Chrome Web Store"
@@ -225,7 +228,7 @@
     "message": "All documents"
   },
   "layoutHelp": {
-    "message": "Markblink remembers the theme, the width, and whether the sidebar is open, for each document. To use the same settings elsewhere:"
+    "message": "Markblink remembers the theme, the widths, and whether the sidebar is open, for each document. To use the same settings elsewhere:"
   },
   "layoutFolder": {
     "message": "Apply to this folder"

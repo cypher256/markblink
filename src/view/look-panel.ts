@@ -17,6 +17,7 @@ export class LookPanel {
   #cssBefore: string
   #cssTimer = 0
   readonly #editor = document.createElement('textarea')
+  readonly #sliders = new Map<string, HTMLInputElement>()
 
   constructor(
     look: Look,
@@ -24,6 +25,8 @@ export class LookPanel {
     private readonly layout: LayoutKeeper,
     /** Called when the reader closes the panel with a key. */
     private readonly closed: () => void,
+    /** Shows the width of the sidebar, which the reader may just be dragging. */
+    private readonly showSidebarWidth: (width: number) => void,
   ) {
     this.#look = lookOf(look)
     this.#before = this.#look
@@ -43,8 +46,21 @@ export class LookPanel {
   follow(look: Look): void {
     if (this.#timer) return
     this.#look = lookOf(look)
-    applyLook(this.#look)
+    this.#apply(this.#look)
     if (this.element.hidden) this.#draw()
+  }
+
+  /** Takes the width that the reader has given the sidebar at its edge. */
+  setSidebarWidth(sidebarWidth: number): void {
+    this.#change({ sidebarWidth })
+    const slider = this.#sliders.get('sidebarWidth')!
+    slider.value = String(sidebarWidth)
+    slider.nextElementSibling!.textContent = `${sidebarWidth}px`
+  }
+
+  #apply(look: Look): void {
+    applyLook(look)
+    this.showSidebarWidth(look.sidebarWidth)
   }
 
   followCss(css: string): void {
@@ -76,7 +92,7 @@ export class LookPanel {
   /** Shows the look from when the panel was opened, or the current one. */
   #show(before: boolean): void {
     this.#compare.ariaPressed = String(before)
-    applyLook(before ? this.#before : this.#look)
+    this.#apply(before ? this.#before : this.#look)
     applyCss(before ? this.#cssBefore : this.#css)
   }
 
@@ -138,7 +154,8 @@ export class LookPanel {
     this.element.replaceChildren(
       this.#heading('lookThisFile'),
       this.#choice('theme', ['auto', 'light', 'dark']),
-      this.#widthSlider(),
+      this.#slider('textWidth', 'textWidth'),
+      this.#slider('sidebarWidth', 'menuWidth'),
       this.#share(),
       this.#heading('lookAllFiles'),
       this.#choice('font', ['sans', 'serif', 'mono']),
@@ -216,23 +233,24 @@ export class LookPanel {
     return details
   }
 
-  #widthSlider(): HTMLElement {
+  #slider(name: 'textWidth' | 'sidebarWidth', title: string): HTMLElement {
     const label = document.createElement('label')
     label.className = 'look-slider'
     const input = document.createElement('input')
     input.type = 'range'
-    for (const [key, value] of Object.entries(LIMITS.textWidth)) {
+    for (const [key, value] of Object.entries(LIMITS[name])) {
       input.setAttribute(key, String(value))
     }
-    input.value = String(this.#look.textWidth)
+    input.value = String(this.#look[name])
+    this.#sliders.set(name, input)
     const shown = document.createElement('output')
     const show = () => (shown.textContent = `${input.value}px`)
     show()
     input.addEventListener('input', () => {
       show()
-      this.#change({ textWidth: Number(input.value) })
+      this.#change({ [name]: Number(input.value) })
     })
-    label.append(text('textWidth'), input, shown)
+    label.append(text(title), input, shown)
     return label
   }
 }

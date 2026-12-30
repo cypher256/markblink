@@ -7,7 +7,7 @@ const text = `# Title\n\n${'Words to fill a line of text. '.repeat(40)}\n`
 const widthOf = (page: Page) =>
   page.locator('article p').evaluate((element) => element.getBoundingClientRect().width)
 const setWidth = (page: Page, width: number) =>
-  page.locator('.look-slider input').fill(String(width))
+  page.locator('.look-slider input').first().fill(String(width))
 
 test('each document keeps its own width and sidebar', async ({ page, context, file }) => {
   const [a, b] = [await file('a.md', text), await file('b.md', text)]
@@ -106,12 +106,54 @@ test('the edge of the sidebar can be dragged', async ({ page, context, file }) =
   await expect(sidebar).toHaveCSS('width', '400px')
   await page.locator('.sidebar-grip').press('ArrowLeft')
   await expect(sidebar).toHaveCSS('width', '384px')
-  const worker = context.serviceWorkers()[0]!
-  const saved = () =>
-    worker.evaluate(async () => (await chrome.storage.sync.get('sidebarWidth')).sidebarWidth)
-  await expect.poll(saved).toBe(384)
   await page.goto(url)
   await expect(sidebar).toHaveCSS('width', '384px')
+  // A change from another tab must not pull the edge away from the reader.
+  await page.mouse.move(384, 400)
+  await page.mouse.down()
+  await page.mouse.move(450, 400, { steps: 3 })
+  await context
+    .serviceWorkers()[0]!
+    .evaluate(() => chrome.storage.sync.set({ font: 'serif', sidebarWidth: 300 }))
+  await expect(page.locator('html')).toHaveAttribute('data-font', 'serif')
+  await expect(sidebar).toHaveCSS('width', '450px')
+  await page.mouse.up()
+  await expect(sidebar).toHaveCSS('width', '450px')
   await page.locator('.sidebar-grip').dblclick()
   await expect(sidebar).toHaveCSS('width', '272px')
+})
+
+test('each document keeps its own width of the sidebar, from its edge or from the panel', async ({
+  page,
+  file,
+}) => {
+  const [a, b] = [await file('a.md', text), await file('b.md', text)]
+  await page.goto(a)
+  const sidebar = page.locator('.sidebar')
+  const slider = page.locator('.look-slider', { has: page.locator('[max="560"]') })
+  const width = (value: number) => expect(sidebar).toHaveCSS('width', `${value}px`)
+  await width(272)
+  await page.keyboard.press('Alt+Shift+L')
+  await slider.locator('input').fill('400')
+  await width(400)
+  await expect(page.locator('.sidebar-grip')).toHaveAttribute('aria-valuenow', '400')
+  // The panel follows the edge, and shows the width from before, too.
+  await page.locator('.sidebar-grip').press('ArrowRight')
+  await width(416)
+  await expect(slider.locator('output')).toHaveText('416px')
+  await expect(slider.locator('input')).toHaveValue('416')
+  await page.locator('.look-footer button').first().click()
+  await width(272)
+  await page.locator('.look-footer button').first().click()
+  await width(416)
+
+  // Leaves at once, before the change would be saved on its own.
+  await page.goto(b)
+  await width(272)
+  await page.goto(a)
+  await width(416)
+  await page.keyboard.press('Alt+Shift+L')
+  await page.locator('.look-share button').first().click()
+  await page.goto(b)
+  await width(416)
 })

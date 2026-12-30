@@ -1,10 +1,10 @@
 import { saveSettings, type Settings } from './settings'
 
 /** What suits one document but not the next, so each document keeps its own. */
-export type Layout = Pick<Settings, 'theme' | 'textWidth' | 'sidebar'>
+export type Layout = Pick<Settings, 'theme' | 'textWidth' | 'sidebar' | 'sidebarWidth'>
 
-/** Version 0.1.0 saved no theme. */
-type Entry = Omit<Layout, 'theme'> & Partial<Layout> & { time: number }
+/** Version 0.1.0 saved no theme, and one width of the sidebar for all documents. */
+type Entry = Partial<Layout> & { time: number }
 
 export interface FoundLayout {
   layout: Layout
@@ -21,13 +21,17 @@ export interface FoundLayout {
 const PREFIX = 'layout:'
 const LIMIT = 500
 
-export const layoutOf = ({ theme, textWidth, sidebar }: Layout): Layout => ({
+export const layoutOf = ({ theme, textWidth, sidebar, sidebarWidth }: Layout): Layout => ({
   theme,
   textWidth,
   sidebar,
+  sidebarWidth,
 })
 const isSame = (a: Layout, b: Layout) =>
-  a.theme === b.theme && a.textWidth === b.textWidth && a.sidebar === b.sidebar
+  a.theme === b.theme &&
+  a.textWidth === b.textWidth &&
+  a.sidebar === b.sidebar &&
+  a.sidebarWidth === b.sidebarWidth
 
 /** The keys for a document and the folders around it, the nearest first. */
 export const keysOf = (address: string) => placesOf(address).map((place) => PREFIX + codeOf(place))

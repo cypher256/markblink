@@ -61,9 +61,9 @@ test('changes the look at once, shows the one before, and keeps it', async ({ pa
   await page.keyboard.press('Alt+Shift+L')
   await page.locator('.look-panel input[type=radio]').nth(2).check()
   await expect(body).toHaveCSS('background-color', 'rgb(20, 23, 28)')
-  await page.locator('.look-slider input').fill('1000')
+  await page.locator('.look-slider input').first().fill('1000')
   await expect(page.locator('article')).toHaveCSS('max-width', '1064px')
-  await expect(page.locator('.look-slider output')).toHaveText('1000px')
+  await expect(page.locator('.look-slider output').first()).toHaveText('1000px')
 
   const before = page.locator('.look-footer button').first()
   await before.click()

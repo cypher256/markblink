@@ -3,9 +3,6 @@ import { DEFAULTS, LIMITS } from '../../settings'
 const { min, max } = LIMITS.sidebarWidth
 const { style } = document.documentElement
 
-export const applySidebarWidth = (width: number) =>
-  style.setProperty('--sidebar-width', `${width}px`)
-
 /** The edge of the sidebar, which can be dragged, or moved with the arrow keys. */
 export function createGrip(width: number, changed: (width: number) => void) {
   const element = document.createElement('div')
@@ -23,7 +20,7 @@ export function createGrip(width: number, changed: (width: number) => void) {
   const set = (value: number) => {
     width = Math.round(Math.min(max, Math.max(min, value)))
     element.setAttribute('aria-valuenow', String(width))
-    applySidebarWidth(width)
+    style.setProperty('--sidebar-width', `${width}px`)
   }
   element.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return
@@ -46,6 +43,7 @@ export function createGrip(width: number, changed: (width: number) => void) {
     changed(width)
   })
   set(width)
+  /** Shows a width that was chosen elsewhere, but not while the reader is dragging the edge. */
   const follow = (value: number) => {
     if (!element.matches(':active')) set(value)
   }

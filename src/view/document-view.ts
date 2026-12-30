@@ -74,7 +74,13 @@ export class DocumentView {
     applyLook(look)
     if (css) applyCss(css)
     this.article.className = 'markblink'
-    this.#panel = new LookPanel(look, css, this.#layout, () => this.#openLook())
+    this.#panel = new LookPanel(
+      look,
+      css,
+      this.#layout,
+      () => this.#openLook(),
+      (width) => this.#grip.follow(width),
+    )
     this.#sidebar = new Sidebar(
       this.article,
       settings.tab,
@@ -88,9 +94,8 @@ export class DocumentView {
       if (this.#file.url) this.#showFile(undefined)
       if (!wide.matches) this.#openSidebar(false)
     })
-    this.#grip = createGrip(
-      settings.sidebarWidth,
-      (sidebarWidth) => void saveSettings({ sidebarWidth }),
+    this.#grip = createGrip(look.sidebarWidth, (sidebarWidth) =>
+      this.#panel.setSidebarWidth(sidebarWidth),
     )
     this.#sidebar.element.append(this.#grip.element)
     this.#toolbar.setPressed('look', false)
@@ -268,7 +273,6 @@ export class DocumentView {
     const { layout } = this.#layout
     this.#panel.follow({ ...settings, ...layout })
     this.#panel.followCss(css)
-    this.#grip.follow(settings.sidebarWidth)
     if (layout.sidebar !== sidebar) this.#fitSidebar()
   }
 
