@@ -1,107 +1,72 @@
+import type { TabLook } from './folder/tree-state'
 import { isTooHigh } from './folder/home'
 import { saveSettings, type Settings } from './settings'
 
-/** What suits one document but not the next, so each document keeps its own. */
-export type Layout = Pick<Settings, 'theme' | 'textWidth' | 'sidebar'>
+/** How all documents of a project are shown. */
+export type Layout = Pick<Settings, 'theme' | 'textWidth' | 'sidebar' | 'sidebarWidth'>
 
-/** Only what was chosen. The rest comes from around it. */
-type Entry = Partial<Layout> & { time: number }
+/** What a project had when the reader last changed any of it. */
+export type SavedLayout = Layout & { time: number }
 
-export interface FoundLayout {
-  layout: Layout
-  /** What the document would look like without a layout of its own. */
-  around: Layout
-}
-
-/**
- * Each layout has a key of its own, so that a page can save one at the last moment, without first
- * reading the others.
- */
-const PREFIX = 'layout:'
-const WIDTH = 'sidebar:'
+const PREFIX = 'project:'
+/** Up to version 1.0.0, each document and folder had a layout, and a project only a width. */
+const OLD_PREFIXES = ['layout:', 'sidebar:']
 const LIMIT = 500
 
-export const layoutOf = ({ theme, textWidth, sidebar }: Layout): Layout => ({
+export const layoutOf = ({ theme, textWidth, sidebar, sidebarWidth }: Layout): Layout => ({
   theme,
   textWidth,
   sidebar,
+  sidebarWidth,
 })
-/** The keys for a document and the folders around it, the nearest first. */
-export const keysOf = (address: string) => placesOf(address).map((place) => PREFIX + codeOf(place))
 
-export const readLayouts = (address: string) =>
-  chrome.storage.local.get(keysOf(address)) as Promise<Record<string, Entry>>
-
-/**
- * The layout of the document itself, else of the nearest folder that has one, else of all. What was
- * chosen for a folder counts for all that is in it, and only what was chosen later differs.
- */
-export function findLayout(
-  saved: Record<string, Entry>,
-  address: string,
-  all: Layout,
-): FoundLayout {
-  const [own, ...folders] = keysOf(address).map((key) => saved[key])
-  const found = { ...all, time: 0 }
-  const add = (entry?: Entry) => {
-    if (entry && entry.time >= found.time) Object.assign(found, entry)
-  }
-  folders.toReversed().forEach(add)
-  const around = layoutOf(found)
-  add(own)
-  return { layout: layoutOf(found), around }
-}
-
-/** Saves what differs from around the document, which it follows in everything else. */
-export async function saveForPage(address: string, layout: Layout, around: Layout): Promise<void> {
-  // Nothing about single documents or folders is kept from an Incognito window.
-  if (chrome.extension.inIncognitoContext) return
-  const [page] = keysOf(address)
-  const own = Object.entries(layout).filter(
-    ([name, value]) => around[name as keyof Layout] !== value,
-  )
-  if (own.length === 0) await chrome.storage.local.remove(page!)
-  else await chrome.storage.local.set({ [page!]: { ...Object.fromEntries(own), time: Date.now() } })
-}
-
-/** All that is in the folder follows it from now on, also what had a layout of its own. */
-export async function saveForFolder(folder: string, layout: Layout): Promise<void> {
-  if (chrome.extension.inIncognitoContext) return
-  await chrome.storage.local.set({ [PREFIX + codeOf(folder)]: { ...layout, time: Date.now() } })
-}
-
-/**
- * The width that the sidebar last had for a project, for the next tab that opens one of its
- * documents. The tab does not know yet where the project starts, so it takes the nearest.
- */
-export async function readSidebarWidth(address: string): Promise<number | undefined> {
+/** The keys for the folder of a document and those around it, the nearest first. */
+export function keysOf(address: string): string[] {
   const [, folder, ...above] = placesOf(address)
   // What was chosen for a document right in a home folder must not count for the projects there.
   const places = [folder!, ...above.filter((place) => !isTooHigh(place))]
-  const keys = places.map((place) => WIDTH + codeOf(place))
-  const saved = await chrome.storage.local.get<Record<string, { width: number }>>(keys)
-  return keys.map((key) => saved[key]?.width).find((width) => width !== undefined)
+  return places.map((place) => PREFIX + codeOf(place))
 }
 
-export async function saveSidebarWidth(project: string, width: number): Promise<void> {
-  await chrome.storage.local.set({ [WIDTH + codeOf(project)]: { width, time: Date.now() } })
+/** What the project of a document has. Nobody knows yet where it starts, so the nearest counts. */
+export async function readLayout(address: string): Promise<SavedLayout | undefined> {
+  const keys = keysOf(address)
+  const saved = await chrome.storage.local.get<Record<string, SavedLayout>>(keys)
+  return keys.map((key) => saved[key]).find((layout) => layout !== undefined)
 }
 
-/** All documents follow this from now on, so no document or folder keeps a layout of its own. */
-export async function saveForAll(layout: Layout): Promise<void> {
-  await saveSettings(layoutOf(layout))
-  const saved = Object.keys(await chrome.storage.local.get(null))
-  await chrome.storage.local.remove(saved.filter((key) => key.startsWith(PREFIX)))
+/**
+ * Everything looks the same while a tab shows the same tree, whichever projects are in it. Only a
+ * theme or a text width that was chosen in another tab since then is newer. The sidebar of an open
+ * tab changes only in that tab.
+ */
+export function findSettings(all: Settings, project?: SavedLayout, tab?: TabLook): Settings {
+  const { theme, textWidth, sidebar } = project && project.time > all.layoutTime ? project : all
+  const { sidebarWidth } = project ?? all
+  const found = { ...all, theme, textWidth, sidebar, sidebarWidth }
+  if (!tab) return found
+  // Another local page may have written a time that is none, which must not count for ever.
+  const isCurrent = tab.time >= Math.max(project?.time ?? 0, all.layoutTime)
+  return { ...found, ...layoutOf(tab.settings), ...(!isCurrent && { theme, textWidth }) }
 }
 
-/** Forgets the layouts and widths that were changed the longest ago. */
+export async function saveLayout(project: string, layout: Layout, time: number): Promise<void> {
+  await chrome.storage.local.set({ [PREFIX + codeOf(project)]: { ...layoutOf(layout), time } })
+}
+
+/** Each project follows this until something is chosen there. Its sidebar stays as wide as it is. */
+export const saveForAll = ({ theme, textWidth, sidebar }: Layout) =>
+  saveSettings({ theme, textWidth, sidebar, layoutTime: Date.now() })
+
+/** Forgets the projects that were changed the longest ago, and what older versions have left. */
 export async function forgetOldLayouts(): Promise<void> {
-  const saved = Object.entries(await chrome.storage.local.get<Record<string, Entry>>(null))
-  const old = saved
-    .filter(([key]) => key.startsWith(PREFIX) || key.startsWith(WIDTH))
+  const saved = Object.entries(await chrome.storage.local.get<Record<string, SavedLayout>>(null))
+  const projects = saved
+    .filter(([key]) => key.startsWith(PREFIX))
     .toSorted(([, a], [, b]) => b.time - a.time)
-    .slice(LIMIT)
-  if (old.length > 0) await chrome.storage.local.remove(old.map(([key]) => key))
+  const old = saved.filter(([key]) => OLD_PREFIXES.some((prefix) => key.startsWith(prefix)))
+  const keys = [...projects.slice(LIMIT), ...old].map(([key]) => key)
+  if (keys.length > 0) await chrome.storage.local.remove(keys)
 }
 
 /** The address of a document and of the folders around it, the nearest first. */
@@ -117,7 +82,7 @@ export function placesOf(address: string): string[] {
 }
 
 /**
- * A short code stands for an address, so that the saved layouts are not a list of what was read.
+ * A short code stands for an address, so that what is saved is not a list of what was read.
  * This is the public-domain hash cyrb53. It works at once, and also where `crypto.subtle` is missing.
  */
 export function codeOf(text: string): string {

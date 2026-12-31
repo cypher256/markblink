@@ -1,55 +1,33 @@
 import { afterEach, expect, test, vi } from 'vitest'
+import type { TabLook } from '../../src/folder/tree-state'
 import {
-  findLayout,
+  findSettings,
+  forgetOldLayouts,
   keysOf,
   type Layout,
+  layoutOf,
   placesOf,
+  readLayout,
   saveForAll,
-  saveForFolder,
-  saveForPage,
+  saveLayout,
 } from '../../src/layout'
+import { DEFAULTS, type Settings } from '../../src/settings'
 
-const all = { theme: 'auto', textWidth: 1012, sidebar: true } as const
-const page = 'file:///docs/a/x.md'
-const entry = (textWidth: number) => ({ textWidth, sidebar: false, time: 1 })
+const page = 'file:///work/one/docs/x.md'
 
 test('knows the folders around a document, the nearest first', () => {
-  expect(placesOf(`${page}#part`)).toEqual([page, 'file:///docs/a/', 'file:///docs/', 'file:///'])
+  expect(placesOf(`${page}#part`)).toEqual([
+    page,
+    'file:///work/one/docs/',
+    'file:///work/one/',
+    'file:///work/',
+    'file:///',
+  ])
   expect(placesOf('file://server/share/x.md')[0]).toBe('file://server/share/x.md')
   expect(placesOf('https://example.com/x.md?v=1')).toEqual([
     'https://example.com/x.md?v=1',
     'https://example.com/',
   ])
-})
-
-test('takes the layout of the document, then of the nearest folder, then of all', () => {
-  const [own, folder, parent] = keysOf(page) as [string, string, string]
-  const width = (saved: Record<string, ReturnType<typeof entry>>) =>
-    findLayout(saved, page, all).layout.textWidth
-  expect(width({})).toBe(1012)
-  expect(width({ [parent]: entry(1) })).toBe(1)
-  expect(width({ [parent]: entry(1), [folder]: entry(2) })).toBe(2)
-  expect(width({ [parent]: entry(1), [folder]: entry(2), [own]: entry(3) })).toBe(3)
-  expect(findLayout({ [own]: entry(3), [folder]: entry(2) }, page, all)).toMatchObject({
-    around: { textWidth: 2 },
-  })
-})
-
-test('takes from around a layout what it was saved without', () => {
-  const [own, folder, parent] = keysOf(page) as [string, string, string]
-  const dark = { ...entry(2), theme: 'dark' as const }
-  expect(findLayout({ [own]: entry(3) }, page, all).layout.theme).toBe('auto')
-  const deeper = 'file:///docs/a/b/y.md'
-  expect(findLayout({ [folder]: entry(3), [parent]: dark }, deeper, all).layout).toEqual({
-    theme: 'dark',
-    textWidth: 3,
-    sidebar: false,
-  })
-  expect(findLayout({ [own]: entry(3), [folder]: dark }, page, all).layout).toEqual({
-    theme: 'dark',
-    textWidth: 3,
-    sidebar: false,
-  })
 })
 
 test('does not keep the address itself', () => {
@@ -59,61 +37,97 @@ test('does not keep the address itself', () => {
 afterEach(() => vi.unstubAllGlobals())
 
 /** Storage in memory, and a clock that never gives the same time twice. */
-function fakeChrome() {
-  const local: Record<string, never> = {}
-  let settings: Layout = all
+function fakeChrome(local: Record<string, unknown> = {}) {
+  let all: Settings = DEFAULTS
   let time = 0
-  vi.spyOn(Date, 'now').mockImplementation(() => ++time)
+  const now = () => ++time
+  vi.spyOn(Date, 'now').mockImplementation(now)
   vi.stubGlobal('chrome', {
-    extension: { inIncognitoContext: false },
     storage: {
       local: {
-        get: async () => ({ ...local }),
+        get: async (keys: string[] | null) =>
+          Object.fromEntries(Object.entries(local).filter(([key]) => !keys || keys.includes(key))),
         set: async (entries: object) => void Object.assign(local, entries),
-        remove: async (keys: string | string[]) => {
-          for (const key of [keys].flat()) delete local[key]
+        remove: async (keys: string[]) => {
+          for (const key of keys) delete local[key]
         },
       },
-      sync: { set: async (changes: object) => void (settings = { ...settings, ...changes }) },
+      sync: { set: async (changes: object) => void (all = { ...all, ...changes }) },
     },
   })
-  return { local, find: (address: string) => findLayout(local, address, settings) }
+  const find = async (address: string, tab?: TabLook) =>
+    findSettings(all, await readLayout(address), tab)
+  return { local, now, find }
 }
 
-test('what was chosen last counts, whatever came before', async () => {
-  const files = ['file:///docs/a/x.md', 'file:///docs/a/b/y.md', 'file:///z.md']
-  const folderOf = (file: string) => file.slice(0, file.lastIndexOf('/') + 1)
-  type Kept = ReturnType<typeof fakeChrome>
+const dark = { ...layoutOf(DEFAULTS), theme: 'dark', textWidth: 700 } as const
+
+test('a project has one layout for all of its documents', async () => {
+  const { find, now } = fakeChrome()
+  await saveLayout('file:///work/one/', { ...dark, sidebar: false, sidebarWidth: 400 }, now())
+  for (const name of ['top.md', 'docs/x.md', 'docs/deep/y.md'])
+    expect(await find(`file:///work/one/${name}`)).toEqual({
+      ...DEFAULTS,
+      ...dark,
+      sidebar: false,
+      sidebarWidth: 400,
+    })
+  expect(await find('file:///work/two/z.md')).toEqual(DEFAULTS)
+  expect(await find('file:///work/z.md')).toEqual(DEFAULTS)
+})
+
+test('a project in another one has its own layout', async () => {
+  const { find, now } = fakeChrome()
+  await saveLayout('file:///work/one/docs/', dark, now())
+  await saveLayout('file:///work/one/', { ...dark, textWidth: 900 }, now())
+  expect(await find(page)).toMatchObject({ textWidth: 700 })
+})
+
+test('what was chosen in a home folder does not count for the projects there', async () => {
+  const { find, now } = fakeChrome()
+  await saveLayout('file:///Users/me/', dark, now())
+  expect(await find('file:///Users/me/notes.md')).toMatchObject({ theme: 'dark' })
+  expect(await find('file:///Users/me/project/x.md')).toEqual(DEFAULTS)
+})
+
+test('what was chosen last counts, for a project or for all, but each sidebar keeps its width', async () => {
+  const projects = ['file:///work/one/', 'file:///work/two/']
   type Shown = Record<string, Layout>
-  /** What a reader does, and what every file must then look like. */
-  const actions = files.flatMap((file) => [
-    ...[{ theme: 'dark' } as const, { textWidth: 700 }, { textWidth: 1012 }].map((change) => ({
-      name: `${JSON.stringify(change)} in ${file}`,
-      run: async ({ find }: Kept) => {
-        const { layout, around } = find(file)
-        await saveForPage(file, { ...layout, ...change }, around)
-      },
-      expected: (shown: Shown): Shown => ({ ...shown, [file]: { ...shown[file]!, ...change } }),
+  type Kept = ReturnType<typeof fakeChrome>
+  /** What a reader does in a new tab, and what each project must then look like. */
+  const actions = projects.flatMap((project) => [
+    ...[
+      { theme: 'dark' } as const,
+      { theme: 'auto' } as const,
+      { textWidth: 700 },
+      { sidebar: false },
+      { sidebarWidth: 400 },
+    ].map((change) => ({
+      name: `${JSON.stringify(change)} in ${project}`,
+      run: async ({ find, now }: Kept) =>
+        saveLayout(project, { ...(await find(`${project}x.md`)), ...change }, now()),
+      expected: (shown: Shown): Shown => ({
+        ...shown,
+        [project]: { ...shown[project]!, ...change },
+      }),
     })),
     {
-      name: `folder of ${file}`,
-      run: ({ find }: Kept) => saveForFolder(folderOf(file), find(file).layout),
+      name: `all as in ${project}`,
+      run: async ({ find }: Kept) => saveForAll(await find(`${project}x.md`)),
       expected: (shown: Shown): Shown =>
         Object.fromEntries(
-          files.map((x) => [x, x.startsWith(folderOf(file)) ? shown[file]! : shown[x]!]),
+          projects.map((other) => {
+            const { sidebarWidth } = shown[other]!
+            return [other, { ...shown[project]!, sidebarWidth }]
+          }),
         ),
-    },
-    {
-      name: `all from ${file}`,
-      run: ({ find }: Kept) => saveForAll(find(file).layout),
-      expected: (shown: Shown): Shown => Object.fromEntries(files.map((x) => [x, shown[file]!])),
     },
   ])
   const steps = 4
   let checked = 0
   for (let number = 0; number < actions.length ** steps; number++) {
     const kept = fakeChrome()
-    let shown: Shown = Object.fromEntries(files.map((file) => [file, all]))
+    let shown: Shown = Object.fromEntries(projects.map((one) => [one, layoutOf(DEFAULTS)]))
     const done: string[] = []
     for (let step = 0, rest = number; step < steps; step++) {
       const action = actions[rest % actions.length]!
@@ -122,25 +136,58 @@ test('what was chosen last counts, whatever came before', async () => {
       shown = action.expected(shown)
       done.push(action.name)
     }
-    for (const file of files) {
-      const { layout } = kept.find(file)
+    for (const project of projects) {
+      const layout = layoutOf(await kept.find(`${project}x.md`))
       // Comparing the text is much faster than a matcher for each of so many.
-      if (JSON.stringify(layout) !== JSON.stringify(shown[file]))
-        expect(layout, `${file} after ${done.join(', ')}`).toEqual(shown[file])
+      if (JSON.stringify(layout) !== JSON.stringify(shown[project]))
+        expect(layout, `${project} after ${done.join(', ')}`).toEqual(shown[project])
       checked++
     }
   }
-  expect(checked).toBe(15 ** 4 * 3)
+  expect(checked).toBe(12 ** 4 * 2)
 }, 60_000)
 
-test('keeps only what was changed, so that the rest follows a later choice', async () => {
-  const { local, find } = fakeChrome()
-  const { layout, around } = find(page)
-  await saveForPage(page, { ...layout, theme: 'dark' }, around)
-  expect(Object.values(local)).toEqual([{ theme: 'dark', time: 1 }])
-  expect(findLayout(local, page, { ...all, textWidth: 900 }).layout).toEqual({
-    ...all,
+test('a tab stays as it is in a tree with more than one project', async () => {
+  const { find, now } = fakeChrome()
+  await saveLayout('file:///work/two/', { ...dark, sidebar: false, sidebarWidth: 500 }, now())
+  const settings = { ...DEFAULTS, theme: 'light', textWidth: 800, sidebarWidth: 350 } as const
+  const tab = { place: 'file:///work/', time: now(), settings }
+  expect(await find(page, tab)).toEqual(settings)
+  expect(await find('file:///work/two/z.md', tab)).toEqual(settings)
+
+  // Chosen in another tab since then. The sidebar of this one stays.
+  await saveLayout('file:///work/two/', { ...dark, sidebar: false }, now())
+  expect(await find('file:///work/two/z.md', tab)).toEqual({
+    ...settings,
+    ...{ ...dark, sidebarWidth: 350 },
+  })
+  expect(await find(page, tab)).toEqual(settings)
+  await saveForAll({ ...dark, textWidth: 900, sidebar: false })
+  expect(await find(page, tab)).toMatchObject({
     theme: 'dark',
     textWidth: 900,
+    sidebar: true,
+    sidebarWidth: 350,
   })
+})
+
+test('what a tab remembers without a time does not hide what was chosen', async () => {
+  const { find, now } = fakeChrome()
+  await saveLayout('file:///work/one/', dark, now())
+  const tab = { place: 'file:///work/', time: 'x' as never, settings: DEFAULTS }
+  expect(await find(page, tab)).toMatchObject({ theme: 'dark', textWidth: 700 })
+})
+
+test('forgets the oldest projects, and what older versions have left', async () => {
+  const projects = Array.from({ length: 502 }, (_, i) => [`project:${i}`, { time: i }])
+  const { local } = fakeChrome({
+    css: 'h1 {}',
+    'layout:a': { theme: 'dark', time: 9999 },
+    'sidebar:a': { width: 400, time: 9999 },
+    ...Object.fromEntries(projects),
+  })
+  await forgetOldLayouts()
+  expect(Object.keys(local)).toHaveLength(501)
+  expect(local).toMatchObject({ css: 'h1 {}', 'project:2': { time: 2 } })
+  expect(local).not.toHaveProperty('project:1')
 })

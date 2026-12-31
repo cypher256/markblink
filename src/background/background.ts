@@ -1,10 +1,11 @@
 import { MARKDOWN_EXTENSION } from '../detect/detect'
 import { findRoot } from '../folder/root'
-import { forgetOldLayouts, saveSidebarWidth } from '../layout'
+import { forgetOldLayouts, saveLayout } from '../layout'
 import type { RequestMessage } from '../messages'
 import { readRecent, rememberOpened } from '../recent/store'
 import { readFile, readFolder, readModified, readPicture, readText } from '../source/file'
 import { SEARCH } from '../folder/search'
+import { createQueue } from './in-turn'
 import { keepPicture, recallPicture } from './pictures'
 import { keepSearch, readPastSearches } from './past-searches'
 import { findChanged, keepReading, readAll, recallReading } from './readings'
@@ -16,9 +17,13 @@ import { keepForTab, recallTab } from './tabs'
 import { loadPartInto, openViewer, reloadFrame } from './viewer'
 import { markMissingAccess, remindOnce, welcome } from './welcome'
 
-/** Nothing for a page from the web, or for a folder that cannot be read. */
-const readKnownFolder = (url: string) =>
-  url.startsWith('file:') ? readFolder(url).catch(() => null) : Promise.resolve(null)
+const inTurn = createQueue()
+
+/** The folder of the project that a local document is in, or the site of another page. */
+const projectOf = async (url: string) =>
+  url.startsWith('file:')
+    ? findRoot(url, (folder) => readFolder(folder).catch(() => null))
+    : new URL('/', url).href
 
 async function answer(
   message: RequestMessage,
@@ -50,10 +55,13 @@ async function answer(
       return readStyles(message.parts)
     case 'folder':
       return url.startsWith('file:') ? readFolder(message.url) : null
-    case 'sidebarWidth':
-      if (!tab.incognito)
-        await saveSidebarWidth(await findRoot(url, readKnownFolder), message.width)
+    case 'layout': {
+      if (tab.incognito) return true
+      // Looking for the project takes a moment, and what is chosen then is newer.
+      const time = Date.now()
+      await inTurn(async () => saveLayout(await projectOf(url), message.layout, time))
       return true
+    }
     case 'searched':
       if (!tab.incognito && message.text)
         await keepSearch(message.text, message.top, message.isDraft)

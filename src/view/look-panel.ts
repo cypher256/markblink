@@ -1,5 +1,4 @@
 import { DEFAULTS, LIMITS, type Look, lookOf, saveCss, saveSettings } from '../settings'
-import type { LayoutKeeper } from './layout-keeper'
 import { applyCss, applyLook } from './look'
 import { buildOutsideLink } from './outside-link'
 
@@ -15,7 +14,7 @@ export class LookPanel {
   #look: Look
   #before: Look
   #timer = 0
-  /** What counts for more than this document, and is not saved yet. */
+  /** What is not saved yet. */
   #unsaved: Partial<Look> = {}
   #css: string
   #cssBefore: string
@@ -27,14 +26,16 @@ export class LookPanel {
   constructor(
     look: Look,
     css: string,
-    private readonly layout: LayoutKeeper,
     /** Called when the reader closes the panel with a key. */
     private readonly closed: () => void,
     /** Shows the width of the sidebar, which the reader may just be dragging. */
     private readonly showSidebarWidth: (width: number) => void,
-    private readonly saveSidebarWidth: (width: number) => void,
-    /** The folder at the top of the tree. */
-    private readonly top: () => Promise<string>,
+    /** Called when the reader has chosen something, a moment before it is saved. */
+    private readonly changed: () => void,
+    /** Saves how the documents of the project are shown. */
+    private readonly saveLayout: () => void,
+    /** Uses it for all projects. */
+    private readonly useForAll: () => Promise<void>,
   ) {
     this.#look = lookOf(look)
     this.#before = this.#look
@@ -57,9 +58,9 @@ export class LookPanel {
     for (const show of this.#items.values()) show()
   }
 
-  /** The chosen width, also while the one from before is shown. */
-  get sidebarWidth(): number {
-    return this.#look.sidebarWidth
+  /** What was chosen, also while the look from before is shown. */
+  get look(): Look {
+    return this.#look
   }
 
   /** Takes the width that the reader has given the sidebar at its edge. */
@@ -92,9 +93,9 @@ export class LookPanel {
 
   /** Saves what is still waiting to be saved. */
   #save(): void {
-    const { font, sidebarWidth } = this.#unsaved
+    const { font, ...layout } = this.#unsaved
     if (font !== undefined) void saveSettings({ font })
-    if (sidebarWidth !== undefined) this.saveSidebarWidth(sidebarWidth)
+    if (Object.keys(layout).length > 0) this.saveLayout()
     if (this.#cssTimer) void saveCss(this.#css)
     clearTimeout(this.#timer)
     clearTimeout(this.#cssTimer)
@@ -123,24 +124,17 @@ export class LookPanel {
     for (const name of Object.keys(changes)) this.#items.get(name as keyof Look)!()
     this.#compare.disabled = false
     this.#show(false)
-    const { font, sidebarWidth, ...layout } = changes
-    if (Object.keys(layout).length > 0) {
-      this.layout.change(layout)
-      this.layoutChanged()
-    }
-    if (font !== undefined) this.#unsaved.font = font
-    if (sidebarWidth !== undefined) this.#unsaved.sidebarWidth = sidebarWidth
-    if (font === undefined && sidebarWidth === undefined) return
+    this.#unsaved = { ...this.#unsaved, ...changes }
+    this.changed()
+    this.layoutChanged()
     // Chrome limits how often synced settings are saved.
     clearTimeout(this.#timer)
     this.#timer = window.setTimeout(() => this.#save(), 400)
   }
 
-  /** The layout can be used for other documents again after it changes. */
+  /** It can be used for all projects again after it changes. */
   layoutChanged(): void {
-    for (const button of this.element.querySelectorAll<HTMLButtonElement>('.look-share button')) {
-      button.disabled = false
-    }
+    this.element.querySelector<HTMLButtonElement>('.look-share button')!.disabled = false
   }
 
   readonly #compare = document.createElement('button')
@@ -174,12 +168,11 @@ export class LookPanel {
     version.className = 'look-version'
     version.textContent = `Markblink ${chrome.runtime.getManifest().version}`
     this.element.replaceChildren(
-      this.#heading('lookThisFile'),
+      this.#heading(isLocal ? 'lookThisTree' : 'lookThisSite'),
       this.#choice('theme', ['auto', 'light', 'dark']),
       this.#slider('textWidth', 'textWidth'),
-      this.#share(),
-      this.#heading(isLocal ? 'lookThisTree' : 'lookThisSite'),
       this.#slider('sidebarWidth', 'menuWidth'),
+      this.#share(),
       this.#heading('lookAllFiles'),
       this.#choice('font', ['sans', 'serif', 'mono']),
       this.#cssEditor(),
@@ -195,32 +188,22 @@ export class LookPanel {
     return heading
   }
 
-  /** Says that this document keeps its layout, and offers the same one for others. */
+  /** Offers the same layout for all projects. */
   #share(): HTMLElement {
     const share = document.createElement('div')
     share.className = 'look-share'
     const help = document.createElement('p')
     help.textContent = text('layoutHelp')
-    share.append(help)
-    const actions = {
-      layoutFolder: () => this.layout.useForFolder(),
-      ...(isLocal && { layoutTree: async () => this.layout.useForFolder(await this.top()) }),
-      layoutAll: () => this.layout.useForAll(),
-    }
-    for (const [name, action] of Object.entries(actions)) {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.className = 'text-button'
-      button.textContent = text(name)
-      button.addEventListener('click', async () => {
-        // One at a time. A change made from here on enables both again.
-        const buttons = [...share.querySelectorAll('button')]
-        for (const each of buttons) each.disabled = true
-        await action()
-        for (const each of buttons) if (each !== button) each.disabled = false
-      })
-      share.append(button)
-    }
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'text-button'
+    button.textContent = text('layoutAll')
+    button.addEventListener('click', () => {
+      button.disabled = true
+      this.#save()
+      void this.useForAll()
+    })
+    share.append(help, button)
     return share
   }
 

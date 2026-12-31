@@ -50,127 +50,144 @@ async function projects(file: (name: string, content: string) => Promise<string>
   return root
 }
 
-test('each document keeps its own width and sidebar', async ({ page, context, file }) => {
-  const [a, b] = [await file('a.md', text), await file('b.md', text)]
-  await page.goto(a)
-  const sidebar = page.locator('.sidebar')
-  await expect(sidebar).toBeVisible()
-  await page.keyboard.press('Alt+Shift+S')
+const pickTheme = (page: Page) =>
+  page.locator('.look-panel input[name=markblink-theme]').last().check()
+const themeOf = (page: Page, theme: string) =>
+  expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+const openLook = async (page: Page) => {
+  await expect(page.locator('article')).toBeVisible()
   await page.keyboard.press('Alt+Shift+L')
-  await setWidth(page, 1200)
-  await expect.poll(() => widthOf(page)).toBe(1200)
+}
 
-  // Leaves at once, before the change would be saved on its own.
-  await page.goto(b)
-  await expect(sidebar).toBeVisible()
-  expect(await widthOf(page)).toBe(1012)
-  // The sidebar that the reader uses stays open, and the document still remembers its own.
-  await page.goto(a)
-  await expect.poll(() => widthOf(page)).toBe(1200)
-  await expect(sidebar).toBeVisible()
-  await page.keyboard.press('Alt+Shift+L')
-  await setWidth(page, 1100)
-  await saved(context, { textWidth: 1100 })
-  const other = await context.newPage()
-  await other.goto(a)
-  await expect.poll(() => widthOf(other)).toBe(1100)
-  await expect(other.locator('.sidebar')).toBeHidden()
-  // Closed by the reader, it is closed. A document that has it open opens it again.
-  await page.keyboard.press('Alt+Shift+S')
-  await expect(sidebar).toBeHidden()
-  await page.reload()
-  await expect.poll(() => widthOf(page)).toBe(1100)
-  await expect(sidebar).toBeHidden()
-  await page.goto(b)
-  await expect(sidebar).toBeVisible()
-  // What is seen is what the others get.
-  await page.goto(a)
-  await expect(sidebar).toBeVisible()
-  await page.keyboard.press('Alt+Shift+L')
-  await page.locator('.look-share button').first().click()
-  await expect(other.locator('.sidebar')).toBeVisible()
-  await expect(sidebar).toBeVisible()
-})
-
-test('a button uses the layout for the folder, the tree or all projects', async ({
-  page,
-  context,
-  file,
-}) => {
-  test.slow()
+test('all documents of a tree have the same theme and width', async ({ page, context, file }) => {
   const root = await projects(file)
   const at = (name: string) => new URL(name, root).href
-  /** Opens a document with a width and a theme of its own. */
-  const openOwn = async (name: string) => {
-    const other = await context.newPage()
-    await other.goto(at(name))
-    await expect(other.locator('article')).toBeVisible()
-    await other.keyboard.press('Alt+Shift+L')
-    await setOwn(other)
-    return other
-  }
-  const setOwn = async (other: Page) => {
-    const since = Date.now()
-    await setWidth(other, 700)
-    await other.locator('.look-panel input[name=markblink-theme]').last().check()
-    await expect.poll(() => widthOf(other)).toBe(700)
-    // A button pressed elsewhere must come after it.
-    await saved(context, { textWidth: 700, theme: 'dark' }, since)
-  }
-  const others = {
-    folder: await openOwn('one/docs/b.md'),
-    tree: await openOwn('one/top.md'),
-    all: await openOwn('two/c.md'),
-  }
-  await page.bringToFront()
   await page.goto(at('one/docs/a.md'))
-  await expect(page.locator('article')).toBeVisible()
-  await page.keyboard.press('Alt+Shift+L')
-  const buttons = page.locator('.look-share button')
-  await expect(buttons).toHaveCount(3)
-  const reach = { folder: ['folder'], tree: ['folder', 'tree'], all: ['folder', 'tree', 'all'] }
-  for (const [index, [button, reached]] of Object.entries(reach).entries()) {
-    const width = 800 + index * 100
-    await setWidth(page, width)
-    await buttons.nth(index).click()
-    await expect(buttons.nth(index), button).toBeDisabled()
-    for (const [name, other] of Object.entries(others)) {
-      const isReached = reached.includes(name)
-      await expect.poll(() => widthOf(other), `${button}: ${name}`).toBe(isReached ? width : 700)
-      const theme = isReached ? 'auto' : 'dark'
-      await expect(other.locator('html')).toHaveAttribute('data-theme', theme)
-      if (isReached) await setOwn(other)
-    }
-  }
-})
-
-test('each document keeps its own theme, and a folder can have one', async ({ page, file }) => {
-  await page.emulateMedia({ colorScheme: 'light' })
-  const [a, b] = [await file('a.md', text), await file('b.md', text)]
-  const dark = 'rgb(20, 23, 28)'
-  const background = (color: string) =>
-    expect(page.locator('body')).toHaveCSS('background-color', color)
-  await page.goto(a)
-  await expect(page.locator('article')).toBeVisible()
-  await page.keyboard.press('Alt+Shift+L')
-  await page.locator('.look-panel input[name=markblink-theme]').last().check()
-  await background(dark)
+  await openLook(page)
+  await setWidth(page, 1200)
+  await pickTheme(page)
+  await expect.poll(() => widthOf(page)).toBe(1200)
 
   // Leaves at once, before the change would be saved on its own.
-  await page.goto(b)
-  await expect(page.locator('article')).toBeVisible()
-  await background('rgb(255, 255, 255)')
-  await page.goto(a)
-  await background(dark)
-
-  await page.keyboard.press('Alt+Shift+L')
-  await page.locator('.look-share button').first().click()
-  await page.goto(b)
-  await background(dark)
+  await page.goto(at('one/docs/b.md'))
+  await expect.poll(() => widthOf(page)).toBe(1200)
+  await themeOf(page, 'dark')
+  await saved(context, { textWidth: 1200, theme: 'dark' })
   // The list of the files in the folder looks the same.
-  await page.goto(new URL('./', a).href)
+  await page.goto(at('one/docs/'))
   await expect(page.locator('article h1')).toBeVisible()
-  await background(dark)
+  await themeOf(page, 'dark')
+
+  // Also in other tabs, but not in another project.
+  const [same, different] = [await context.newPage(), await context.newPage()]
+  await same.goto(at('one/top.md'))
+  await expect.poll(() => widthOf(same)).toBe(1200)
+  await themeOf(same, 'dark')
+  await different.goto(at('two/c.md'))
+  await expect.poll(() => widthOf(different)).toBe(1012)
+  await themeOf(different, 'auto')
+
+  // Another tab that is open follows, and one that is elsewhere finds it when it comes back.
+  await page.goto(at('one/docs/a.md'))
+  await openLook(page)
+  await page.goto('about:blank')
+  await openLook(same)
+  await setWidth(same, 900)
+  await saved(context, { textWidth: 900 })
+  await page.goto(at('one/docs/a.md'))
+  await expect.poll(() => widthOf(page)).toBe(900)
+  await openLook(page)
+  await setWidth(page, 800)
+  await expect.poll(() => widthOf(same)).toBe(800)
+  await expect.poll(() => widthOf(different)).toBe(1012)
+})
+
+test('a tree with two projects looks the same everywhere', async ({ page, context, file }) => {
+  const root = await projects(file)
+  const at = (name: string) => new URL(name, root).href
+  const other = await context.newPage()
+  await other.goto(at('two/c.md'))
+  await openLook(other)
+  await setWidth(other, 700)
+  await saved(context, { textWidth: 700 })
+
+  await page.bringToFront()
+  await page.goto(at('one/top.md'))
+  await expect.poll(() => widthOf(page)).toBe(1012)
+  await page.locator('.sidebar-tabs button').nth(1).click()
+  await page.locator('.tree-head .text-button').click()
+  await page.locator('.tree summary').filter({ hasText: 'two' }).click()
+  await page.locator('.tree li > a').filter({ hasText: 'c.md' }).click()
+  await expect(page).toHaveURL(/two\/c\.md$/)
+  await expect.poll(() => widthOf(page)).toBe(1012)
+  // What is chosen there counts for that project, and for this tree.
+  await openLook(page)
+  await pickTheme(page)
+  await themeOf(other, 'dark')
+  await expect.poll(() => widthOf(other)).toBe(1012)
+  await page.locator('.tree li > a').filter({ hasText: 'top.md' }).click()
+  await expect(page).toHaveURL(/top\.md$/)
+  await themeOf(page, 'dark')
+})
+
+test('a project remembers whether its sidebar is open', async ({ page, context, file }) => {
+  const root = await projects(file)
+  const at = (name: string) => new URL(name, root).href
+  const sidebar = page.locator('.sidebar')
+  await page.goto(at('one/docs/a.md'))
+  await expect(sidebar).toBeVisible()
+  const open = await context.newPage()
+  await open.goto(at('one/docs/a.md'))
+  await expect(open.locator('.sidebar')).toBeVisible()
+
+  await page.bringToFront()
+  await page.keyboard.press('Alt+Shift+S')
+  await expect(sidebar).toBeHidden()
+  await saved(context, { sidebar: false })
+  await page.goto(at('one/docs/b.md'))
+  await expect(page.locator('article')).toBeVisible()
+  await expect(sidebar).toBeHidden()
+  const other = await context.newPage()
+  await other.goto(at('one/top.md'))
+  await expect(other.locator('article')).toBeVisible()
+  await expect(other.locator('.sidebar')).toBeHidden()
+  await other.goto(at('two/c.md'))
+  await expect(other.locator('.sidebar')).toBeVisible()
+  // Nobody takes it away from a reader who has it open.
+  await expect(open.locator('.sidebar')).toBeVisible()
+  await open.goto(at('one/docs/b.md'))
+  await expect(open.locator('.sidebar')).toBeVisible()
+})
+
+test('a button uses the layout for all projects', async ({ page, context, file }) => {
+  const root = await projects(file)
+  const at = (name: string) => new URL(name, root).href
+  const other = await context.newPage()
+  await other.goto(at('two/c.md'))
+  await openLook(other)
+  await setWidth(other, 700)
+  await other.locator('.sidebar-grip').press('ArrowRight')
+  await width(other, 316)
+  await saved(context, { textWidth: 700, sidebarWidth: 316 })
+
+  await page.bringToFront()
+  await page.goto(at('one/docs/a.md'))
+  await openLook(page)
+  await setWidth(page, 900)
+  await pickTheme(page)
+  const button = page.locator('.look-share button')
+  await button.click()
+  await expect(button).toBeDisabled()
+  await expect.poll(() => widthOf(other)).toBe(900)
+  await themeOf(other, 'dark')
+  await width(other, 316)
+  // What is chosen later in one project differs again.
+  await setWidth(other, 800)
+  await expect.poll(() => widthOf(other)).toBe(800)
+  await saved(context, { textWidth: 800 })
+  await expect.poll(() => widthOf(page)).toBe(900)
+  await setWidth(page, 950)
+  await expect(button).toBeEnabled()
 })
 
 test('the edge of the sidebar can be dragged', async ({ page, context, file }) => {
@@ -236,9 +253,7 @@ test('the sidebar stays as wide as it is while the tab shows the same tree', asy
   await page.locator('.sidebar-grip').press('ArrowRight')
   await width(page, 316)
 
-  // Whatever is chosen in the tree, also when it has a layout of its own.
-  await page.keyboard.press('Alt+Shift+L')
-  await setWidth(page, 700)
+  // Whatever is chosen in the tree.
   await pick('top.md')
   await expect(page).toHaveURL(/top\.md$/)
   await width(page, 316)
@@ -257,7 +272,7 @@ test('the sidebar stays as wide as it is while the tab shows the same tree', asy
   const other = await context.newPage()
   await other.goto(at('one/docs/a.md'))
   await width(other, 316)
-  // Nor does an open sidebar stay open in another tree, where a document has it closed.
+  // Nor does an open sidebar stay open in another tree that has it closed.
   const third = await context.newPage()
   await third.goto(at('two/c.md'))
   await expect(third.locator('.sidebar')).toBeVisible()
@@ -271,7 +286,7 @@ test('the sidebar stays as wide as it is while the tab shows the same tree', asy
   await width(other, 300)
   await other.locator('.sidebar-grip').press('ArrowLeft')
   await width(other, 284)
-  await saved(context, { width: 284 })
+  await saved(context, { sidebarWidth: 284 })
   await width(page, 316)
   // Back in the first project, whose tree this tab did not show.
   await other.goto(at('one/top.md'))

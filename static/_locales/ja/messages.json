@@ -321,9 +321,6 @@
   "ownCss": {
     "message": "自分の CSS"
   },
-  "lookThisFile": {
-    "message": "このファイル"
-  },
   "lookThisTree": {
     "message": "このツリー"
   },
@@ -334,16 +331,10 @@
     "message": "すべてのプロジェクト"
   },
   "layoutHelp": {
-    "message": "配色、本文の幅、サイドバーの開閉は、ファイルごとに記憶します。同じ設定を、次の範囲の全ファイルにも適用できます（個別に変えた設定も置き換わります）:"
-  },
-  "layoutFolder": {
-    "message": "このフォルダ"
-  },
-  "layoutTree": {
-    "message": "ツリー全体"
+    "message": "配色、本文の幅、サイドバーの開閉を、すべてのプロジェクトで同じにします。プロジェクトごとに変えた設定も置き換わります。"
   },
   "layoutAll": {
-    "message": "すべてのプロジェクト"
+    "message": "すべてのプロジェクトに適用"
   },
   "sidebarWidth": {
     "message": "ドラッグで幅を変更"

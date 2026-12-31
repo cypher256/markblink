@@ -85,7 +85,7 @@ export class Sidebar {
     return this.#tree.top()
   }
 
-  /** Where the sidebar stays as it is in this tab. */
+  /** Where everything looks the same in this tab. */
   get place(): string {
     return this.#tree.place
   }

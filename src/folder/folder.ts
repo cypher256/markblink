@@ -39,6 +39,6 @@ function showFolder(): void {
 
 // Chrome's own list, and not a page that happens to have such an address.
 if (document.getElementById('tbody') && document.getElementById('parentDirLinkBox')) {
-  void readSaved().then(({ settings, found }) => applyLook({ ...settings, ...found.layout }))
+  void readSaved().then(({ settings }) => applyLook(settings))
   showFolder()
 }

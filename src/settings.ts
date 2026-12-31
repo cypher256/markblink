@@ -17,6 +17,8 @@ export interface Settings {
   backlinks: boolean
   /** How changes are shown when a document is opened that has some. */
   changesAs: ChangesAs
+  /** When the reader chose a layout for all projects, which replaces what they had before. */
+  layoutTime: number
   /** Whether opened documents are kept in the list of recent files. Only the reader turns it on. */
   recent: boolean
 }
@@ -31,6 +33,7 @@ export const DEFAULTS: Settings = {
   tab: 'outline',
   backlinks: false,
   changesAs: 'text',
+  layoutTime: 0,
   recent: false,
 }
 

@@ -1,3 +1,4 @@
+import type { Layout } from './layout'
 import type { PartName } from './parts'
 
 /** What was in a document. */
@@ -59,8 +60,8 @@ export interface Requests {
   styles: { input: { parts: PartName[] }; output: string }
   /** What Chrome shows for a local folder. Only a local file may ask. */
   folder: { input: { url: string }; output: string }
-  /** Keep the width of the sidebar for the project of the page, which may be closing. */
-  sidebarWidth: { input: { width: number }; output: true }
+  /** Keep the layout for the project of the page, which may be closing. */
+  layout: { input: { layout: Layout }; output: true }
   /**
    * What was searched for in a folder, the newest last, after adding a new text to it. A draft gives
    * way to what the reader writes on.

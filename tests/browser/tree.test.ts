@@ -301,7 +301,8 @@ test('takes nothing that another local page has put in the place of the tree', a
   const lists = (href: string) => [
     [root, { folders: [], documents: [entry(url), entry(href)], others: [] }],
   ]
-  const settings = { theme: 5, font: {}, tab: 'folder', textWidth: 'wide' }
+  const settings = { theme: 5, font: {}, tab: 'folder', textWidth: 'wide', sidebarWidth: 320 }
+  const look = { place: root, time: Date.now() * 2, settings }
   const bad = [
     { root, open: 1, filter: [], scroll: 'x', lists: lists('javascript:alert(1)') },
     { root, lists: lists(`${root}../../outside.md`) },
@@ -310,17 +311,17 @@ test('takes nothing that another local page has put in the place of the tree', a
   ]
   for (const state of bad) {
     await page.addInitScript(
-      ([state, sidebar]) => {
+      ([state, look]) => {
         sessionStorage.setItem('markblink-tab', '')
         sessionStorage.setItem('markblink-tree', state!)
-        sessionStorage.setItem('markblink-sidebar', sidebar!)
+        sessionStorage.setItem('markblink-look', look!)
         const seen: string[] = []
         Object.assign(globalThis, { seen })
         new MutationObserver(() => {
           for (const link of document.querySelectorAll('.tree li > a')) seen.push(link.textContent)
         }).observe(document, { childList: true, subtree: true })
       },
-      [JSON.stringify(state), JSON.stringify({ width: 320, open: true, place: root, settings })],
+      [JSON.stringify(state), JSON.stringify(look)],
     )
     await page.goto(url)
     await expect(page.locator('article h1')).toHaveText('A')
@@ -333,8 +334,8 @@ test('takes nothing that another local page has put in the place of the tree', a
   await page.addInitScript((root) => {
     // Without this, the extension would put its own copy there when Chrome starts with nothing.
     sessionStorage.setItem('markblink-tab', '')
-    const sidebar = { width: 'x', open: 'false', place: root }
-    sessionStorage.setItem('markblink-sidebar', JSON.stringify(sidebar))
+    const look = { place: root, time: 'x', settings: { sidebarWidth: 'x', sidebar: 'false' } }
+    sessionStorage.setItem('markblink-look', JSON.stringify(look))
   }, root)
   await page.goto(url)
   await expect(page.locator('.sidebar')).toHaveCSS('width', '300px')

@@ -321,9 +321,6 @@
   "ownCss": {
     "message": "Your own CSS"
   },
-  "lookThisFile": {
-    "message": "This document"
-  },
   "lookThisTree": {
     "message": "This tree"
   },
@@ -334,16 +331,10 @@
     "message": "All projects"
   },
   "layoutHelp": {
-    "message": "Markblink remembers the theme, the text width, and whether the sidebar is open, for each document. To use the same settings for all documents in one of these, in place of any others:"
-  },
-  "layoutFolder": {
-    "message": "This folder"
-  },
-  "layoutTree": {
-    "message": "The whole tree"
+    "message": "Use this theme and text width in all projects, with the sidebar open or closed as it is now. This replaces what each project had."
   },
   "layoutAll": {
-    "message": "All projects"
+    "message": "Apply to all projects"
   },
   "sidebarWidth": {
     "message": "Drag to change the width"

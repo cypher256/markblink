@@ -108,7 +108,7 @@ One thing to know: if a document includes images from the web, Chrome loads them
 - The other files of a project, beside the tree: images, code with colors and line numbers, web pages, PDF, audio and video.
 - The Markdown source with line numbers and colors, one click away.
 - The file’s path above the text, with a link to each folder.
-- Each document remembers its own theme and text width, and whether the sidebar is open. One click applies the same settings to a folder, to the whole tree or to all projects. The width of the sidebar is remembered for each project.
+- Each project remembers its theme, its text width, how wide the sidebar is, and whether it is open, so all documents in the tree look the same. One click uses the same theme and text width in all projects, with the sidebar open or closed as it is now.
 - Text from around the world: right-to-left languages, line breaks in Chinese and Japanese, and older encodings.
 
 ![The sidebar with the Markdown files of a project as a tree, a field to search them, and the path of the open file above the text](store/images/en-2.png)

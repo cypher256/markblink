@@ -197,11 +197,10 @@ export class FolderTree {
     this.#filter.select()
   }
 
-  /** Where the sidebar stays as it is in this tab: in the tree, or in the folder without one. */
+  /** Where everything looks the same in this tab: in the tree, or in the folder without one. */
   get place(): string {
-    return isInTree(this.#current, this.#state)
-      ? this.#state.root!
-      : new URL('./', this.#current).href
+    if (isInTree(this.#current, this.#state)) return this.#state.root!
+    return new URL(this.#current.startsWith('file:') ? './' : '/', this.#current).href
   }
 
   /** The top of the tree that has the document in it, whatever the reader looks at just now. */

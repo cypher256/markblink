@@ -1,4 +1,4 @@
-import type { Settings } from '../settings'
+import { DEFAULTS, type Settings } from '../settings'
 import { keepForTab } from '../tab-memory'
 import type { FolderList } from './list'
 
@@ -70,32 +70,34 @@ export function writeState(state: State): void {
 export const isInTree = (address: string, { root }: { root?: string } = readState()): boolean =>
   root !== undefined && root.endsWith('/') && address.startsWith(root)
 
-const SIDEBAR = 'markblink-sidebar'
+const LOOK = 'markblink-look'
 
-/** What the sidebar of a tab was like, and the folder where that counts. */
-export interface TabSidebar {
-  width: number
-  open: boolean
+/** What the page before in this tab looked like, and the folder where that counts. */
+export interface TabLook {
   place: string
-  /** What the page looked like, for the moment until the settings are read. */
+  /** The tab knows what was chosen elsewhere until then. */
+  time: number
   settings: Settings
 }
 
-/** The sidebar stays as it is while the tab shows the same tree. */
-export function readTabSidebar(address: string): TabSidebar | undefined {
+/** Everything looks the same while the tab shows the same tree. */
+export function readTabLook(address: string): TabLook | undefined {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(SIDEBAR)!) as TabSidebar
-    const isWhole = typeof saved.width === 'number' && typeof saved.open === 'boolean'
-    return isWhole && isInTree(address, { root: saved.place }) ? saved : undefined
+    const { place, time, settings } = JSON.parse(sessionStorage.getItem(LOOK)!) as TabLook
+    if (!isInTree(address, { root: place })) return undefined
+    const known = Object.entries(settings).filter(
+      ([name, value]) => typeof value === typeof DEFAULTS[name as keyof Settings],
+    )
+    return { place, time, settings: { ...DEFAULTS, ...Object.fromEntries(known) } }
   } catch {
     return undefined
   }
 }
 
-export function keepTabSidebar(sidebar: TabSidebar): void {
+export function keepTabLook(look: TabLook): void {
   try {
-    keepForTab(SIDEBAR, JSON.stringify(sidebar))
+    keepForTab(LOOK, JSON.stringify(look))
   } catch {
-    // The page may not store anything. The next one then has the width of its project.
+    // The page may not store anything. The next one then looks as its project does.
   }
 }
