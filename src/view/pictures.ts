@@ -17,7 +17,7 @@ export class Pictures {
   readonly #shown = new Map<string, string | null>()
   readonly #codes = new Map<string, string>()
   #next = 0
-  #isLooking = false
+  #looking: Promise<void> | undefined
 
   constructor(
     private readonly article: HTMLElement,
@@ -25,12 +25,19 @@ export class Pictures {
     private readonly found: (pictures: Map<string, Picture>) => void,
   ) {}
 
-  /** Looks at one picture each time, so that a document with many of them takes no more work. */
-  async look(): Promise<void> {
+  /**
+   * Looks at one picture each time, so that a document with many of them takes no more work. The
+   * first time, it looks at all of them, which may take longer than until the next call.
+   */
+  look(): Promise<void> {
+    this.#looking ??= this.#look().finally(() => (this.#looking = undefined))
+    return this.#looking
+  }
+
+  async #look(): Promise<void> {
     // One file may be shown more than once.
     const files = [...new Set(this.#all().flatMap((picture) => fileOf(picture) ?? []))]
-    if (this.#isLooking || files.length === 0) return
-    this.#isLooking = true
+    if (files.length === 0) return
     // At first all of them, or else nobody knows later what was there before.
     const first = files.filter((file) => !this.#shown.has(file))
     const found = new Map<string, Picture>()
@@ -40,7 +47,6 @@ export class Pictures {
       const picture = await this.#lookAt(file)
       if (picture) found.set(file, picture)
     }
-    this.#isLooking = false
     if (found.size > 0) this.found(found)
   }
 

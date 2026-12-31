@@ -1,5 +1,7 @@
 export type Theme = 'auto' | 'light' | 'dark'
 export type Font = 'sans' | 'serif' | 'mono'
+/** In the text itself, or with the old version above the new one, or beside it. */
+export type ChangesAs = 'text' | 'inline' | 'side'
 export type SidebarTab = 'outline' | 'folder' | 'recent'
 
 export interface Settings {
@@ -13,6 +15,8 @@ export interface Settings {
   tab: SidebarTab
   /** Whether the list of links to the document is open. */
   backlinks: boolean
+  /** How changes are shown when a document is opened that has some. */
+  changesAs: ChangesAs
   /** Whether opened documents are kept in the list of recent files. Only the reader turns it on. */
   recent: boolean
 }
@@ -26,6 +30,7 @@ export const DEFAULTS: Settings = {
   sidebarWidth: 300,
   tab: 'outline',
   backlinks: false,
+  changesAs: 'text',
   recent: false,
 }
 

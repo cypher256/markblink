@@ -24,7 +24,7 @@ import { LayoutKeeper } from './layout-keeper'
 import { LookPanel } from './look-panel'
 import { showNotice } from './notice'
 import { Pictures } from './pictures'
-import { returnToPlace, scrollUntilThere } from './place'
+import { hasPlace, returnToPlace, scrollUntilThere } from './place'
 import { savePage } from './save'
 import { readSaved, type Saved, savedOf, watchSaved } from './saved'
 import { createGrip } from './sidebar/grip'
@@ -55,6 +55,8 @@ export class DocumentView {
   #text = ''
   #turn = 0
   #follows = 0
+  /** The reader has not done anything on the page yet, so it may still show something else. */
+  #isNew = true
   #settings: Settings
   readonly #layout: LayoutKeeper
   readonly #grip: ReturnType<typeof createGrip>
@@ -96,14 +98,14 @@ export class DocumentView {
       label: 'compareInline',
       key: 'D',
       side: 'changes',
-      run: () => this.#compareAs('inline'),
+      run: () => this.#chooseMode('inline'),
     },
     {
       icon: 'compare',
       label: 'compareSide',
       key: 'C',
       side: 'changes',
-      run: () => this.#compareAs('side'),
+      run: () => this.#chooseMode('side'),
     },
     { icon: 'look', label: 'look', key: 'L', side: 'end', run: () => this.#openLook() },
     { icon: 'source', label: 'source', key: 'U', side: 'end', run: () => this.#showSource() },
@@ -158,6 +160,8 @@ export class DocumentView {
       event.preventDefault()
       this.#search()
     })
+    for (const type of ['wheel', 'pointerdown', 'keydown'] as const)
+      addEventListener(type, () => (this.#isNew = false), { once: true, passive: true })
     this.#toolbar.setPressed('look', false)
     this.#toolbar.setPressed('source', false)
     this.#compareAs(undefined)
@@ -186,6 +190,7 @@ export class DocumentView {
 
   /** Goes to what a search has found. */
   async reach(goal: Goal): Promise<void> {
+    this.#isNew = false
     if (this.#file.url) this.#openFile(undefined)
     this.#compareAs(undefined)
     if (this.article.hidden) this.#showSource()
@@ -225,11 +230,11 @@ export class DocumentView {
     this.#compareAs(undefined)
   }
 
-  /** Shows the old version with the new one, or the document again when it is shown already. */
+  /** Shows the old version with the new one, or only the document. */
   #compareAs(mode: Mode | undefined): void {
     const { view } = this.#changes
     const before = view.mode
-    const spot = this.#changes.compareAs(mode === before ? undefined : mode)
+    const spot = this.#changes.compareAs(mode)
     for (const [label, mode] of [
       ['compareInline', 'inline'],
       ['compareSide', 'side'],
@@ -285,7 +290,31 @@ export class DocumentView {
   look(modified: string | null, isSame: boolean): void {
     this.#changes.date(modified)
     if (isSame) this.#changes.pause()
-    void this.#pictures.look()
+    this.#compareAsBefore()
+    void this.#pictures.look().then(() => {
+      // They may be all that has changed.
+      this.#compareAsBefore()
+      // Else, not all of them were looked at.
+      if (!document.hidden) this.#isNew = false
+    })
+  }
+
+  /**
+   * Shows the changes in a document that was just opened in the way that the reader chose last. Not
+   * later, because nothing may take away the text that they are reading.
+   */
+  #compareAsBefore(): void {
+    const { changesAs } = this.#settings
+    if (!this.#isNew || this.article.hidden || hasPlace()) return
+    if (changesAs === 'inline' || changesAs === 'side') this.#compareAs(changesAs)
+  }
+
+  /** Shows both versions, or the document again when the button is pressed once more. */
+  #chooseMode(mode: Mode): void {
+    const { view } = this.#changes
+    const before = view.mode
+    this.#compareAs(mode === before ? undefined : mode)
+    if (view.mode !== before) void saveSettings({ changesAs: view.mode ?? 'text' })
   }
 
   async #update(text: string, started?: () => void): Promise<Update | void> {

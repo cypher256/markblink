@@ -710,9 +710,13 @@
       pointer-events: auto;
     }
 
-    /* The button of an open sidebar stays with it, and those for changes while one is unseen. */
+    /* The button of an open sidebar stays with it, and those for changes while one is unseen,
+       or while they lead back to the text. */
     &.away:not(:focus-within, :hover)
-      > div:not(:root[data-sidebar] :first-child, .toolbar-changes[data-unseen]) {
+      > div:not(
+        :root[data-sidebar] :first-child,
+        .toolbar-changes:is([data-unseen], :has([aria-pressed='true']))
+      ) {
       opacity: 0;
       pointer-events: none;
     }
@@ -738,7 +742,7 @@
         margin-inline-end: 0;
       }
 
-      & .compare-button {
+      & .compare-button:not([aria-pressed='true']) {
         display: none;
       }
     }

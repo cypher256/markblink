@@ -151,8 +151,8 @@ test('compares pictures that were drawn again under the same name', async ({
   await expect(page.locator('article [data-markblink-new]')).toHaveCount(3)
   await expect(page.locator('.toolbar-changes')).toBeVisible()
   await expect(unseen).toHaveCount(0)
+  await expect(page.locator('.compare')).toBeVisible()
 
-  await side(page).click()
   await done(page).click()
   await expect(page.locator('article')).toBeVisible()
   await expect(page.locator('article [data-markblink-new]')).toHaveCount(0)
@@ -239,4 +239,55 @@ test('stacks both versions in a narrow window, and runs nothing from the old one
   for (const name of ['changes', 'end'])
     await expect(page.locator(`.toolbar-${name}`)).toBeInViewport({ ratio: 1 })
   expect(await page.title()).toBe('A')
+})
+
+test('opens the next changed document in the way that was chosen last', async ({
+  page,
+  context,
+  file,
+}) => {
+  const url = await file('a.md', '# A\n\nOld text\n')
+  const other = await file('b.md', '# B\n\nOld words\n')
+  for (const [address, text] of [
+    [url, 'Old text'],
+    [other, 'Old words'],
+  ] as const) {
+    await page.goto(address)
+    await isRead(context, text)
+  }
+  const chosen = () =>
+    context
+      .serviceWorkers()[0]!
+      .evaluate(async () => (await chrome.storage.sync.get('changesAs'))['changesAs'])
+  await page.goto('about:blank')
+  await save(url, '# A\n\nOld text, new\n')
+  await save(other, '# B\n\nOld words, new\n')
+  await page.goto(url)
+  await expect(side(page)).toBeVisible()
+  await expect(page.locator('.compare')).toBeHidden()
+  await side(page).click()
+  await expect.poll(chosen).toBe('side')
+
+  // Not when the address leads to a place in the text.
+  await page.goto(`${other}#b`)
+  await expect(side(page)).toBeVisible()
+  await expect(page.locator('.compare')).toBeHidden()
+  await page.goto('about:blank')
+  await page.goto(other)
+  await expect(both(page, 'changed')).toHaveText(['Old words', 'Old words, new'])
+  await expect(side(page)).toHaveAttribute('aria-pressed', 'true')
+  // Being done with the changes is not another choice.
+  await done(page).click()
+  await expect(page.locator('article')).toBeVisible()
+  expect(await chosen()).toBe('side')
+  // Nothing takes away the text that is being read.
+  await save(other, '# B\n\nOld words, newer\n')
+  await expect(page.locator('article [data-markblink-new]')).toHaveText(['Old words, newer'])
+  await expect(side(page)).toBeVisible()
+  await expect(page.locator('.compare')).toBeHidden()
+
+  await side(page).click()
+  await side(page).click()
+  await expect.poll(chosen).toBe('text')
+  await expect(page.locator('article')).toBeVisible()
 })
