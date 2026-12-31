@@ -282,8 +282,8 @@ export class DocumentView {
   /** Marks what is new since the document was last read, in this tab or in another. */
   async compare(): Promise<void> {
     const kept = await request('recallReading', {})
-    if (kept) this.#changes.recall(...kept)
-    else this.#changes.begin()
+    if (Array.isArray(kept)) this.#changes.recall(...kept)
+    else this.#changes.begin(kept ?? undefined)
   }
 
   /** Tells that the page has looked at the file, and whether it was the same at the look before. */

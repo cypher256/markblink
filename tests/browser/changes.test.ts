@@ -486,6 +486,11 @@ test('shows in the tree which documents have changed', async ({ page, context, f
   await at(never, -0.1)
   await pause(context)
   expect(await dot('never')).toBe(true)
+  // It says so, instead of leaving the reader to look for marks.
+  await expect(bar(page)).toHaveText(/\d:\d\d/)
+  await expect(bar(page).locator('button:visible')).toHaveCount(1)
+  await page.keyboard.press('Alt+Shift+C')
+  await expect(page.locator('article')).toBeVisible()
   await documents.filter({ hasText: 'same.md' }).click()
   await expect(page.locator('article h1')).toHaveText('Same')
   await expect.poll(() => dot('never')).toBe(false)

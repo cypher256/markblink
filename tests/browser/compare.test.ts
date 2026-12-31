@@ -248,6 +248,9 @@ test('stacks both versions in a narrow window, and runs nothing from the old one
   for (const name of ['changes', 'end'])
     await expect(page.locator(`.toolbar-${name}`)).toBeInViewport({ ratio: 1 })
   expect(await page.title()).toBe('A')
+  // The room between the buttons belongs to the text.
+  const isText = () => !document.elementFromPoint(200, 20)?.closest('.toolbar')
+  expect(await page.evaluate(isText)).toBe(true)
 })
 
 test('opens the next changed document in the way that was chosen last', async ({

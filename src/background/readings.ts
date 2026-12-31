@@ -1,4 +1,5 @@
 import { codeOf, placesOf } from '../layout'
+import { isAfter } from '../moment'
 import type { Progress, Reading } from '../messages'
 import { createQueue } from './in-turn'
 import { walk } from './walk'
@@ -35,7 +36,7 @@ export const keepReading = (url: string, progress: Progress, reading?: Reading):
     })
   })
 
-export async function recallReading(url: string): Promise<[Reading, Progress] | null> {
+export async function recallReading(url: string): Promise<[Reading, Progress] | number> {
   const [text, progress] = [PREFIX + codeFor(url), PROGRESS + codeFor(url)]
   const saved = await inTurn(() =>
     chrome.storage.session.get<Record<string, unknown>>([text, progress]),
@@ -43,7 +44,9 @@ export async function recallReading(url: string): Promise<[Reading, Progress] | 
   if (saved[text] && saved[progress]) return [saved[text] as Reading, saved[progress] as Progress]
   // Only another document takes up more room.
   await inTurn(forgetOldReadings)
-  return null
+  const { since, read } = await inTurn(recallTimes)
+  // It may have been read, and forgotten since.
+  return Math.max(since, read[codeFor(url)] ?? 0)
 }
 
 /** From now on, a change to a document that was not read is new. */
@@ -54,8 +57,6 @@ export const startReading = (): Promise<void> =>
 export async function findChanged(root: string): Promise<[href: string, time: number][]> {
   const { since, read } = await inTurn(recallTimes)
   const changed: [string, number][] = []
-  // Times of files have whole seconds, and one may change again in the second it was read.
-  const isAfter = (time: number, moment: number) => time > moment - 1000
   await walk(
     root,
     (documents) => {

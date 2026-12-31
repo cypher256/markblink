@@ -1,4 +1,5 @@
 import { codeOf } from '../layout'
+import { isAfter } from '../moment'
 import type { Progress, Reading, Version } from '../messages'
 import type { BlockList } from './blocks'
 import { ChangeNote } from './change-note'
@@ -53,6 +54,8 @@ export class Changes {
   #marks: Mark[] = []
   /** The marks from the last time. Those of pictures come back later than the others. */
   #recalled = new Map<string, Seen>()
+  /** A change after this one was never seen, and nobody remembers what was there before it. */
+  #since: number | undefined
   /** The document on the page is not half written. */
   #paused = false
   /** The reader has had the document in front of them since the page was opened. */
@@ -110,7 +113,7 @@ export class Changes {
    * change is now that the reader was at, or that came next.
    */
   compareAs(mode: Mode | undefined): Element | undefined {
-    if (mode && this.bar.hidden) return
+    if (mode && (this.bar.hidden || this.#marks.length === 0)) return
     const spots = this.#spots()
     const spot = spots[Math.min(countAbove(spots, 0), spots.length - 1)]
     const mark = this.#marks.find((mark) => spotOf(mark) === spot)
@@ -133,6 +136,7 @@ export class Changes {
     this.#known = this.#now
     this.#knownPictures = { ...this.#knownPictures, ...this.#codes() }
     this.#recalled.clear()
+    this.#since = undefined
     this.#isCut = false
     this.#readAt = Date.now()
     this.#mark()
@@ -155,9 +159,14 @@ export class Changes {
     this.#mark([])
   }
 
-  /** The reader sees the document for the first time, so all that is there now is not new. */
-  begin(): void {
-    if (!this.#known) this.#mark()
+  /**
+   * The reader sees the document for the first time, so all that is there now is not new. The tree
+   * has a dot beside its name when it was changed after a moment.
+   */
+  begin(since: number | undefined): void {
+    if (this.#known) return
+    this.#since = since
+    this.#mark()
   }
 
   /** Tells when the file was last changed. */
@@ -340,10 +349,21 @@ export class Changes {
   update(): void {
     const { length } = this.#places()
     const isAway = this.article.hidden && !this.view.mode
-    this.bar.hidden = length === 0 || this.#changedAt === undefined || isAway
+    if (length > 0) this.#since = undefined
+    const isUnknown = this.#since !== undefined && isAfter(this.#changedAt ?? NaN, this.#since)
+    this.bar.hidden = !(length > 0 || isUnknown) || this.#changedAt === undefined || isAway
+    this.bar.toggleAttribute('data-unknown', isUnknown)
     // The path of the document makes room, and the tree has a dot beside its name.
-    document.documentElement.toggleAttribute('data-changes', length > 0)
+    document.documentElement.toggleAttribute('data-changes', length > 0 || isUnknown)
     if (this.bar.hidden) return
+    if (isUnknown) {
+      this.#count.textContent = chrome.i18n.getMessage('changesUnknown')
+      this.#times.textContent = chrome.i18n.getMessage(
+        'changesUnknownWhy',
+        nameTime(this.#changedAt!),
+      )
+      return
+    }
     const unseen = this.#places(this.#marks.filter(({ isSeen }) => !isSeen)).length
     this.bar.toggleAttribute('data-unseen', unseen > 0)
     const counts = [String(length), String(unseen)]

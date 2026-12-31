@@ -75,8 +75,11 @@ export interface Requests {
   recall: { input: object; output: Record<string, string> }
   /** Keep how far the local file in the page was read, and its text when that has changed. */
   keepReading: { input: { progress: Progress; reading?: Reading }; output: true }
-  /** How far the local file in the page was read, in any tab. */
-  recallReading: { input: {}; output: [Reading, Progress] | null }
+  /**
+   * How far the local file in the page was read, in any tab. Or else, when nobody remembers what was
+   * in it, the moment after which a change to it is new.
+   */
+  recallReading: { input: {}; output: [Reading, Progress] | number }
   /** The documents below a folder that have changed since they were read, and when they did. */
   changed: { input: { root: string }; output: [href: string, time: number][] }
   /** Open a document from the list of recent files. */

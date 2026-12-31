@@ -728,17 +728,29 @@
       border-radius: 0.6rem;
       background: var(--background);
 
-      &[hidden] {
+      &[hidden],
+      /* There is nothing to go to, and nothing to compare with. */
+      &[data-unknown] > button:not(.check-button) {
         display: none;
+      }
+
+      &[data-unknown] > p {
+        padding-inline-start: 0.7rem;
       }
     }
 
     /* Below the others, where there is no room beside them, and no room for two versions. */
     @media (max-width: 40rem) {
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1fr auto;
+
+      & > .toolbar-start {
+        justify-self: start;
+      }
 
       & > .toolbar-changes {
-        order: 1;
+        grid-area: 2 / 1 / auto / -1;
+        justify-self: end;
         margin-inline-end: 0;
       }
 

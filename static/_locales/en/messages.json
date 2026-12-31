@@ -249,6 +249,17 @@
       }
     }
   },
+  "changesUnknown": {
+    "message": "New or changed"
+  },
+  "changesUnknownWhy": {
+    "message": "Changed $CHANGED$ · nothing to compare with",
+    "placeholders": {
+      "changed": {
+        "content": "$1"
+      }
+    }
+  },
   "previousChange": {
     "message": "Go to the previous change"
   },
