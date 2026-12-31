@@ -35,15 +35,15 @@ To open a file in your editor instead, right-click the file and choose your edit
 
 When a document changes, Markblink marks what is new since you last read it.
 
-![A changed document: a blue line beside a rewritten item, a note above it with an old word crossed out and a new one underlined, a short red line in a table, and a blue dot beside a file in the folder tree](store/images/en-marks.png)
+![A changed document: a green line beside a rewritten item, a note above it with an old word crossed out and a new one underlined, a short red line in a table, and a green dot beside a file in the folder tree](store/images/en-marks.png)
 
 | You see                            | It means                                                                                                                                                                                                     |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A blue line beside the text        | This is new or rewritten. Point at the line to see when it changed and, if it was rewritten, what is different. Redrawn images are marked, too                                                               |
+| A green line beside the text       | This is new or rewritten. Point at the line to see when it changed and, if it was rewritten, what is different. Redrawn images are marked, too                                                               |
 | <del>Crossed out</del> in the note | These words were removed                                                                                                                                                                                     |
 | <ins>Underlined</ins> in the note  | These words were added                                                                                                                                                                                       |
 | A short red line                   | A paragraph, list item or table row was removed here. Point at the line to read it                                                                                                                           |
-| A blue dot in the folder tree      | This document has changed since you last read it. A closed folder has a dot if a document in it has changed. A document that you have not opened yet has no dot, because there is nothing to compare it with |
+| A green dot in the folder tree     | This document has changed since you last read it. A closed folder has a dot if a document in it has changed. A document that you have not opened yet has no dot, because there is nothing to compare it with |
 | ↑ ↓ at the top                     | Go to the previous or the next change                                                                                                                                                                        |
 | ✓ at the top                       | Mark all changes as read. The lines and the dot disappear                                                                                                                                                    |
 
