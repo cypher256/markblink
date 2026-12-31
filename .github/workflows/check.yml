@@ -28,13 +28,15 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - id: browser
         run: npm run test:browser
-      # What the pages looked like, step by step, when a test failed.
-      - if: failure() && steps.browser.outcome == 'failure'
+      # What the pages looked like, step by step, when a test failed, also if it passed when it ran again.
+      - if: always() && steps.browser.outcome != 'skipped'
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results-${{ matrix.os }}
           path: test-results/
           retention-days: 7
+          if-no-files-found: ignore
       - run: npm run package
       # The file must be the same whatever computer builds it.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
