@@ -107,7 +107,7 @@ One thing to know: if a document includes images from the web, Chrome loads them
 - A sidebar with a table of contents, a tree of your project’s Markdown files and, if you turn it on, a list of recent files. You can pin the ones you use most. To make the sidebar wider or narrower, drag its edge or use the slider in the settings.
 - The other files of a project, beside the tree: images, code with colors and line numbers, web pages, PDF, audio and video.
 - The Markdown source with line numbers and colors, one click away.
-- The file’s path above the text, with a link to each folder.
+- The file’s path above the text.
 - Each project remembers its theme, its text width, how wide the sidebar is, and whether it is open, so all documents in the tree look the same. One click uses the same theme and text width in all projects, with the sidebar open or closed as it is now.
 - Text from around the world: right-to-left languages, line breaks in Chinese and Japanese, and older encodings.
 

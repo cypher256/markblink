@@ -34,7 +34,7 @@ function showFolder(): void {
     article.append(details)
   }
   document.title = title.textContent
-  document.body.replaceChildren(buildCrumbs(location.href), article)
+  document.body.replaceChildren(buildCrumbs(location.href, true), article)
 }
 
 // Chrome's own list, and not a page that happens to have such an address.

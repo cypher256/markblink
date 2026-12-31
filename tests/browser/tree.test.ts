@@ -71,7 +71,12 @@ test('shows the folders on the way to a document', async ({ page, file }) => {
   await page.goto(new URL('x.md', folder).href)
   const crumbs = page.locator('.crumbs li')
   await expect(crumbs).toHaveText(['…', 'a', 'b c', '#1', 'd', 'x.md'])
-  await crumbs.nth(2).getByRole('link').click()
+  // Beside a document, the tree leads to the folders.
+  await expect(crumbs.getByRole('link')).toHaveCount(0)
+
+  await page.goto(folder)
+  await expect(crumbs.last()).toHaveText('d')
+  await crumbs.filter({ hasText: 'b c' }).getByRole('link').click()
   await expect(page.locator('h1')).toHaveText('b c')
   await expect(crumbs.last()).toHaveText('b c')
 })
