@@ -7,7 +7,7 @@ import { readFile, readFolder, readModified, readPicture, readText } from '../so
 import { SEARCH } from '../folder/search'
 import { keepPicture, recallPicture } from './pictures'
 import { keepSearch, readPastSearches } from './past-searches'
-import { findChanged, keepReading, recallReading, startReading } from './readings'
+import { findChanged, keepReading, readAll, recallReading, startReading } from './readings'
 import { answerSaved, isSaved, saveFile } from './save'
 import { answerSearch } from './search'
 import { syncSites } from './sites'
@@ -73,6 +73,10 @@ async function answer(
       const isLocal = url.startsWith('file:') && message.root.startsWith('file:///')
       return tab.incognito || !isLocal ? [] : findChanged(message.root)
     }
+    case 'readAll':
+      if (!tab.incognito && url.startsWith('file:') && message.root.startsWith('file:///'))
+        await readAll(message.root)
+      return true
     case 'open':
       if (!(await readRecent()).some((file) => file.url === message.url)) return null
       await chrome.tabs.update(tab.id, { url: message.url })

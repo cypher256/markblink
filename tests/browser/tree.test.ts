@@ -161,7 +161,7 @@ test('goes up from the folder of a document, and down again', async ({ page, fil
   await page.locator('.sidebar-tabs button').nth(1).click()
   const documents = page.locator('.tree li > a')
   await expect(documents).toHaveText(['a.md'])
-  await page.locator('.tree-head button').click()
+  await page.locator('.tree-head .text-button').click()
   await expect(documents).toHaveText(['a.md', 'top.md'])
 
   const down = page.locator('.tree-top')

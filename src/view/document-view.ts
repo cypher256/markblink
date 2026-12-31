@@ -88,10 +88,7 @@ export class DocumentView {
       label: 'markRead',
       key: 'R',
       side: 'changes',
-      run: () => {
-        this.#compareAs(undefined)
-        this.#changes.finish()
-      },
+      run: () => this.#finish(),
     },
     {
       icon: 'inline',
@@ -144,6 +141,7 @@ export class DocumentView {
       (changes) => void saveSettings(changes),
       (goal) => (goal ? void this.reach(goal) : this.#found.clear()),
       (url) => this.#openFile(url),
+      () => this.#finish(),
     )
     this.#sidebar.element.addEventListener('click', ({ target }) => {
       if (!(target instanceof HTMLAnchorElement && target.hash)) return
@@ -222,6 +220,12 @@ export class DocumentView {
       this.#showFile(shownFile())
       if (!shownFile()) void returnToPlace(this.article)
     })
+  }
+
+  /** The reader has read all that has changed. */
+  #finish(): void {
+    this.#compareAs(undefined)
+    this.#changes.finish()
   }
 
   /** Shows the document, if something else is in its place. */

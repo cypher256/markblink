@@ -267,7 +267,10 @@
     "message": "Go to the next change"
   },
   "markRead": {
-    "message": "Mark as read"
+    "message": "Mark as read and clear the change marks"
+  },
+  "readAll": {
+    "message": "Mark all documents in the tree as read and clear the dots"
   },
   "readAndChangedAt": {
     "message": "Read $READ$ · changed $CHANGED$",

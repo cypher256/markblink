@@ -1,5 +1,5 @@
 import { codeOf, placesOf } from '../layout'
-import { isAfter } from '../moment'
+import { isAfter, readNow } from '../moment'
 import type { Progress, Reading } from '../messages'
 import { createQueue } from './in-turn'
 import { walk } from './walk'
@@ -68,6 +68,19 @@ export async function findChanged(root: string): Promise<[href: string, time: nu
     (folders) => folders < FOLDERS,
   )
   return changed
+}
+
+/** Forgets what was in them, so that they are like documents that nobody has changed yet. */
+export async function readAll(root: string): Promise<void> {
+  const changed = (await findChanged(root)).map(([href, time]) => [codeFor(href), time] as const)
+  await inTurn(async () => {
+    const times = await recallTimes()
+    for (const [code, time] of changed) times.read[code] = readNow(time)
+    await chrome.storage.session.remove(
+      changed.flatMap(([code]) => [PREFIX + code, PROGRESS + code]),
+    )
+    await chrome.storage.session.set({ [TIMES]: times })
+  })
 }
 
 async function recallTimes(): Promise<ReadTimes> {

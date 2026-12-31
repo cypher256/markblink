@@ -246,7 +246,7 @@ test('the sidebar stays as wide as it is while the tab shows the same tree', asy
   await width(page, 316)
 
   // Up and down, and then into another project.
-  await page.locator('.tree-head button').click()
+  await page.locator('.tree-head .text-button').click()
   await width(page, 316)
   await page.locator('.tree summary').filter({ hasText: 'two' }).click()
   await pick('c.md')

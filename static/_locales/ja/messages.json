@@ -267,7 +267,10 @@
     "message": "次の変更へ移動"
   },
   "markRead": {
-    "message": "既読にする"
+    "message": "既読にして、差分とマークを消す"
+  },
+  "readAll": {
+    "message": "ツリーの文書をすべて既読にして、マークを消す"
   },
   "readAndChangedAt": {
     "message": "既読 $READ$ ・ 更新 $CHANGED$",

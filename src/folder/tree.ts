@@ -1,6 +1,7 @@
 import { placesOf } from '../layout'
 import { request } from '../messages'
 import { stepsTo } from '../view/location'
+import { button } from '../view/button'
 import { decode } from '../view/decode'
 import { type Goal, leaveGoal } from '../view/goal'
 import { ariaKeys, nameKeys } from '../view/keys'
@@ -38,10 +39,11 @@ export class FolderTree {
   readonly #state = readState()
   /** The documents that have changed since the reader read them, and when they did. */
   #changed = new Map(this.#state.changed)
-  /** The document of the page was one of them. It is still shown as one until the reader leaves. */
-  readonly #wasChanged = this.#state.changed?.filter(([href]) => href === this.#current) ?? []
   /** The folders around them. */
   #changedFolders = foldersAround(this.#changed.keys())
+  readonly #readAll = button('check', 'readAll', () => void this.#takeForRead())
+  /** Closed on this page. The next one opens the way to its document again. */
+  readonly #closed = new Set<string>()
   #turn = 0
   #project: Promise<string> | undefined
   #port: chrome.runtime.Port | undefined
@@ -61,6 +63,7 @@ export class FolderTree {
   constructor(
     private readonly reach: (goal: Goal | null) => void,
     private readonly openFile: (url: string | undefined) => void,
+    private readonly haveRead: () => void,
   ) {
     this.element.className = 'tree'
     this.#head.className = 'tree-head'
@@ -110,9 +113,9 @@ export class FolderTree {
     this.element.append(this.#head, this.#filter, this.#status, this.#list)
     addEventListener('pagehide', () => {
       if (this.element.isConnected) this.#state.scroll = this.element.parentElement!.scrollTop
-      // Chrome tells about a folder a moment after it was pressed, which may be too late.
-      for (const details of this.#list.querySelectorAll<HTMLDetailsElement>('[data-folder]'))
-        this.#remember(details)
+      // The next page would show its dot for a moment.
+      if (document.documentElement.matches('[data-read]:not([data-changes])'))
+        this.#state.changed = this.#state.changed?.filter(([href]) => href !== this.#current)
       writeState(this.#state)
     })
   }
@@ -306,12 +309,20 @@ export class FolderTree {
     const changed = (await request('changed', { root })) ?? []
     if (turn !== this.#turn) return
     this.#rest(start)
-    this.#state.changed = changed.filter(([href]) => href !== this.#current)
-    this.#changedFolders = foldersAround(this.#state.changed.map(([href]) => href))
-    this.#changed = new Map([...this.#state.changed, ...this.#wasChanged])
+    this.#state.changed = changed
+    this.#changed = new Map(changed)
+    this.#changedFolders = foldersAround(this.#changed.keys())
+    this.#readAll.hidden = changed.length === 0
     // The reader may have opened a folder in the meantime.
     this.#show(root, await this.#readOpen(root))
     writeState(this.#state)
+  }
+
+  /** The reader does not need to open each of them to say that they know it. */
+  async #takeForRead(): Promise<void> {
+    await request('readAll', { root: this.#state.root! })
+    this.haveRead()
+    this.#lookAgain()
   }
 
   /** Leaves the reader where they are when they go through the tree with the keyboard. */
@@ -329,7 +340,8 @@ export class FolderTree {
   }
 
   #isOpen(folder: string): boolean {
-    return this.#current.startsWith(folder) || this.#state.open.includes(folder)
+    const isOnTheWay = this.#current.startsWith(folder) && !this.#closed.has(folder)
+    return isOnTheWay || this.#state.open.includes(folder)
   }
 
   /** Reads a folder and the open ones in it. */
@@ -361,7 +373,8 @@ export class FolderTree {
     name.title = text('wholeFolder')
     name.textContent = nameOf(root)
     name.dir = 'auto'
-    this.#head.replaceChildren(up, name)
+    this.#readAll.hidden = this.#changed.size === 0
+    this.#head.replaceChildren(up, name, this.#readAll)
   }
 
   #startAt(folder: string): void {
@@ -371,8 +384,19 @@ export class FolderTree {
     this.element.parentElement?.scrollTo(0, 0)
   }
 
-  #remember({ open, dataset }: HTMLDetailsElement): void {
-    const folder = dataset.folder!
+  /** Chrome tells that a folder has changed a moment after it was pressed, which may be too late. */
+  #followPress(summary: HTMLElement): void {
+    summary.addEventListener('click', () => {
+      const { open, dataset } = summary.parentElement as HTMLDetailsElement
+      this.#remember(dataset.folder!, !open)
+      // The next page may ask before this one has left.
+      writeState(this.#state)
+    })
+  }
+
+  #remember(folder: string, open: boolean): void {
+    if (open) this.#closed.delete(folder)
+    else this.#closed.add(folder)
     this.#state.open = this.#state.open.filter((other) => other !== folder)
     if (open) this.#state.open.push(folder)
   }
@@ -426,17 +450,17 @@ export class FolderTree {
     summary.dir = 'auto'
     // Shown while the folder is closed.
     if (this.#changedFolders.has(href)) summary.dataset.changed = ''
+    this.#followPress(summary)
     details.append(summary)
     if (content) details.append(content)
     details.open = content !== null
+    // Also on the way to the document, so that the next one finds it open.
+    if (details.open) this.#remember(href, true)
     let wasOpen = details.open
     details.addEventListener('toggle', async () => {
       const { open } = details
       const isChange = open !== wasOpen
       wasOpen = open
-      this.#remember(details)
-      // At once, because the next page may ask before this one has left.
-      if (isChange) writeState(this.#state)
       // The tree was drawn anew while the reader pressed this folder.
       if (isChange && !details.isConnected) return void this.#draw()
       if (open && details.childElementCount === 1) {
@@ -457,6 +481,7 @@ export class FolderTree {
     details.dataset.folder = key
     const summary = document.createElement('summary')
     summary.textContent = text('otherFiles', String(others.length))
+    this.#followPress(summary)
     details.append(summary)
     const fill = () => {
       if (details.childElementCount > 1) return
@@ -474,10 +499,12 @@ export class FolderTree {
       details.append(list)
     }
     const isShown = others.some(({ href }) => href === this.#shown)
-    details.open = isAll || isShown || this.#state.open.includes(key)
-    if (details.open) fill()
+    details.open = ((isAll || isShown) && !this.#closed.has(key)) || this.#state.open.includes(key)
+    if (details.open) {
+      this.#remember(key, true)
+      fill()
+    }
     details.addEventListener('toggle', () => {
-      this.#remember(details)
       if (details.open) fill()
     })
     const row = document.createElement('li')

@@ -1,6 +1,6 @@
 import { codeOf } from '../layout'
-import { isAfter } from '../moment'
-import type { Progress, Reading, Version } from '../messages'
+import { isAfter, readNow } from '../moment'
+import type { Progress, Reading } from '../messages'
 import type { BlockList } from './blocks'
 import { ChangeNote } from './change-note'
 import { CompareView, type Mode, type Row } from './compare-view'
@@ -34,8 +34,8 @@ interface Mark extends Difference {
  * Marks what has changed since the document was last read, tells what was there before, and leads to
  * what is off the screen.
  *
- * The marks stay until the reader says that they have read all of it, or comes back to the document
- * after they have seen all of them. What changes while they look on is added to them.
+ * The marks stay until the reader says that they have read all of it. Nobody else can know that, and
+ * marks that go away by themselves are missed. What changes in the meantime is added to them.
  */
 export class Changes {
   readonly note = new ChangeNote()
@@ -58,9 +58,7 @@ export class Changes {
   #since: number | undefined
   /** The document on the page is not half written. */
   #paused = false
-  /** The reader has had the document in front of them since the page was opened. */
-  #isOpen = false
-  /** When the reader last had nothing left to see. */
+  /** When there was last nothing marked. */
   #readAt = Date.now()
   /** When the file was last changed, once the page has asked. */
   #changedAt: number | undefined
@@ -138,7 +136,7 @@ export class Changes {
     this.#recalled.clear()
     this.#since = undefined
     this.#isCut = false
-    this.#readAt = Date.now()
+    this.#readAt = readNow(this.#changedAt ?? NaN)
     this.#mark()
     this.#keep(true)
   }
@@ -147,14 +145,12 @@ export class Changes {
    * Marks what is new since the document was last read, here or in another tab. Call this whenever
    * the reader comes to the page, before the file is looked at again.
    */
-  recall(reading: Reading, { marks, isDone, time }: Progress): void {
-    // After a reload, the reader is still where they were.
-    const isBack = isDone && !this.#isOpen && !isReload()
-    const known = (isBack && reading.now) || reading.known
+  recall({ known, isCut }: Reading, { marks, time, isNew }: Progress): void {
     this.#known = known.passages.map(([code, html]) => new Said(code, html))
     this.#knownPictures = { ...this.#codes(), ...known.pictures }
-    this.#isCut = reading.isCut
+    this.#isCut = isCut
     this.#readAt = time
+    this.#since = isNew ? time : undefined
     this.#recalled = new Map(marks.map(([key, time, isSeen]) => [key, { time, isSeen }]))
     this.#mark([])
   }
@@ -164,7 +160,11 @@ export class Changes {
    * has a dot beside its name when it was changed after a moment.
    */
   begin(since: number | undefined): void {
-    if (this.#known) return
+    if (this.#known) {
+      // All documents were taken for read, in another tab.
+      if (since !== undefined && since > this.#readAt) this.finish()
+      return
+    }
     this.#since = since
     this.#mark()
   }
@@ -186,8 +186,7 @@ export class Changes {
   pause(): void {
     const isNew = !this.#paused
     this.#paused = true
-    this.#isOpen = true
-    if (this.#marks.every(({ isSeen }) => isSeen)) this.#readAt = Date.now()
+    if (this.#marks.length === 0) this.#readAt = readNow(this.#changedAt ?? NaN)
     if (isNew) this.#keep(true)
   }
 
@@ -326,23 +325,24 @@ export class Changes {
     if (!this.#paused) return
     const progress: Progress = {
       marks: this.#marks.map(({ key, time, isSeen }) => [key, time, isSeen]),
-      isDone: this.#marks.every(({ isSeen }) => isSeen),
-      time: this.#readAt,
+      time: this.#isNew ? this.#since! : this.#readAt,
+      isNew: this.#isNew,
     }
     if (!isAll) return this.keep(progress)
-    const length = [...this.#known!, ...this.#now].reduce((sum, { html }) => sum + html.length, 0)
+    const length = this.#known!.reduce((sum, { html }) => sum + html.length, 0)
     const isCut = this.#isCut || length > LIMIT
-    const version = (passages: Said[], pictures: Codes): Version => ({
-      passages: passages.map(({ code, html }) => [code, isCut ? '' : html]),
-      pictures,
-    })
     this.keep(progress, {
       isCut,
-      known: version(this.#known!, this.#knownPictures),
-      ...(this.#marks.length > 0 && {
-        now: version(this.#now, { ...this.#knownPictures, ...this.#codes() }),
-      }),
+      known: {
+        passages: this.#known!.map(({ code, html }) => [code, isCut ? '' : html]),
+        pictures: this.#knownPictures,
+      },
     })
+  }
+
+  /** The tree has a dot beside its name, but there is nothing to compare the document with. */
+  get #isNew(): boolean {
+    return this.#since !== undefined && isAfter(this.#changedAt ?? NaN, this.#since)
   }
 
   /** Shows how many changes there are. Call this also when the text goes out of sight. */
@@ -350,13 +350,13 @@ export class Changes {
     const { length } = this.#places()
     const isAway = this.article.hidden && !this.view.mode
     if (length > 0) this.#since = undefined
-    const isUnknown = this.#since !== undefined && isAfter(this.#changedAt ?? NaN, this.#since)
-    this.bar.hidden = !(length > 0 || isUnknown) || this.#changedAt === undefined || isAway
-    this.bar.toggleAttribute('data-unknown', isUnknown)
+    const isNew = this.#isNew
+    this.bar.hidden = !(length > 0 || isNew) || this.#changedAt === undefined || isAway
+    this.bar.toggleAttribute('data-unknown', isNew)
     // The path of the document makes room, and the tree has a dot beside its name.
-    document.documentElement.toggleAttribute('data-changes', length > 0 || isUnknown)
+    document.documentElement.toggleAttribute('data-changes', length > 0 || isNew)
     if (this.bar.hidden) return
-    if (isUnknown) {
+    if (isNew) {
       this.#count.textContent = chrome.i18n.getMessage('changesUnknown')
       this.#times.textContent = chrome.i18n.getMessage(
         'changesUnknownWhy',
@@ -441,10 +441,6 @@ function countAbove(elements: Element[], line: number): number {
   }
   return low
 }
-
-const isReload = () =>
-  (performance.getEntriesByType('navigation') as PerformanceNavigationTiming[])[0]?.type ===
-  'reload'
 
 /** When the document changed, and when the reader read it, if there is something left to see. */
 function describeTimes(readAt: number | undefined, changedAt: number): string {

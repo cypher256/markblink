@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { Page } from '@playwright/test'
-import { expect, test as base } from './extension'
+import { hear, expect, test as base } from './extension'
 
 /** Two projects next to each other. Each has a folder that its document is not in. */
 const FILES = [
@@ -52,7 +52,7 @@ test('two tabs do not share folders, top or filter', async ({ page, context, at 
   await expect(documents(page)).toHaveCount(4)
   await filter(other).fill('note')
   await expect(documents(other)).toHaveText(['note.md'])
-  await other.locator('.tree-head button').click()
+  await other.locator('.tree-head .text-button').click()
   await expect(top(other)).not.toHaveText('book')
   await page.reload()
   await other.reload()
@@ -97,12 +97,18 @@ test('open and closed folders stay so in every way to another document', async (
 
 test('the way to the document is open, even through a folder that was closed', async ({
   page,
+  context,
   at,
 }) => {
   await page.goto(at('book/ja/y.md'))
   await showTree(page)
   await expect(documents(page)).toHaveCount(3)
   await folder(page, 'ja').click()
+  // It stays closed on this page, also when the tree looks at the files again.
+  const looked = await hear(context, 'changed')
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await looked()
+  await expect(folder(page, 'ja').locator('..')).not.toHaveAttribute('open')
   await page.goto(at('book/ja/z.md'))
   await expect(page.locator('.tree [aria-current]')).toHaveText('z.md')
   await expect(page.locator('.tree [aria-current]')).toBeVisible()
@@ -115,7 +121,7 @@ test('a higher top stays for the documents below it', async ({ page, at }) => {
   const above = await top(page).evaluate(
     (link: HTMLAnchorElement) => new URL('../', link.href).href,
   )
-  await page.locator('.tree-head button').click()
+  await page.locator('.tree-head .text-button').click()
   await expect(top(page)).toHaveAttribute('href', above)
   await folder(page, 'other').click()
   await expect(documents(page).filter({ hasText: 'v.md' })).toBeVisible()

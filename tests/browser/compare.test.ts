@@ -6,7 +6,7 @@ import { expect, test } from './extension'
 const save = (url: string, text: string) => writeFile(fileURLToPath(url), text)
 const inline = (page: Page) => page.locator('.inline-button')
 const side = (page: Page) => page.locator('.compare-button')
-const done = (page: Page) => page.locator('.check-button')
+const done = (page: Page) => page.locator('.toolbar .check-button')
 const rows = (page: Page, kind: string) => page.locator(`.compare-row[data-kind=${kind}]`)
 const both = (page: Page, kind: string) => rows(page, kind).locator('.compare-cell')
 const filler = (name: string) => Array.from({ length: 40 }, (_, i) => `${name} ${i}\n\n`).join('')
@@ -150,8 +150,8 @@ test('compares pictures that were drawn again under the same name', async ({
     .poll(() =>
       context.serviceWorkers()[0]!.evaluate(async () => {
         const all = Object.entries(await chrome.storage.session.get<Record<string, any>>(null))
-        const [, { marks, isDone }] = all.find(([key]) => key.startsWith('progress:'))!
-        return isDone && marks.length
+        const [, { marks }] = all.find(([key]) => key.startsWith('progress:'))!
+        return marks.filter(([, , isSeen]: [string, number, boolean]) => isSeen).length
       }),
     )
     .toBe(3)

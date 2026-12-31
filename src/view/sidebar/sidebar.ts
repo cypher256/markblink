@@ -41,8 +41,10 @@ export class Sidebar {
     reach: (goal: Goal | null) => void,
     /** Shows a file that is not Markdown, or this document again. */
     openFile: (url: string | undefined) => void,
+    /** Hears that the reader has read all documents in the tree. */
+    haveRead: () => void,
   ) {
-    this.#tree = new FolderTree(reach, openFile)
+    this.#tree = new FolderTree(reach, openFile, haveRead)
     this.#outline = new Outline(article)
     this.#backlinks = new Backlinks(
       backlinks,

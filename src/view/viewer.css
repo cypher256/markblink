@@ -1074,6 +1074,18 @@
         text-decoration: underline;
       }
     }
+
+    & .check-button {
+      flex: none;
+      width: 1.8rem;
+      height: 1.8rem;
+      margin-inline-start: auto;
+      color: var(--link);
+
+      &[hidden] {
+        display: none;
+      }
+    }
   }
 
   /* Beside the button that closes the sidebar. */

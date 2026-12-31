@@ -227,7 +227,7 @@ test('brings back earlier searches with the arrow keys', async ({ page, context,
   await field(other).fill('cherry')
   await field(other).press('Enter')
   await field(other).fill('')
-  await other.locator('.tree-head button').click()
+  await other.locator('.tree-head .text-button').click()
   await field(other).focus()
   await field(other).press('ArrowUp')
   await expect(field(other)).toHaveValue('cherry')

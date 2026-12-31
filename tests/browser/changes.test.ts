@@ -10,7 +10,7 @@ const gone = (page: Page) => page.locator('article [data-markblink-gone]')
 const bar = (page: Page) => page.locator('.toolbar-changes')
 const next = (page: Page) => page.locator('.next-button')
 const previous = (page: Page) => page.locator('.previous-button')
-const done = (page: Page) => page.locator('.check-button')
+const done = (page: Page) => page.locator('.toolbar .check-button')
 /** How many changes there are, and how many of them the reader has not seen. */
 const counts = async (page: Page, all: number, unseen?: number) => {
   const numbers = async () => (await bar(page).locator('span').textContent())?.match(/\d+/g)
@@ -254,6 +254,13 @@ test('marks what has changed since the document was last read', async ({ page, c
   await expect(marked(page)).toHaveCount(2)
   await counts(page, 2)
   await pause(context)
+  // Only the reader can say that they have read it.
+  await page.goto(other)
+  await page.goto(url)
+  await expect(marked(page)).toHaveText(['First, new', 'Last, new'])
+  await counts(page, 2)
+  await pause(context)
+  await done(page).click()
   await page.goto(other)
   await page.goto(url)
   await expect(page.locator('article h1')).toHaveText('A')
@@ -280,7 +287,7 @@ test('has read a document in all tabs at once', async ({ page, context, file }) 
     context.serviceWorkers()[0]!.evaluate(async () => {
       const all = Object.entries(await chrome.storage.session.get<Record<string, any>>(null))
       const [, progress] = all.find(([key]) => key.startsWith('progress:'))!
-      return progress.isDone && progress.marks.length === 0
+      return progress.marks.length === 0
     })
   await expect.poll(isKept).toBe(true)
   await expect(bar(second)).toBeHidden()
@@ -493,5 +500,21 @@ test('shows in the tree which documents have changed', async ({ page, context, f
   await expect(page.locator('article')).toBeVisible()
   await documents.filter({ hasText: 'same.md' }).click()
   await expect(page.locator('article h1')).toHaveText('Same')
-  await expect.poll(() => dot('never')).toBe(false)
+  // They stay when the reader goes to another document.
+  const looked2 = await hear(context, 'changed')
+  await looked2()
+  expect(await dot('never')).toBe(true)
+  await documents.filter({ hasText: 'never.md' }).click()
+  await expect(bar(page).locator('button:visible')).toHaveCount(1)
+  await documents.filter({ hasText: 'same.md' }).click()
+  await expect(page.locator('article h1')).toHaveText('Same')
+
+  // Until all of them are taken for read at once.
+  await page.locator('.tree .check-button').click()
+  await expect(changed).toHaveCount(0)
+  await expect(page.locator('.tree .check-button')).toBeHidden()
+  await documents.filter({ hasText: 'never.md' }).click()
+  await expect(page.locator('article h1')).toHaveText('Never, new')
+  await pause(context)
+  await expect(bar(page)).toBeHidden()
 })

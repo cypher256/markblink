@@ -10,10 +10,7 @@ export interface Version {
 
 /** What was in a document when it was read. */
 export interface Reading {
-  /** What the reader knows. */
   known: Version
-  /** What was there when the page was last open, when that is something else. */
-  now?: Version
   /** It was too long, so only the codes are there, without the text. */
   isCut: boolean
 }
@@ -29,10 +26,10 @@ export interface KeptPicture {
 /** How far the reader has got with what has changed. */
 export interface Progress {
   marks: [key: string, time: number, isSeen: boolean][]
-  /** All of it was on the screen. */
-  isDone: boolean
-  /** When there was last nothing left to see. */
+  /** When there was last nothing marked. */
   time: number
+  /** The document is new since then, or nobody remembers what was in it. */
+  isNew: boolean
 }
 
 /**
@@ -82,6 +79,8 @@ export interface Requests {
   recallReading: { input: {}; output: [Reading, Progress] | number }
   /** The documents below a folder that have changed since they were read, and when they did. */
   changed: { input: { root: string }; output: [href: string, time: number][] }
+  /** Take all documents below a folder for read as they are now. */
+  readAll: { input: { root: string }; output: true }
   /** Open a document from the list of recent files. */
   open: { input: { url: string }; output: true }
   /** Remember the page in the list of recent files. */
