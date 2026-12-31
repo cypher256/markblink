@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { BrowserContext, Page } from '@playwright/test'
-import { expect, test } from './extension'
+import { background, expect, test } from './extension'
 
 test.use({ viewport: { width: 1900, height: 800 } })
 
@@ -18,18 +18,16 @@ const width = (page: Page, value: number) =>
 /** Waits until Chrome has saved an entry with these values. */
 const saved = (context: BrowserContext, values: Record<string, unknown>, since = 0) =>
   expect
-    .poll(() =>
-      context
-        .serviceWorkers()[0]!
-        .evaluate(
-          async ([values, since]) =>
-            Object.values(await chrome.storage.local.get<Record<string, any>>(null)).some(
-              (entry) =>
-                entry?.time >= since &&
-                Object.entries(values).every(([name, value]) => entry[name] === value),
-            ),
-          [values, since] as const,
-        ),
+    .poll(async () =>
+      (await background(context)).evaluate(
+        async ([values, since]) =>
+          Object.values(await chrome.storage.local.get<Record<string, any>>(null)).some(
+            (entry) =>
+              entry?.time >= since &&
+              Object.entries(values).every(([name, value]) => entry[name] === value),
+          ),
+        [values, since] as const,
+      ),
     )
     .toBe(true)
 
@@ -193,9 +191,9 @@ test('the edge of the sidebar can be dragged', async ({ page, context, file }) =
   await page.mouse.move(384, 400)
   await page.mouse.down()
   await page.mouse.move(450, 400, { steps: 3 })
-  await context
-    .serviceWorkers()[0]!
-    .evaluate(() => chrome.storage.sync.set({ font: 'serif', sidebarWidth: 320 }))
+  await (
+    await background(context)
+  ).evaluate(() => chrome.storage.sync.set({ font: 'serif', sidebarWidth: 320 }))
   await expect(page.locator('html')).toHaveAttribute('data-font', 'serif')
   await expect(sidebar).toHaveCSS('width', '450px')
   await page.mouse.up()

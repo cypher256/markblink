@@ -1,7 +1,7 @@
 import { chmod, mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, test } from './extension'
+import { background, expect, test } from './extension'
 
 test.use({ viewport: { width: 1300, height: 800 } })
 
@@ -190,8 +190,8 @@ test('stays at the top that the reader has chosen, also without the document in 
   await page.locator('.tree li').filter({ hasText: 'two' }).locator('.tree-top').first().click()
   const top = page.locator('.tree-head a')
   await expect(top).toHaveText('two')
-  const chosen = () =>
-    context.serviceWorkers()[0]!.evaluate(async () => (await chrome.storage.sync.get('tab')).tab)
+  const chosen = async () =>
+    (await background(context)).evaluate(async () => (await chrome.storage.sync.get('tab')).tab)
   await tab(0).click()
   await expect.poll(chosen).toBe('outline')
   await tab(1).click()

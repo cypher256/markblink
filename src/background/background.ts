@@ -7,7 +7,7 @@ import { readFile, readFolder, readModified, readPicture, readText } from '../so
 import { SEARCH } from '../folder/search'
 import { keepPicture, recallPicture } from './pictures'
 import { keepSearch, readPastSearches } from './past-searches'
-import { findChanged, keepReading, readAll, recallReading, startReading } from './readings'
+import { findChanged, keepReading, readAll, recallReading } from './readings'
 import { answerSaved, isSaved, saveFile } from './save'
 import { answerSearch } from './search'
 import { syncSites } from './sites'
@@ -139,8 +139,6 @@ chrome.runtime.onStartup.addListener(() => {
 })
 chrome.permissions.onAdded.addListener(sync)
 chrome.permissions.onRemoved.addListener(sync)
-
-startReading().catch(console.error)
 
 // Chrome forgets the mark when it closes or reloads the extension, so it is set at every start.
 markMissingAccess().catch(console.error)

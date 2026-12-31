@@ -249,17 +249,6 @@
       }
     }
   },
-  "changesUnknown": {
-    "message": "新規または修正"
-  },
-  "changesUnknownWhy": {
-    "message": "更新 $CHANGED$ ・ 比べる版がありません",
-    "placeholders": {
-      "changed": {
-        "content": "$1"
-      }
-    }
-  },
   "previousChange": {
     "message": "前の変更へ移動"
   },

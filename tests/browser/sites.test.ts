@@ -1,4 +1,4 @@
-import { expect, test } from './extension'
+import { background, expect, test } from './extension'
 
 test.use({ siteAccess: true })
 
@@ -25,7 +25,7 @@ test('shows Markdown only on the sites the user allows', async ({
 }) => {
   const origin = await site(pages)
   await settings.holdBackSites()
-  const worker = context.serviceWorkers()[0]!
+  const worker = await background(context)
   const scripts = () =>
     worker.evaluate(async () => (await chrome.scripting.getRegisteredContentScripts()).length)
   const visit = async (path: string) => {

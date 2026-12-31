@@ -154,12 +154,12 @@
     box-sizing: border-box;
     max-width: calc(var(--content-width) + 2 * var(--side));
     margin-inline: auto;
-    padding: 3.5rem var(--side) 6rem;
+    padding: 4.75rem var(--side) 6rem;
 
     /* The buttons for changes are in a second line there. */
     @media screen and (max-width: 40rem) {
       [data-changes] & {
-        padding-block-start: 6rem;
+        padding-block-start: 6.75rem;
       }
     }
 
@@ -728,14 +728,8 @@
       border-radius: 0.6rem;
       background: var(--background);
 
-      &[hidden],
-      /* There is nothing to go to, and nothing to compare with. */
-      &[data-unknown] > button:not(.check-button) {
+      &[hidden] {
         display: none;
-      }
-
-      &[data-unknown] > p {
-        padding-inline-start: 0.7rem;
       }
     }
 
@@ -1410,7 +1404,7 @@
       box-sizing: border-box;
       max-width: calc(var(--content-width) + 2 * var(--side));
       margin-inline: auto;
-      padding: 3.6rem var(--side) 0;
+      padding: 4.25rem var(--side) 0;
       color: var(--muted);
       font-size: 0.8125rem;
       font-weight: 650;

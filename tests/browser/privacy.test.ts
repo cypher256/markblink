@@ -1,4 +1,4 @@
-import { expect, test } from './extension'
+import { background, expect, test } from './extension'
 
 test('sends nothing, whatever the document contains', async ({ page, context, file }) => {
   const requests: string[] = []
@@ -33,7 +33,7 @@ test('Chrome itself stops the background from reaching the web', async ({
   site,
 }) => {
   const origin = await site({ '/': { type: 'text/plain', body: 'reached' } })
-  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'))
+  const worker = await background(context)
   const answers = await worker.evaluate(async (url) => {
     const ask = (target: string) =>
       fetch(target).then(

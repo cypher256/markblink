@@ -54,8 +54,8 @@ export class Changes {
   #marks: Mark[] = []
   /** The marks from the last time. Those of pictures come back later than the others. */
   #recalled = new Map<string, Seen>()
-  /** A change after this one was never seen, and nobody remembers what was there before it. */
-  #since: number | undefined
+  /** The reader has read all of it, unless it has changed after that. */
+  #isAllRead = false
   /** The document on the page is not half written. */
   #paused = false
   /** When there was last nothing marked. */
@@ -111,7 +111,7 @@ export class Changes {
    * change is now that the reader was at, or that came next.
    */
   compareAs(mode: Mode | undefined): Element | undefined {
-    if (mode && (this.bar.hidden || this.#marks.length === 0)) return
+    if (mode && this.bar.hidden) return
     const spots = this.#spots()
     const spot = spots[Math.min(countAbove(spots, 0), spots.length - 1)]
     const mark = this.#marks.find((mark) => spotOf(mark) === spot)
@@ -134,7 +134,6 @@ export class Changes {
     this.#known = this.#now
     this.#knownPictures = { ...this.#knownPictures, ...this.#codes() }
     this.#recalled.clear()
-    this.#since = undefined
     this.#isCut = false
     this.#readAt = readNow(this.#changedAt ?? NaN)
     this.#mark()
@@ -145,33 +144,33 @@ export class Changes {
    * Marks what is new since the document was last read, here or in another tab. Call this whenever
    * the reader comes to the page, before the file is looked at again.
    */
-  recall({ known, isCut }: Reading, { marks, time, isNew }: Progress): void {
+  recall({ known, isCut }: Reading, { marks, time, isAllRead }: Progress): void {
     this.#known = known.passages.map(([code, html]) => new Said(code, html))
+    this.#isAllRead = isAllRead ?? false
     this.#knownPictures = { ...this.#codes(), ...known.pictures }
     this.#isCut = isCut
     this.#readAt = time
-    this.#since = isNew ? time : undefined
     this.#recalled = new Map(marks.map(([key, time, isSeen]) => [key, { time, isSeen }]))
     this.#mark([])
   }
 
-  /**
-   * The reader sees the document for the first time, so all that is there now is not new. The tree
-   * has a dot beside its name when it was changed after a moment.
-   */
-  begin(since: number | undefined): void {
-    if (this.#known) {
-      // All documents were taken for read, in another tab.
-      if (since !== undefined && since > this.#readAt) this.finish()
-      return
-    }
-    this.#since = since
-    this.#mark()
+  /** The reader sees the document for the first time, so all that is there now is not new. */
+  begin(): void {
+    if (!this.#known) this.#mark()
   }
 
   /** Tells when the file was last changed. */
   date(modified: string | null): void {
     const time = Date.parse(modified ?? '')
+    if (this.#isAllRead && !Number.isNaN(time)) {
+      this.#isAllRead = false
+      if (!isAfter(time, this.#readAt)) {
+        this.#changedAt = time
+        // The pictures of now are the ones that the reader knows, too.
+        this.#knownPictures = {}
+        return this.finish()
+      }
+    }
     if (Object.is(time, this.#changedAt)) return
     this.#changedAt = time
     for (const mark of this.#marks) if (Number.isNaN(mark.time)) mark.time = time
@@ -325,8 +324,8 @@ export class Changes {
     if (!this.#paused) return
     const progress: Progress = {
       marks: this.#marks.map(({ key, time, isSeen }) => [key, time, isSeen]),
-      time: this.#isNew ? this.#since! : this.#readAt,
-      isNew: this.#isNew,
+      time: this.#readAt,
+      ...(this.#isAllRead && { isAllRead: true as const }),
     }
     if (!isAll) return this.keep(progress)
     const length = this.#known!.reduce((sum, { html }) => sum + html.length, 0)
@@ -340,30 +339,14 @@ export class Changes {
     })
   }
 
-  /** The tree has a dot beside its name, but there is nothing to compare the document with. */
-  get #isNew(): boolean {
-    return this.#since !== undefined && isAfter(this.#changedAt ?? NaN, this.#since)
-  }
-
   /** Shows how many changes there are. Call this also when the text goes out of sight. */
   update(): void {
     const { length } = this.#places()
     const isAway = this.article.hidden && !this.view.mode
-    if (length > 0) this.#since = undefined
-    const isNew = this.#isNew
-    this.bar.hidden = !(length > 0 || isNew) || this.#changedAt === undefined || isAway
-    this.bar.toggleAttribute('data-unknown', isNew)
+    this.bar.hidden = length === 0 || this.#changedAt === undefined || isAway
     // The path of the document makes room, and the tree has a dot beside its name.
-    document.documentElement.toggleAttribute('data-changes', length > 0 || isNew)
+    document.documentElement.toggleAttribute('data-changes', length > 0)
     if (this.bar.hidden) return
-    if (isNew) {
-      this.#count.textContent = chrome.i18n.getMessage('changesUnknown')
-      this.#times.textContent = chrome.i18n.getMessage(
-        'changesUnknownWhy',
-        nameTime(this.#changedAt!),
-      )
-      return
-    }
     const unseen = this.#places(this.#marks.filter(({ isSeen }) => !isSeen)).length
     this.bar.toggleAttribute('data-unseen', unseen > 0)
     const counts = [String(length), String(unseen)]

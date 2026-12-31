@@ -4,7 +4,14 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { test as base, chromium, expect, type BrowserContext, type Page } from '@playwright/test'
+import {
+  test as base,
+  chromium,
+  expect,
+  type BrowserContext,
+  type Page,
+  type Worker,
+} from '@playwright/test'
 
 export { expect }
 
@@ -96,12 +103,16 @@ async function temporaryFolder(): Promise<string> {
   return mkdtemp(join(tmpdir(), 'markblink-'))
 }
 
+/** The background of the extension. Chrome stops it when it has nothing to do, and starts it again. */
+export const background = async (context: BrowserContext): Promise<Worker> =>
+  context.serviceWorkers().at(-1) ?? context.waitForEvent('serviceworker')
+
 /**
  * Listens for what a page tells the extension. Call what it gives after the page has a reason to,
  * to wait until the extension has heard of it.
  */
 export async function hear(context: BrowserContext, request: string): Promise<() => Promise<void>> {
-  const worker = context.serviceWorkers()[0]!
+  const worker = await background(context)
   await worker.evaluate((request) => {
     const heard = new Promise<void>((resolve) => {
       chrome.runtime.onMessage.addListener(function listen(message) {
@@ -204,7 +215,7 @@ export const test = base.extend<Fixtures & Options>({
   },
 
   settings: async ({ context }, use) => {
-    const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'))
+    const worker = await background(context)
     const page = await context.newPage()
     await page.goto('chrome://extensions/')
     // Without developer mode, any change here turns an unpacked extension off.

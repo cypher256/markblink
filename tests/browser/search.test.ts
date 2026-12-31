@@ -2,7 +2,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
-import { expect, test } from './extension'
+import { background, expect, test } from './extension'
 
 test.use({ viewport: { width: 1300, height: 800 } })
 
@@ -125,7 +125,8 @@ test('finds what has changed since the last search', async ({ page, file }) => {
   await expect(names(page)).toHaveText(['b.md', 'c.md'])
 
   await write(root, { 'b.md': 'new\n', 'd.md': 'new word\n' })
-  await rm(fileURLToPath(new URL('c.md', root)))
+  // Windows refuses it while the file is read.
+  await expect(() => rm(fileURLToPath(new URL('c.md', root)), { force: true })).toPass()
   // Without touching anything. The busier the computer, the longer it rests between two looks.
   await expect(names(page)).toHaveText(['d.md'], { timeout: 200_000 })
   await write(root, { 'f.md': 'word\n' })
@@ -234,11 +235,13 @@ test('brings back earlier searches with the arrow keys', async ({ page, context,
   await field(other).press('ArrowUp')
   await expect(field(other)).toHaveValue('banana')
   // Only in memory, and only in its place.
-  const kept = await context.serviceWorkers()[0]!.evaluate(async () => {
+  const kept = await (
+    await background(context)
+  ).evaluate(async () => {
     const { session, local } = chrome.storage
     const places = await Promise.all([session, local].map((area) => area.get(null)))
     const hasIt = ([key, value]: [string, unknown]) =>
-      !key.startsWith('tab:') && JSON.stringify(value).includes('cherry')
+      !/^(tab|reading):/.test(key) && JSON.stringify(value).includes('cherry')
     return places.map((place) =>
       Object.entries(place)
         .filter(hasIt)
@@ -252,8 +255,8 @@ test('remembers a search when the reader stops writing', async ({ page, context,
   const url = await file('a.md', 'apple\n')
   await write(new URL('.', url), { '.git/HEAD': '' })
   await search(page, url)
-  const kept = () =>
-    context.serviceWorkers()[0]!.evaluate(async () => {
+  const kept = async () =>
+    (await background(context)).evaluate(async () => {
       const { searches = [] } = await chrome.storage.session.get<any>('searches')
       return searches.map(({ text }: { text: string }) => text)
     })

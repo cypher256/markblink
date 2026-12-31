@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import type { BrowserContext, Page } from '@playwright/test'
-import { expect, test } from './extension'
+import { background, expect, test } from './extension'
 
 const save = (url: string, text: string) => writeFile(fileURLToPath(url), text)
 const inline = (page: Page) => page.locator('.inline-button')
@@ -14,8 +14,8 @@ const filler = (name: string) => Array.from({ length: 40 }, (_, i) => `${name} $
 /** Waits until a document was read, and is remembered with all of its pictures. */
 const isRead = (context: BrowserContext, text: string, pictures = 0) =>
   expect
-    .poll(() =>
-      context.serviceWorkers()[0]!.evaluate(async (text) => {
+    .poll(async () =>
+      (await background(context)).evaluate(async (text) => {
         const all = Object.entries(await chrome.storage.session.get<Record<string, any>>(null))
         const found = all.find(
           ([key, value]) => key.startsWith('reading:') && JSON.stringify(value).includes(text),
@@ -147,8 +147,8 @@ test('compares pictures that were drawn again under the same name', async ({
   const unseen = page.locator('.toolbar-changes[data-unseen]')
   await expect(unseen).toHaveCount(0)
   await expect
-    .poll(() =>
-      context.serviceWorkers()[0]!.evaluate(async () => {
+    .poll(async () =>
+      (await background(context)).evaluate(async () => {
         const all = Object.entries(await chrome.storage.session.get<Record<string, any>>(null))
         const [, { marks }] = all.find(([key]) => key.startsWith('progress:'))!
         return marks.filter(([, , isSeen]: [string, number, boolean]) => isSeen).length
@@ -225,7 +225,9 @@ test('stacks both versions in a narrow window, and runs nothing from the old one
   await page.goto(url)
   await isRead(context, 'Old text')
   await page.goto('about:blank')
-  await context.serviceWorkers()[0]!.evaluate(async () => {
+  await (
+    await background(context)
+  ).evaluate(async () => {
     const all = Object.entries(await chrome.storage.session.get<Record<string, any>>(null))
     const [key, reading] = all.find(([key]) => key.startsWith('reading:'))!
     reading.known.passages[1][1] =
@@ -267,10 +269,10 @@ test('opens the next changed document in the way that was chosen last', async ({
     await page.goto(address)
     await isRead(context, text)
   }
-  const chosen = () =>
-    context
-      .serviceWorkers()[0]!
-      .evaluate(async () => (await chrome.storage.sync.get('changesAs'))['changesAs'])
+  const chosen = async () =>
+    (await background(context)).evaluate(
+      async () => (await chrome.storage.sync.get('changesAs'))['changesAs'],
+    )
   await page.goto('about:blank')
   await save(url, '# A\n\nOld text, new\n')
   await save(other, '# B\n\nOld words, new\n')

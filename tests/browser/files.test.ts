@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { expect, hear, openPopup, readDownloads, test } from './extension'
+import { background, expect, hear, openPopup, readDownloads, test } from './extension'
 
 const RED =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
@@ -129,7 +129,7 @@ test('saves and copies on a page in a sandbox', async ({
   await expect(page.locator('.copy-button')).toHaveAttribute('data-done')
 
   // Twice in a row, and neither may take the place of the other.
-  const worker = context.serviceWorkers()[0]!
+  const worker = await background(context)
   const countTabs = () => worker.evaluate(async () => (await chrome.tabs.query({})).length)
   const before = await countTabs()
   await page.keyboard.press('Alt+Shift+H')
@@ -145,5 +145,5 @@ test('saves and copies on a page in a sandbox', async ({
   const kept = await worker.evaluate(async () =>
     Object.keys(await chrome.storage.session.get(null)),
   )
-  expect(kept).toEqual(['read-times'])
+  expect(kept).toEqual([])
 })

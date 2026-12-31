@@ -2,7 +2,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
-import { expect, test as base } from './extension'
+import { background, expect, test as base } from './extension'
 
 const FILES = {
   '.git/HEAD': '',
@@ -40,7 +40,8 @@ test('lists the documents that link to this one, and opens the place', async ({ 
   // It stays open for the next document, and follows the files when the reader comes back.
   await expect(documents(page)).toHaveText(['guide.md'])
   await writeFile(fileURLToPath(at('other.md')), '[a](plan.md)\n')
-  await rm(fileURLToPath(at('docs/guide.md')))
+  // Windows refuses it while the file is read.
+  await expect(() => rm(fileURLToPath(at('docs/guide.md')), { force: true })).toPass()
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
   await expect(documents(page)).toHaveText(['other.md'])
   await page.goto(at('top.md').href)
@@ -49,7 +50,7 @@ test('lists the documents that link to this one, and opens the place', async ({ 
 })
 
 test('reads nothing before the reader asks for the list', async ({ page, context, at }) => {
-  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'))
+  const worker = await background(context)
   await worker.evaluate(() => {
     const read: string[] = []
     const { fetch } = globalThis

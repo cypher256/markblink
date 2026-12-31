@@ -164,7 +164,8 @@ test('follows changes of the file and stays in place', async ({ page, file }) =>
 
   // Many editors write a new file and put it in the place of the old one.
   await writeFile(`${path}.new`, '# Replaced\n')
-  await rename(`${path}.new`, path)
+  // Windows refuses it while Chrome reads the file, and editors try again, too.
+  await expect(() => rename(`${path}.new`, path)).toPass()
   await expect(page.locator('h1')).toContainText('Replaced')
   await expect(page).toHaveTitle('Replaced')
 })

@@ -1,5 +1,5 @@
 import type { BrowserContext } from '@playwright/test'
-import { expect, test } from './extension'
+import { background, expect, test } from './extension'
 
 test('says when the extension is ready after the user allows files', async ({
   context,
@@ -24,7 +24,7 @@ test('says when the extension is ready after the user allows files', async ({
 })
 
 const badge = async (context: BrowserContext) => {
-  const worker = context.serviceWorkers().at(-1) ?? (await context.waitForEvent('serviceworker'))
+  const worker = await background(context)
   return worker.evaluate(() => chrome.action.getBadgeText({}))
 }
 
@@ -39,7 +39,7 @@ test('marks the button while files are not allowed', async ({ context, settings 
 test('opens the guide once more when Chrome starts again', async ({ context, settings }) => {
   await settings.allowFiles(false)
   await expect.poll(() => badge(context).catch(() => null)).toBe('!')
-  const worker = context.serviceWorkers().at(-1)!
+  const worker = await background(context)
   await worker.evaluate(() => chrome.storage.local.set({ waitingForFileAccess: true }))
   // Chrome cannot be restarted inside a test, so the event is sent by hand.
   const start = () => worker.evaluate(() => (chrome.runtime.onStartup as any).dispatch())

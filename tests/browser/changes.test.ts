@@ -1,7 +1,7 @@
 import { mkdir, utimes, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import type { BrowserContext, Locator, Page } from '@playwright/test'
-import { expect, hear, test } from './extension'
+import { background, expect, hear, test } from './extension'
 
 const filler = (name: string) => Array.from({ length: 60 }, (_, i) => `${name} ${i}\n\n`).join('')
 const save = (url: string, text: string) => writeFile(fileURLToPath(url), text)
@@ -18,8 +18,8 @@ const counts = async (page: Page, all: number, unseen?: number) => {
 }
 
 /** Waits until the page has looked at the file once more, and found it as it was. */
-const pause = (context: BrowserContext) =>
-  context.serviceWorkers()[0]!.evaluate(
+const pause = async (context: BrowserContext) =>
+  (await background(context)).evaluate(
     () =>
       new Promise<void>((resolve) => {
         let looks = 0
@@ -283,8 +283,8 @@ test('has read a document in all tabs at once', async ({ page, context, file }) 
   await pause(context)
   await done(second).click()
   await expect(marked(second)).toHaveCount(0)
-  const isKept = () =>
-    context.serviceWorkers()[0]!.evaluate(async () => {
+  const isKept = async () =>
+    (await background(context)).evaluate(async () => {
       const all = Object.entries(await chrome.storage.session.get<Record<string, any>>(null))
       const [, progress] = all.find(([key]) => key.startsWith('progress:'))!
       return progress.marks.length === 0
@@ -304,8 +304,13 @@ test('tells when the document was read and when it changed', async ({ page, cont
   await page.goto(url)
   await expect(page.locator('article h1')).toHaveText('A')
   await pause(context)
+  // The page writes once more while it is left.
+  const left = await hear(context, 'keepReading')
   await page.goto('about:blank')
-  await context.serviceWorkers()[0]!.evaluate(async () => {
+  await left()
+  await (
+    await background(context)
+  ).evaluate(async () => {
     const { storage } = chrome
     for (const [key, progress] of Object.entries(
       await storage.session.get<Record<string, any>>(null),
@@ -355,7 +360,9 @@ test('keeps what was read only in memory', async ({ page, context, file }) => {
   await page.goto(url)
   await expect(page.locator('article h1')).toHaveText('A')
   await pause(context)
-  const kept = await context.serviceWorkers()[0]!.evaluate(async () => {
+  const kept = await (
+    await background(context)
+  ).evaluate(async () => {
     const { session, local, sync } = chrome.storage
     return Promise.all(
       [session, local, sync].map(async (area) => JSON.stringify(await area.get(null))),
@@ -443,9 +450,14 @@ test('shows in the tree which documents have changed', async ({ page, context, f
   await mkdir(new URL('sub/deep', url), { recursive: true })
   const deep = await file('sub/deep/d.md', '# Deep\n')
   for (const one of [url, read, never, same, deep]) await at(one, -60)
-  await page.goto(read)
-  await expect(page.locator('article h1')).toHaveText('Read')
-  await pause(context)
+  for (const [address, title] of [
+    [deep, 'Deep'],
+    [read, 'Read'],
+  ] as const) {
+    await page.goto(address)
+    await expect(page.locator('article h1')).toHaveText(title)
+    await pause(context)
+  }
   await page.goto(url)
   await page.locator('.sidebar-tabs button').nth(1).click()
   const documents = page.locator('.tree li > a')
@@ -461,7 +473,8 @@ test('shows in the tree which documents have changed', async ({ page, context, f
   await save(deep, '# Deep, new\n')
   await at(deep, 10)
   await documents.nth(3).focus()
-  await expect(changed).toHaveText(['sub', 'never.md', 'read.md'], { timeout: 45_000 })
+  // Not the one that was never read, because nobody could tell what has changed in it.
+  await expect(changed).toHaveText(['sub', 'read.md'], { timeout: 45_000 })
   await expect(documents.nth(3)).toBeFocused()
   // The dot goes down with the reader.
   const dot = (name: string) =>
@@ -481,40 +494,38 @@ test('shows in the tree which documents have changed', async ({ page, context, f
   await expect.poll(() => dot('read')).toBe(true)
   await done(page).click()
   await expect.poll(() => dot('read')).toBe(false)
-  expect(await dot('never')).toBe(true)
 
-  // Also when nobody can tell what has changed in it, because it was never read.
-  const looked = await hear(context, 'changed')
-  await documents.filter({ hasText: 'never.md' }).click()
-  await expect(page.locator('article h1')).toHaveText('Never, new')
-  await looked()
-  await expect(marked(page)).toHaveCount(0)
-  // Nobody reads a file before it was written.
-  await at(never, -0.1)
+  // The others stay when the reader goes from one document to another.
+  await page.locator('.tree summary').filter({ hasText: 'deep' }).click()
+  const deepest = documents.filter({ hasText: /^d\.md$/ })
+  await deepest.click()
+  await expect(marked(page)).toHaveText(['Deep, new'])
   await pause(context)
-  expect(await dot('never')).toBe(true)
-  // It says so, instead of leaving the reader to look for marks.
-  await expect(bar(page)).toHaveText(/\d:\d\d/)
-  await expect(bar(page).locator('button:visible')).toHaveCount(1)
-  await page.keyboard.press('Alt+Shift+C')
-  await expect(page.locator('article')).toBeVisible()
   await documents.filter({ hasText: 'same.md' }).click()
   await expect(page.locator('article h1')).toHaveText('Same')
-  // They stay when the reader goes to another document.
-  const looked2 = await hear(context, 'changed')
-  await looked2()
-  expect(await dot('never')).toBe(true)
-  await documents.filter({ hasText: 'never.md' }).click()
-  await expect(bar(page).locator('button:visible')).toHaveCount(1)
-  await documents.filter({ hasText: 'same.md' }).click()
-  await expect(page.locator('article h1')).toHaveText('Same')
+  await expect(deepest).toHaveAttribute('data-changed')
 
-  // Until all of them are taken for read at once.
+  // Until all of them are taken for read at once, whatever another tab still knows.
+  const second = await context.newPage()
+  await second.goto(deep)
+  await expect(marked(second)).toHaveText(['Deep, new'])
+  await pause(context)
+  await page.bringToFront()
   await page.locator('.tree .check-button').click()
   await expect(changed).toHaveCount(0)
   await expect(page.locator('.tree .check-button')).toBeHidden()
-  await documents.filter({ hasText: 'never.md' }).click()
-  await expect(page.locator('article h1')).toHaveText('Never, new')
+  // Tabs in a test never hide each other, but this is what one says when it is left.
+  await second.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await second.close()
+  await deepest.click()
+  await expect(page.locator('article h1')).toHaveText('Deep, new')
   await pause(context)
+  await expect(marked(page)).toHaveCount(0)
   await expect(bar(page)).toBeHidden()
+  // A later change is new again.
+  await save(deep, '# Deep, newer\n')
+  await expect(marked(page)).toHaveText(['Deep, newer'])
 })

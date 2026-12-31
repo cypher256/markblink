@@ -163,6 +163,9 @@ for (const [language, name, word, other, edits, reports] of [
   </style>${halves.map((half) => `<img src="data:image/png;base64,${half}">`).join('')}`)
   await shoot(4)
 
+  // Only a document that was read can have a dot later.
+  await page.goto(pathToFileURL(join(dirname(path), other)).href)
+  await page.waitForTimeout(3000)
   await open('light')
   await page.keyboard.press('ControlOrMeta+Shift+F')
   await page.locator('.tree input').fill(word)
@@ -191,6 +194,8 @@ for (const [language, name, word, other, edits, reports] of [
     .locator('article h2')
     .nth(1)
     .evaluate((heading) => heading.scrollIntoView())
+  // The buttons come back on the way up, which must not be one step with the way down.
+  await page.waitForTimeout(500)
   await page.evaluate(() => scrollBy(0, -160))
   await page.mouse.move(700, 700)
   await page.waitForTimeout(500)
