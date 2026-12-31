@@ -10,6 +10,7 @@ const ICONS = {
   next: 'M12 5v14M6 13l6 6 6-6',
   plus: 'M12 5v14M5 12h14',
   previous: 'M12 19V5M6 11l6-6 6 6',
+  reset: 'M4 5v5h5M4.6 10a8 8 0 1 1-.4 4.5',
   save: 'M12 4v11M7 10l5 5 5-5M4 20h16',
   sidebar: 'M4 5h16v14H4zM10 5v14',
   source: 'M8 7l-5 5 5 5M16 7l5 5-5 5',

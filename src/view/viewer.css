@@ -1174,7 +1174,7 @@
     inset-block-start: 3.2rem;
     inset-inline-end: 0.8rem;
     box-sizing: border-box;
-    width: 19rem;
+    width: min(21rem, 100vw - 1.6rem);
     max-height: calc(100dvh - 4rem);
     overflow-y: auto;
     padding: 0.9rem 1rem;
@@ -1217,8 +1217,9 @@
 
   .look-title {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.6rem;
+    min-height: 1.8rem;
     color: var(--muted);
 
     & > :first-child {
@@ -1230,30 +1231,27 @@
       color: var(--text);
       text-align: end;
     }
+
+    & .reset-button {
+      width: 1.6rem;
+      height: 1.6rem;
+      border-color: var(--border);
+
+      /* It keeps its place, so that nothing moves when it comes. */
+      &:disabled {
+        visibility: hidden;
+      }
+
+      & .icon {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+    }
   }
 
-  /* Quiet while an item has its default, and a way back to it when not. */
   .look-default {
-    padding: 0 0.4rem;
-    border: 0;
-    border-radius: 0.3rem;
-    background: none;
-    color: var(--link);
-    font: inherit;
+    color: var(--muted);
     font-size: 0.75rem;
-
-    &.is-default {
-      background: var(--surface);
-      color: var(--muted);
-    }
-  }
-
-  button.look-default:not(.is-default) {
-    cursor: pointer;
-
-    &:hover {
-      text-decoration: underline;
-    }
   }
 
   .look-track {
@@ -1280,7 +1278,8 @@
     }
   }
 
-  .look-share {
+  .look-share,
+  .look-footer {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -1304,8 +1303,11 @@
       color: var(--muted);
       cursor: pointer;
 
+      /* Below those of the other items, which have a button after them. */
       & .look-default {
         float: inline-end;
+        margin-inline-end: 2.2rem;
+        line-height: 2;
       }
     }
 
@@ -1328,14 +1330,8 @@
   }
 
   .look-footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    margin-inline: -0.6rem;
-
-    & button {
-      white-space: nowrap;
-    }
+    padding-block-start: 0.7rem;
+    border-block-start: 1px solid var(--border);
   }
 
   .look-version {

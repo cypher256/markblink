@@ -1,4 +1,5 @@
 import { DEFAULTS, LIMITS, type Look, lookOf, saveCss, saveSettings } from '../settings'
+import { button as iconButton } from './button'
 import { applyCss, applyLook } from './look'
 import { buildOutsideLink } from './outside-link'
 
@@ -161,7 +162,9 @@ export class LookPanel {
     reset.classList.add('look-reset')
     const footer = document.createElement('div')
     footer.className = 'look-footer'
-    footer.append(compare, reset)
+    const note = document.createElement('p')
+    note.textContent = text('lookKeepsCss')
+    footer.append(note, compare, reset)
     const help = buildOutsideLink(text('helpUrl'), text('help'))
     help.className = 'look-help'
     const version = document.createElement('p')
@@ -208,27 +211,29 @@ export class LookPanel {
   }
 
   /**
-   * Says whether an item has its default, or else what the default is. Pressing it then chooses the
+   * Says whether an item has its default, or else what the default is. A button then chooses the
    * default for this item alone.
    */
-  #defaultOf<K extends keyof Look>(name: K, show: (value: Look[K]) => string): HTMLElement {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.className = 'look-default'
-    button.addEventListener('click', () => {
-      if (this.#look[name] !== DEFAULTS[name]) this.#change({ [name]: DEFAULTS[name] })
+  #defaultOf<K extends keyof Look>(
+    name: K,
+    show: (value: Look[K]) => string,
+  ): [state: HTMLElement, reset: HTMLElement] {
+    const state = document.createElement('span')
+    state.className = 'look-default'
+    const reset = iconButton('reset', 'useDefault', () => {
+      const item = reset.parentElement!.parentElement!
+      this.#change({ [name]: DEFAULTS[name] })
+      // The button is gone now, and keys must still reach the panel.
+      item.querySelector<HTMLElement>('input:is(:checked, [type=range])')!.focus()
     })
     this.#items.set(name, () => {
       const isDefault = this.#look[name] === DEFAULTS[name]
-      button.textContent = isDefault
+      state.textContent = isDefault
         ? text('isDefault')
         : text('defaultIs', show(DEFAULTS[name] as Look[K]))
-      button.title = isDefault ? '' : text('useDefault')
-      // Not `disabled`, which would take the focus away from the reader who has just pressed it.
-      button.ariaDisabled = String(isDefault)
-      button.classList.toggle('is-default', isDefault)
+      reset.disabled = isDefault
     })
-    return button
+    return [state, reset]
   }
 
   /** The title of an item, and its default at the other end of the line. */
@@ -259,10 +264,7 @@ export class LookPanel {
     })
     const item = document.createElement('div')
     item.append(
-      this.#title(
-        name,
-        this.#defaultOf(name, (value) => text(`${name}_${value}`)),
-      ),
+      this.#title(name, ...this.#defaultOf(name, (value) => text(`${name}_${value}`))),
       group,
     )
     this.#showing(name, (value) => inputs.forEach((x, i) => (x.checked = values[i] === value)))
@@ -291,7 +293,6 @@ export class LookPanel {
     const update = () => {
       const isDefault = this.#css.trim() === ''
       state.textContent = isDefault ? text('isDefault') : text('defaultIs', text('ownCssNone'))
-      state.classList.toggle('is-default', isDefault)
     }
     this.#items.set('css', update)
     update()
@@ -319,20 +320,14 @@ export class LookPanel {
     input.setAttribute('aria-labelledby', `markblink-title-${title}`)
     input.addEventListener('input', () => this.#change({ [name]: Number(input.value) }))
     const shown = document.createElement('output')
+    const [state, reset] = this.#defaultOf(name, (value) => `${value}px`)
     const track = document.createElement('div')
     track.className = 'look-track'
     track.style.setProperty('--default', String((DEFAULTS[name] - min) / (max - min)))
     track.append(input)
     const item = document.createElement('div')
     item.className = 'look-slider'
-    item.append(
-      this.#title(
-        title,
-        this.#defaultOf(name, (value) => `${value}px`),
-        shown,
-      ),
-      track,
-    )
+    item.append(this.#title(title, state, shown, reset), track)
     this.#showing(name, (value) => {
       input.value = String(value)
       shown.textContent = `${value}px`

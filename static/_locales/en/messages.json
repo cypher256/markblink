@@ -150,6 +150,9 @@
   "lookReset": {
     "message": "Reset to defaults"
   },
+  "lookKeepsCss": {
+    "message": "Resetting keeps your own CSS."
+  },
   "help": {
     "message": "How to use"
   },

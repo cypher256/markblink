@@ -145,10 +145,13 @@
     "message": "設定"
   },
   "lookBefore": {
-    "message": "変更前"
+    "message": "変更前を見る"
   },
   "lookReset": {
     "message": "デフォルトに戻す"
+  },
+  "lookKeepsCss": {
+    "message": "デフォルトに戻しても「自分の CSS」は残ります。"
   },
   "help": {
     "message": "使い方"

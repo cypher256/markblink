@@ -2,7 +2,7 @@
 
 [日本語](#プライバシーポリシー)
 
-Last updated: 31 December 2026
+Last updated: 1 January 2027
 
 Markblink shows Markdown documents on your device. **It never sends your documents, or anything about you, to us or anyone else.** It has no server, needs no account, and does not track how you use it. Everything Markblink stores is listed below. It stays on your device, except for settings that your browser syncs for you.
 
@@ -23,7 +23,7 @@ Markblink shows Markdown documents on your device. **It never sends your documen
 | The theme, the text width, the width of the sidebar and whether it is open, for each project or website where you change them. A short code is stored instead of the address                                                                                   | On this device only. Not in private windows (Incognito, InPrivate)                                             | If there are more than 500 entries, the oldest are removed when the browser starts. Removing Markblink removes all entries |
 | Settings such as the font, and what you chose for all projects                                                                                                                                                                                                 | In the browser. If browser sync is on, its provider (such as Google or Microsoft) syncs these settings for you | Reset to defaults                                                                                                          |
 | What you searched for in your folders and what the sidebar of each tab shows, including open folders and changed documents                                                                                                                                     | In the browser’s memory only. Not in private windows (Incognito, InPrivate)                                    | Removed when the browser closes                                                                                            |
-| The content of each local document you open, as you last read it, small copies of its local images, and when you read it. Markblink uses them to mark what has changed and to show the old version. The address of the document is stored only as a short code | In the browser’s memory only. Not in private windows (Incognito, InPrivate)                                    | Removed when the browser closes. When Markblink is updated, only what belongs to open documents is kept                    |
+| The content of each local document you open, as you last read it, small copies of its local images, and when you read it. Markblink uses them to mark what has changed and to show the old version. The address of the document is stored only as a short code | In the browser’s memory only. Not in private windows (Incognito, InPrivate)                                    | Removed when the browser closes. When Markblink is updated, only the data for open documents is kept                       |
 | A document being saved from a protected web page                                                                                                                                                                                                               | Briefly, in the browser’s memory                                                                               | Removed automatically                                                                                                      |
 
 Removing Markblink from the browser removes all of this from the device.
@@ -42,7 +42,7 @@ Questions? [Open an issue](https://github.com/cypher256/markblink/issues).
 
 # プライバシーポリシー
 
-最終更新: 2026年12月31日
+最終更新: 2027年1月1日
 
 Markblink は、Markdown の文書を端末の中で表示します。**文書の内容も、使う人の情報も、開発者やほかの誰かに送ることはありません。** サーバーもアカウントもなく、使い方の計測もしません。保存する情報は下の表のとおりで、ブラウザーが同期する設定を除いて、外部に送信しません。
 

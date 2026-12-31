@@ -321,6 +321,7 @@ test('the panel says what the defaults are, and goes back to each alone', async 
   await expect(page.locator('article')).toBeVisible()
   await page.keyboard.press('Alt+Shift+L')
   const defaults = page.locator('.look-panel .look-default')
+  const resets = page.locator('.look-panel .reset-button')
   const DEFAULT = /^(?:Default|デフォルト)$/
   await expect(defaults).toHaveText([DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT])
 
@@ -332,11 +333,17 @@ test('the panel says what the defaults are, and goes back to each alone', async 
   // The theme, the text width, the sidebar width, the font and the reader's own CSS.
   await expect(defaults).toHaveText([/: ./, /: 1012px$/, DEFAULT, /: ./, /: ./])
 
-  await defaults.nth(1).click()
+  // Only what has been changed can go back.
+  const areVisible = () =>
+    resets.evaluateAll((all) => all.map((one) => one.checkVisibility({ visibilityProperty: true })))
+  expect(await areVisible()).toEqual([true, true, false, true])
+
+  await resets.nth(1).click()
   await expect(defaults.nth(1)).toHaveText(DEFAULT)
   await expect(page.locator('.look-slider input').first()).toHaveValue('1012')
   await expect.poll(() => widthOf(page)).toBe(1012)
-  await defaults.first().click()
+  await expect(page.locator('.look-slider input').first()).toBeFocused()
+  await resets.first().click()
   await expect(page.locator('.look-panel input[name=markblink-theme]').first()).toBeChecked()
   // The others stay as they were, and nothing takes the reader's own work away.
   await expect(page.locator('html')).toHaveAttribute('data-font', 'mono')
@@ -344,4 +351,12 @@ test('the panel says what the defaults are, and goes back to each alone', async 
   await page.locator('.look-footer button').first().click()
   await page.locator('.look-footer button').first().click()
   await expect(page.locator('html')).toHaveAttribute('data-font', 'mono')
+
+  // The keys still reach the panel after a button in it is gone.
+  await expect(page.locator('.look-panel input[name=markblink-theme]').first()).not.toBeFocused()
+  await page.locator('.look-panel input[name=markblink-theme]').last().check()
+  await resets.first().press('Enter')
+  await expect(page.locator('.look-panel input[name=markblink-theme]').first()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.look-panel')).toBeHidden()
 })
