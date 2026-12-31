@@ -29,7 +29,7 @@ export const DEFAULTS: Settings = {
   font: 'sans',
   textWidth: 1012,
   sidebar: true,
-  sidebarWidth: 300,
+  sidebarWidth: 320,
   tab: 'outline',
   backlinks: false,
   changesAs: 'text',

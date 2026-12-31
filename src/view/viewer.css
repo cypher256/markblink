@@ -36,7 +36,7 @@
     --content-width: 1012px;
     /* Beside the text, when the window has no more room. */
     --side: clamp(2rem, 5vw, 4rem);
-    --sidebar-width: 300px;
+    --sidebar-width: 320px;
   }
 
   :root[data-theme='light'] {

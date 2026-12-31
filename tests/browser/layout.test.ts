@@ -167,8 +167,8 @@ test('a button uses the layout for all projects', async ({ page, context, file }
   await openLook(other)
   await setWidth(other, 700)
   await other.locator('.sidebar-grip').press('ArrowRight')
-  await width(other, 316)
-  await saved(context, { textWidth: 700, sidebarWidth: 316 })
+  await width(other, 336)
+  await saved(context, { textWidth: 700, sidebarWidth: 336 })
 
   await page.bringToFront()
   await page.goto(at('one/docs/a.md'))
@@ -180,7 +180,7 @@ test('a button uses the layout for all projects', async ({ page, context, file }
   await expect(button).toBeDisabled()
   await expect.poll(() => widthOf(other)).toBe(900)
   await themeOf(other, 'dark')
-  await width(other, 316)
+  await width(other, 336)
   // What is chosen later in one project differs again.
   await setWidth(other, 800)
   await expect.poll(() => widthOf(other)).toBe(800)
@@ -194,8 +194,8 @@ test('the edge of the sidebar can be dragged', async ({ page, context, file }) =
   const url = await file('a.md', text)
   await page.goto(url)
   const sidebar = page.locator('.sidebar')
-  await expect(sidebar).toHaveCSS('width', '300px')
-  await page.mouse.move(300, 400)
+  await expect(sidebar).toHaveCSS('width', '320px')
+  await page.mouse.move(320, 400)
   await page.mouse.down()
   await page.mouse.move(400, 400, { steps: 5 })
   await page.mouse.up()
@@ -210,19 +210,19 @@ test('the edge of the sidebar can be dragged', async ({ page, context, file }) =
   await page.mouse.move(450, 400, { steps: 3 })
   await (
     await background(context)
-  ).evaluate(() => chrome.storage.sync.set({ font: 'serif', sidebarWidth: 320 }))
+  ).evaluate(() => chrome.storage.sync.set({ font: 'serif', sidebarWidth: 350 }))
   await expect(page.locator('html')).toHaveAttribute('data-font', 'serif')
   await expect(sidebar).toHaveCSS('width', '450px')
   await page.mouse.up()
   await expect(sidebar).toHaveCSS('width', '450px')
   await page.locator('.sidebar-grip').dblclick()
-  await expect(sidebar).toHaveCSS('width', '300px')
+  await expect(sidebar).toHaveCSS('width', '320px')
 })
 
 test('the panel and the edge of the sidebar follow each other', async ({ page, file }) => {
   await page.goto(await file('a.md', text))
   const slider = page.locator('.look-slider', { has: page.locator('[max="560"]') })
-  await width(page, 300)
+  await width(page, 320)
   await page.keyboard.press('Alt+Shift+L')
   await slider.locator('input').fill('400')
   await width(page, 400)
@@ -243,7 +243,7 @@ test('the panel and the edge of the sidebar follow each other', async ({ page, f
   await width(page, 420)
   // Looking at the width from before does not choose it.
   await page.locator('.look-footer button').first().click()
-  await width(page, 300)
+  await width(page, 320)
   await page.reload()
   await width(page, 420)
 })
@@ -261,27 +261,27 @@ test('the sidebar stays as wide as it is while the tab shows the same tree', asy
   await pick('b.md')
   await expect(page).toHaveURL(/b\.md$/)
   await page.locator('.sidebar-grip').press('ArrowRight')
-  await width(page, 316)
+  await width(page, 336)
 
   // Whatever is chosen in the tree.
   await pick('top.md')
   await expect(page).toHaveURL(/top\.md$/)
-  await width(page, 316)
+  await width(page, 336)
 
   // Up and down, and then into another project.
   await page.locator('.tree-head .text-button').click()
-  await width(page, 316)
+  await width(page, 336)
   await page.locator('.tree summary').filter({ hasText: 'two' }).click()
   await pick('c.md')
   await expect(page).toHaveURL(/two\/c\.md$/)
-  await width(page, 316)
+  await width(page, 336)
   await page.locator('.tree li').filter({ hasText: 'two' }).locator('.tree-top').first().click()
-  await width(page, 316)
+  await width(page, 336)
 
   // Another tab begins with what its project had, and changes nothing in this one.
   const other = await context.newPage()
   await other.goto(at('one/docs/a.md'))
-  await width(other, 316)
+  await width(other, 336)
   // Nor does an open sidebar stay open in another tree that has it closed.
   const third = await context.newPage()
   await third.goto(at('two/c.md'))
@@ -293,14 +293,14 @@ test('the sidebar stays as wide as it is while the tab shows the same tree', asy
   await expect(other.locator('article')).toBeVisible()
   await expect(other.locator('.sidebar')).toBeHidden()
   await other.keyboard.press('Alt+Shift+S')
-  await width(other, 300)
+  await width(other, 320)
   await other.locator('.sidebar-grip').press('ArrowLeft')
-  await width(other, 284)
-  await saved(context, { sidebarWidth: 284 })
-  await width(page, 316)
+  await width(other, 304)
+  await saved(context, { sidebarWidth: 304 })
+  await width(page, 336)
   // Back in the first project, whose tree this tab did not show.
   await other.goto(at('one/top.md'))
-  await width(other, 316)
+  await width(other, 336)
 })
 
 test('the panel leads to the help on opening files with a double-click', async ({ page, file }) => {

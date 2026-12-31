@@ -56,9 +56,9 @@ test('leaves more room beside the text in a larger window', async ({ page, file 
   await page.goto(await file('a.md', `# A\n\n${text('One').repeat(20)}`))
   const paragraph = page.locator('article p').first()
   const beside = async (from: number) => (await paragraph.boundingBox())!.x - from
-  // Beside the sidebar, which is 300 pixels wide.
+  // Beside the sidebar, which is 320 pixels wide.
   await page.setViewportSize({ width: 1280, height: 800 })
-  await expect.poll(() => beside(300)).toBe(64)
+  await expect.poll(() => beside(320)).toBe(64)
   await page.setViewportSize({ width: 600, height: 800 })
   await expect.poll(() => beside(0)).toBe(32)
 })

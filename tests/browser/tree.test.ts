@@ -306,7 +306,7 @@ test('takes nothing that another local page has put in the place of the tree', a
   const lists = (href: string) => [
     [root, { folders: [], documents: [entry(url), entry(href)], others: [] }],
   ]
-  const settings = { theme: 5, font: {}, tab: 'folder', textWidth: 'wide', sidebarWidth: 320 }
+  const settings = { theme: 5, font: {}, tab: 'folder', textWidth: 'wide', sidebarWidth: 350 }
   const look = { place: root, time: Date.now() * 2, settings }
   const bad = [
     { root, open: 1, filter: [], scroll: 'x', lists: lists('javascript:alert(1)') },
@@ -343,5 +343,5 @@ test('takes nothing that another local page has put in the place of the tree', a
     sessionStorage.setItem('markblink-look', JSON.stringify(look))
   }, root)
   await page.goto(url)
-  await expect(page.locator('.sidebar')).toHaveCSS('width', '300px')
+  await expect(page.locator('.sidebar')).toHaveCSS('width', '320px')
 })

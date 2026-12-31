@@ -265,13 +265,13 @@ test('what the tab remembers is there again when Chrome has lost it', async ({ p
   await folder(page, 'en').click()
   await expect(documents(page)).toHaveText(['x.md', 'note.md'])
   await page.locator('.sidebar-grip').press('ArrowRight')
-  await expect(page.locator('.sidebar')).toHaveCSS('width', '316px')
+  await expect(page.locator('.sidebar')).toHaveCSS('width', '336px')
   // Chrome does this on its own for about one page in a hundred.
   await page.addInitScript(() => sessionStorage.clear())
   await page.goto(at('book/ja/y.md'))
   await expect(page.locator('h1')).toHaveText('book/ja/y.md')
   await expect(documents(page)).toHaveText(['x.md', 'y.md', 'z.md', 'note.md'])
-  await expect(page.locator('.sidebar')).toHaveCSS('width', '316px')
+  await expect(page.locator('.sidebar')).toHaveCSS('width', '336px')
 
   // Also the way to what was found, which counts once.
   await filter(page).fill('book/en')
