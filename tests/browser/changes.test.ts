@@ -551,3 +551,27 @@ test('shows in the tree which documents have changed', async ({ page, context, f
   await save(deep, '# Deep, newer\n')
   await expect(marked(page)).toHaveText(['Deep, newer'])
 })
+
+test('marks only what is new when another extension has put its own page there', async ({
+  page,
+  file,
+}) => {
+  await page.addInitScript(() =>
+    addEventListener(
+      'DOMContentLoaded',
+      // As a second Markblink does, with an empty place for the source.
+      () =>
+        document.body.replaceChildren(
+          ...['article', 'pre'].map((name) => document.createElement(name)),
+        ),
+      true,
+    ),
+  )
+  // Chrome only takes a text for UTF-8 when not all of it is ASCII.
+  const url = await file('a.md', '# 題\n\n一つ目の段落\n\n二つ目の段落\n')
+  await page.goto(url)
+  await expect(page.locator('article p')).toHaveText(['一つ目の段落', '二つ目の段落'])
+  await save(url, '# 題\n\n一つ目の段落\n\n新しい段落\n')
+  await expect(page.locator('article p')).toHaveText(['一つ目の段落', '新しい段落'])
+  await expect(marked(page)).toHaveText(['新しい段落'])
+})

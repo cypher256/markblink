@@ -12,12 +12,15 @@ async function readFile(): Promise<string | null> {
  * Returns the text of the document in the current page.
  *
  * Chrome guesses the encoding of local files from their beginning. When a long file has its first
- * non-ASCII character near the end, the guess is wrong, so check the file itself.
+ * non-ASCII character near the end, the guess is wrong, so check the file itself. Do that also when
+ * something else is on the page, because another extension may have taken the text off it.
  */
 export async function readSource(): Promise<string> {
-  const shown = document.querySelector('body > pre')?.textContent ?? ''
-  if (!isLocal || /^UTF-/i.test(document.characterSet)) return shown
-  return (await readFile()) ?? shown
+  const shown = document.querySelector(
+    isLocal ? 'body > pre:only-child' : 'body > pre',
+  )?.textContent
+  if (!isLocal || (shown !== undefined && /^UTF-/i.test(document.characterSet))) return shown ?? ''
+  return (await readFile()) ?? shown ?? ''
 }
 
 const INTERVAL = 700
