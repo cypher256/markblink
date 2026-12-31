@@ -48,9 +48,10 @@ export class CompareView {
     this.element.hidden = true
     const head = document.createElement('div')
     head.className = 'compare-head ui'
-    for (const name of ['compareOld', 'compareNow']) {
+    for (const side of ['Old', 'Now']) {
       const title = document.createElement('span')
-      title.textContent = text(name)
+      title.className = `compare-title compare-${side.toLowerCase()}`
+      title.textContent = text(`compare${side}`)
       head.append(title)
     }
     this.#list.className = 'markblink'

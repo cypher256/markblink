@@ -68,6 +68,11 @@ test('shows the old version above the new one, or beside it', async ({ page, con
     )
   await expect.poll(() => words('markblink-gone')).toEqual(['100', '1'])
   await expect.poll(() => words('markblink-added')).toEqual(['120', ', more', '2'])
+  // The names of both are over them, in their colors.
+  const titles = page.locator('.compare-title')
+  const colors = (locator: typeof titles) =>
+    locator.evaluateAll((all) => all.map((one) => getComputedStyle(one).backgroundColor))
+  await expect(titles).toHaveCount(2)
   const boxes = async () => {
     const [old, now] = [both(page, 'changed').nth(0), both(page, 'changed').nth(1)]
     return [(await old.boundingBox())!, (await now.boundingBox())!] as const
@@ -75,11 +80,20 @@ test('shows the old version above the new one, or beside it', async ({ page, con
   const [left, right] = await boxes()
   expect(right.x).toBeGreaterThan(left.x + left.width)
   expect(right.y).toBe(left.y)
+  expect((await titles.nth(0).boundingBox())!.x).toBe(left.x)
+  expect((await titles.nth(1).boundingBox())!.x).toBe(right.x)
+  expect(await colors(titles)).toEqual((await colors(both(page, 'changed'))).slice(0, 2))
 
   await inline(page).click()
   const [above, below] = await boxes()
   expect(below.x).toBe(above.x)
   expect(below.y).toBeGreaterThanOrEqual(above.y + above.height)
+  await expect(titles.nth(0)).toBeVisible()
+  await expect(titles.nth(1)).toBeVisible()
+  await page.emulateMedia({ media: 'print' })
+  await expect(titles.nth(0)).toBeVisible()
+  expect((await titles.nth(0).boundingBox())!.y).toBeLessThan(20)
+  await page.emulateMedia({ media: 'screen' })
 
   // What is far from any change can be unfolded, with a key, too.
   await expect(rows(page, 'same').filter({ hasText: 'Same 3' }).first()).toBeVisible()
