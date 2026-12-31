@@ -298,6 +298,8 @@ test('takes nothing that another local page has put in the place of the tree', a
   file,
 }) => {
   const url = await file('a.md', '# A\n')
+  // Without it, the folders of other tests around this one would be in the tree.
+  await file('package.json', '{}')
   await page.goto(url)
   await page.locator('.sidebar-tabs button').nth(1).click()
   await expect(page.locator('.tree [aria-current]')).toHaveText('a.md')

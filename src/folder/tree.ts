@@ -316,7 +316,8 @@ export class FolderTree {
     const root = this.#state.root!
     const changed = (await request('changed', { root })) ?? []
     if (turn !== this.#turn) return
-    this.#rest(start)
+    // Waiting for a folder that did not answer is no work to rest from.
+    this.#rest(this.#known.has(root) ? start : performance.now())
     this.#state.changed = changed
     this.#changed = new Map(changed)
     this.#changedFolders = foldersAround(this.#changed.keys())

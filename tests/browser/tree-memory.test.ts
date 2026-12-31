@@ -152,6 +152,22 @@ test('stays as it is while the folders cannot be read', async ({ page, context, 
   await expect(documents(page)).toHaveText(['y.md', 'z.md', 'new.md', 'note.md'])
 })
 
+test('looks again soon when the first folder does not answer', async ({ page, context, at }) => {
+  await page.goto(at('book/ja/y.md'))
+  await expect(page.locator('.sidebar')).toBeVisible()
+  const worker = await background(context)
+  await worker.evaluate(() => {
+    const read = fetch
+    const stall = async (...input: Parameters<typeof fetch>) =>
+      String(input[0]).endsWith('/') ? new Response(new ReadableStream()) : read(...input)
+    Object.assign(globalThis, { fetch: stall, answerAgain: () => (globalThis.fetch = read) })
+  })
+  await showTree(page)
+  await expect(page.locator('.tree p').last()).toHaveText(/permission|権限がありません/)
+  await worker.evaluate(() => void (globalThis as any).answerAgain())
+  await expect(page.locator('.tree [aria-current]')).toHaveText('y.md')
+})
+
 test('a higher top stays for the documents below it', async ({ page, at }) => {
   await page.goto(at('book/ja/y.md'))
   await showTree(page)
