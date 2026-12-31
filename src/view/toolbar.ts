@@ -7,16 +7,16 @@ export interface Action {
   run: () => unknown
   icon: Icon
   label: string
-  /** Where the button is: before the text, after it, or with the changes. */
+  /** Where the button is: before the path, or after it, with others that do the same kind of thing. */
   side: Side
 }
 
-const SIDES = ['start', 'changes', 'end'] as const
+const SIDES = ['start', 'changes', 'view', 'end'] as const
 type Side = (typeof SIDES)[number]
 
 /**
- * The buttons in the corners. Each has a shortcut, shown with its name. They leave while the reader
- * moves down the text, and come back on the way up.
+ * The header, with the buttons. Each has a shortcut, shown with its name. All of it leaves while the
+ * reader moves down the text, and comes back on the way up.
  */
 export class Toolbar {
   readonly element = document.createElement('div')

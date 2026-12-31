@@ -142,6 +142,9 @@ test('hides the buttons while reading on', async ({ page, file }) => {
   await page.mouse.wheel(0, 600)
   await expect(toolbar.locator('> div').last()).toHaveCSS('opacity', '0')
   await expect(toolbar.locator('> div').first()).toHaveCSS('opacity', '1')
+  // What is behind them belongs to the text again.
+  const isText = () => !document.elementFromPoint(900, 20)?.closest('.toolbar')
+  expect(await page.evaluate(isText)).toBe(true)
   await page.mouse.wheel(0, -200)
   await expect(toolbar.locator('> div').last()).toHaveCSS('opacity', '1')
 })

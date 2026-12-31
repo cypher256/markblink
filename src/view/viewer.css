@@ -37,6 +37,7 @@
     /* Beside the text, when the window has no more room. */
     --side: clamp(2rem, 5vw, 4rem);
     --sidebar-width: 320px;
+    --header: 3.3rem;
   }
 
   :root[data-theme='light'] {
@@ -81,32 +82,18 @@
     overflow-wrap: break-word;
   }
 
-  /* In the space above the text, beside the buttons in the corners. */
   .crumbs {
-    --beside: max(0px, (100% - var(--content-width)) / 2 - var(--side));
-    --buttons: 8rem;
-    box-sizing: border-box;
-    max-width: calc(var(--content-width) + 2 * var(--side));
-    height: 2.6rem;
-    margin: 0 auto -2.6rem;
-    padding-block-start: 0.95rem;
-    padding-inline: max(var(--side), 3.8rem - var(--beside))
-      max(var(--side), var(--buttons) - var(--beside));
     color: var(--muted);
     font-size: 0.8125rem;
     line-height: 1.6;
 
-    /* The buttons for changes need the room, and in a narrow window all of it. */
-    @media (min-width: 56rem) {
-      [data-changes] & {
-        --buttons: 32rem;
-      }
-    }
-
-    @media (max-width: 55.99rem) {
-      [data-changes] & {
-        visibility: hidden;
-      }
+    /* On the page of a folder, which has no header. */
+    body > & {
+      box-sizing: border-box;
+      max-width: calc(var(--content-width) + 2 * var(--side));
+      height: 2.6rem;
+      margin: 0 auto -2.6rem;
+      padding: 0.95rem var(--side) 0;
     }
 
     & ol {
@@ -128,7 +115,9 @@
       }
 
       &[aria-current] {
-        flex-shrink: 0.2;
+        /* The folders give way first. */
+        flex-shrink: 0;
+        max-width: calc(100% - 10rem);
         color: var(--text);
       }
 
@@ -148,6 +137,18 @@
         text-decoration: underline;
       }
     }
+
+    /* No room for folders. */
+    @container (max-width: 18rem) {
+      & li:not([aria-current]),
+      & li::before {
+        display: none;
+      }
+
+      & li[aria-current] {
+        max-width: 100%;
+      }
+    }
   }
 
   .markblink {
@@ -156,7 +157,7 @@
     margin-inline: auto;
     padding: 4.75rem var(--side) 6rem;
 
-    /* The buttons for changes are in a second line there. */
+    /* The header has a second line there. */
     @media screen and (max-width: 40rem) {
       [data-changes] & {
         padding-block-start: 6.75rem;
@@ -549,7 +550,8 @@
     }
 
     :target {
-      scroll-margin-top: 1rem;
+      /* Below the header. */
+      scroll-margin-top: 4rem;
     }
   }
 
@@ -695,60 +697,101 @@
     }
   }
 
+  /* The header, beside the sidebar. */
   .toolbar {
     position: fixed;
     z-index: 3;
-    inset: 0.6rem 0.8rem auto;
+    inset: 0 0 auto;
     display: flex;
-    justify-content: space-between;
-    pointer-events: none;
+    justify-content: end;
+    align-items: center;
+    gap: 0.6rem;
+    box-sizing: border-box;
+    height: var(--header);
+    padding-inline: 0.8rem;
 
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-block-end: 1px solid var(--border);
+      background: var(--background);
+    }
+
+    &::before,
     & > div {
       transition: opacity 0.12s;
+    }
+
+    & > .crumbs {
+      container-type: inline-size;
+      flex: 1;
+      min-width: 0;
+    }
+
+    & > div:not(.crumbs, [hidden]) {
       display: flex;
+      flex: none;
       gap: 0.2rem;
-      pointer-events: auto;
     }
 
-    /* The button of an open sidebar stays with it, and those for changes while one is unseen,
-       or while they lead back to the text. */
-    &.away:not(:focus-within, :hover)
-      > div:not(
-        :root[data-sidebar] :first-child,
-        .toolbar-changes:is([data-unseen], :has([aria-pressed='true']))
-      ) {
-      opacity: 0;
-      pointer-events: none;
+    & > .toolbar-start {
+      margin-inline-end: auto;
     }
 
-    & .toolbar-changes {
-      align-items: center;
-      margin-inline: auto 0.4rem;
-      border: 1px solid var(--border);
-      border-radius: 0.6rem;
-      background: var(--background);
-
-      &[hidden] {
-        display: none;
-      }
-    }
-
-    /* Below the others, where there is no room beside them, and no room for two versions. */
-    @media (max-width: 40rem) {
-      display: grid;
-      grid-template-columns: 1fr auto;
+    /* The button of an open sidebar is in it. */
+    :root[data-sidebar] & {
+      inset-inline-start: var(--sidebar-width);
+      padding-inline-start: 1.2rem;
 
       & > .toolbar-start {
-        justify-self: start;
+        position: fixed;
+        inset-block-start: 0.6rem;
+        inset-inline-start: 0.8rem;
+        pointer-events: auto;
+      }
+    }
+
+    /* It stays while a change is unseen, and while both versions are shown. */
+    &.away:not(
+        :focus-within,
+        :hover,
+        :has(
+          > .toolbar-changes[data-unseen]:not([hidden]),
+          > .toolbar-view > :is(.inline-button, .compare-button)[aria-pressed='true']
+        )
+      ) {
+      pointer-events: none;
+
+      &::before,
+      & > div:not(:root[data-sidebar] .toolbar-start) {
+        opacity: 0;
+      }
+    }
+
+    & > :is(.toolbar-changes, .toolbar-view) {
+      align-items: center;
+      gap: 0;
+      box-sizing: border-box;
+      height: 2.3rem;
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+
+      & > .icon-button {
+        height: 100%;
+        border: 0;
+      }
+    }
+
+    & > .toolbar-view {
+      & > [aria-pressed='true'] {
+        color: var(--link);
       }
 
-      & > .toolbar-changes {
-        grid-area: 2 / 1 / auto / -1;
-        justify-self: end;
-        margin-inline-end: 0;
-      }
-
-      & .compare-button:not([aria-pressed='true']) {
+      /* Nothing to compare. */
+      :root:not([data-changes]) & > :is(.inline-button, .compare-button),
+      &:not(:has(> :not([hidden]))) {
         display: none;
       }
     }
@@ -767,6 +810,54 @@
       display: block;
       color: var(--muted);
       font-size: 0.6875rem;
+    }
+
+    /* The sidebar covers the text there, and hardly any room is left beside it. */
+    @media (max-width: 55.99rem) {
+      :root[data-sidebar] &::before,
+      :root[data-sidebar] & > :not(.toolbar-start) {
+        display: none;
+      }
+    }
+
+    /* The changes are in a second line, where there is no room for two versions either. */
+    @media (max-width: 40rem) {
+      &:has(> .toolbar-changes:not([hidden])) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        height: auto;
+        padding-block: 0.6rem;
+        row-gap: 0.4rem;
+
+        & > .toolbar-end {
+          grid-area: 1 / 3;
+          justify-self: end;
+        }
+
+        & > .toolbar-changes {
+          grid-area: 2 / 1 / auto / 3;
+          justify-self: end;
+          max-width: 100%;
+        }
+
+        & > .toolbar-view {
+          grid-area: 2 / 3;
+        }
+      }
+
+      & > :is(.toolbar-changes, .toolbar-view) > .icon-button {
+        width: 1.85rem;
+      }
+
+      & p {
+        overflow: hidden;
+        padding: 0;
+        text-overflow: ellipsis;
+      }
+
+      & .compare-button:not([aria-pressed='true']) {
+        display: none;
+      }
     }
   }
 
@@ -1171,11 +1262,11 @@
   .look-panel {
     position: fixed;
     z-index: 3;
-    inset-block-start: 3.2rem;
+    inset-block-start: calc(var(--header) + 0.2rem);
     inset-inline-end: 0.8rem;
     box-sizing: border-box;
     width: min(21rem, 100vw - 1.6rem);
-    max-height: calc(100dvh - 4rem);
+    max-height: calc(100dvh - var(--header) - 1rem);
     overflow-y: auto;
     padding: 0.9rem 1rem;
     border: 1px solid var(--border);
@@ -1632,8 +1723,7 @@
     /* Chrome scrolls what is in the frame, and nothing around it. */
     &:has(> iframe) {
       position: fixed;
-      inset: 2.8rem 0 0;
-      border-block-start: 1px solid var(--border);
+      inset: var(--header) 0 0;
     }
 
     & > iframe {

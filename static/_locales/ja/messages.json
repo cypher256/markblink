@@ -85,6 +85,9 @@
   "diagramError": {
     "message": "この図を表示できませんでした。"
   },
+  "readText": {
+    "message": "本文を表示"
+  },
   "source": {
     "message": "元の Markdown を表示"
   },

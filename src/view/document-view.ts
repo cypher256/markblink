@@ -91,23 +91,24 @@ export class DocumentView {
       side: 'changes',
       run: () => this.#finish(),
     },
+    { icon: 'read', label: 'readText', key: 'V', side: 'view', run: () => this.#showText() },
     {
       icon: 'inline',
       label: 'compareInline',
       key: 'D',
-      side: 'changes',
+      side: 'view',
       run: () => this.#chooseMode('inline'),
     },
     {
       icon: 'compare',
       label: 'compareSide',
       key: 'C',
-      side: 'changes',
+      side: 'view',
       run: () => this.#chooseMode('side'),
     },
-    { icon: 'look', label: 'look', key: 'L', side: 'end', run: () => this.#openLook() },
-    { icon: 'source', label: 'source', key: 'U', side: 'end', run: () => this.#showSource() },
+    { icon: 'source', label: 'source', key: 'U', side: 'view', run: () => this.#showSource() },
     { icon: 'save', label: 'save', key: 'H', side: 'end', run: () => this.#save() },
+    { icon: 'look', label: 'look', key: 'L', side: 'end', run: () => this.#openLook() },
   ])
   readonly #changes = new Changes(
     this.article,
@@ -160,8 +161,8 @@ export class DocumentView {
     })
     for (const type of ['wheel', 'pointerdown', 'keydown'] as const)
       addEventListener(type, () => (this.#isNew = false), { once: true, passive: true })
+    if (location.protocol === 'file:') this.#toolbar.group('changes').before(this.#crumbs)
     this.#toolbar.setPressed('look', false)
-    this.#toolbar.setPressed('source', false)
     this.#compareAs(undefined)
     this.#changes.view.element.addEventListener('click', ({ target }) => {
       const link = target instanceof Element && target.closest('a')
@@ -239,11 +240,7 @@ export class DocumentView {
     const { view } = this.#changes
     const before = view.mode
     const spot = this.#changes.compareAs(mode)
-    for (const [label, mode] of [
-      ['compareInline', 'inline'],
-      ['compareSide', 'side'],
-    ] as const)
-      this.#toolbar.setPressed(label, view.mode === mode)
+    this.#markView()
     if (view.mode === before) return
     if (!before) this.#top = scrollY
     this.article.hidden = view.mode !== undefined
@@ -265,8 +262,7 @@ export class DocumentView {
     this.#crumbs = crumbs
     this.#sidebar.setCurrent(url ?? location.href.split('#', 1)[0]!)
     this.#toolbar.setHidden('save', url !== undefined)
-    this.#toolbar.setHidden('source', url !== undefined && !this.#file.isWritten)
-    this.#toolbar.setPressed('source', false)
+    this.#markView()
     document.title = url ? nameOf(url) : this.article.dataset.title!
   }
 
@@ -317,8 +313,35 @@ export class DocumentView {
   #chooseMode(mode: Mode): void {
     const { view } = this.#changes
     const before = view.mode
+    if (!this.#source.element.hidden && root.hasAttribute('data-changes')) this.#showSource()
     this.#compareAs(mode === before ? undefined : mode)
     if (view.mode !== before) void saveSettings({ changesAs: view.mode ?? 'text' })
+  }
+
+  /** Shows the document, or the page beside it, as it is meant to be read. */
+  #showText(): void {
+    const { mode } = this.#changes.view
+    if (mode) this.#chooseMode(mode)
+    else if (this.#isSource) this.#showSource()
+  }
+
+  get #isSource(): boolean {
+    return this.#file.url ? this.#file.isText : !this.#source.element.hidden
+  }
+
+  /** Says in the header which ways there are to look at the file, and which one is chosen. */
+  #markView(): void {
+    const { url, isWritten } = this.#file
+    const { mode } = this.#changes.view
+    for (const [label, isChosen, isThere] of [
+      ['readText', !mode && !this.#isSource, !url || isWritten],
+      ['compareInline', mode === 'inline', !url],
+      ['compareSide', mode === 'side', !url],
+      ['source', this.#isSource, !url || isWritten],
+    ] as const) {
+      this.#toolbar.setPressed(label, isChosen)
+      this.#toolbar.setHidden(label, !isThere)
+    }
   }
 
   async #update(text: string, started?: () => void): Promise<Update | void> {
@@ -364,7 +387,6 @@ export class DocumentView {
       this.frame()
       document.body.replaceChildren(
         this.#panel.element,
-        ...(location.protocol === 'file:' ? [this.#crumbs] : []),
         this.article,
         this.#changes.view.element,
         this.#changes.note.element,
@@ -442,9 +464,8 @@ export class DocumentView {
   #showSource(): void {
     if (this.#file.url) {
       if (!this.#file.isWritten) return
-      const asText = !this.#file.isText
-      void this.#file.show(this.#file.url, asText)
-      this.#toolbar.setPressed('source', asText)
+      void this.#file.show(this.#file.url, !this.#file.isText)
+      this.#markView()
       return
     }
     this.#compareAs(undefined)
@@ -454,7 +475,7 @@ export class DocumentView {
     else this.#source.hide()
     this.article.hidden = show
     this.#changes.update()
-    this.#toolbar.setPressed('source', show)
+    this.#markView()
   }
 }
 

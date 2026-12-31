@@ -18,7 +18,8 @@ export async function goToPlace(article: HTMLElement): Promise<void> {
   if (isBack && (await returnToPlace(article))) return
   const id = decode(location.hash.slice(1))
   const target = id && document.getElementById(id)
-  if (target) await scrollUntilThere(target, 16)
+  // Below the header, which is there again on the way up.
+  if (target) await scrollUntilThere(target, 64)
 }
 
 /** Goes to the place that this entry of the history remembers, if it does. */

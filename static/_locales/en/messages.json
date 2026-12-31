@@ -85,6 +85,9 @@
   "diagramError": {
     "message": "This diagram could not be drawn."
   },
+  "readText": {
+    "message": "Show the formatted document"
+  },
   "source": {
     "message": "Show the source"
   },

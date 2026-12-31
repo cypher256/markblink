@@ -13,6 +13,7 @@ const ICONS = {
   reset: 'M4 5v5h5M4.6 10a8 8 0 1 1-.4 4.5',
   save: 'M12 4v11M7 10l5 5 5-5M4 20h16',
   sidebar: 'M4 5h16v14H4zM10 5v14',
+  read: 'M5 6h14M5 10h14M5 14h14M5 18h9',
   source: 'M8 7l-5 5 5 5M16 7l5 5-5 5',
 } as const
 

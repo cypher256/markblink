@@ -206,13 +206,19 @@ test('follows the file and the buttons while both versions are shown', async ({
   await expect(both(page, 'changed').nth(1)).toHaveText('First, newer')
 
   // Anything else that is shown takes the place of both.
+  const chosen = page.locator('.toolbar-view [aria-pressed=true]')
   await page.keyboard.press('Alt+Shift+U')
   await expect(page.locator('.source')).toBeVisible()
   await expect(page.locator('.compare')).toBeHidden()
+  await expect(chosen).toHaveClass(/source-button/)
   await page.keyboard.press('Alt+Shift+C')
-  await expect(page.locator('.compare')).toBeHidden()
-  await page.keyboard.press('Alt+Shift+U')
+  await expect(page.locator('.source')).toBeHidden()
+  await expect(page.locator('.compare')).toBeVisible()
+  await expect(chosen).toHaveClass(/compare-button/)
+  await page.keyboard.press('Alt+Shift+V')
   await expect(page.locator('article')).toBeVisible()
+  await expect(page.locator('.compare')).toBeHidden()
+  await expect(chosen).toHaveClass(/read-button/)
   await page.keyboard.press('Alt+Shift+C')
   await expect(page.locator('.compare')).toBeVisible()
   await page.locator('.outline a').first().click()
@@ -264,9 +270,10 @@ test('stacks both versions in a narrow window, and runs nothing from the old one
   for (const name of ['changes', 'end'])
     await expect(page.locator(`.toolbar-${name}`)).toBeInViewport({ ratio: 1 })
   expect(await page.title()).toBe('A')
-  // The room between the buttons belongs to the text.
-  const isText = () => !document.elementFromPoint(200, 20)?.closest('.toolbar')
-  expect(await page.evaluate(isText)).toBe(true)
+  // Both lines of the header are above the text.
+  const [header, first] = [page.locator('.toolbar'), page.locator('.compare-title').first()]
+  const { y, height } = (await header.boundingBox())!
+  expect(y + height).toBeLessThan((await first.boundingBox())!.y)
 })
 
 test('opens the next changed document in the way that was chosen last', async ({
