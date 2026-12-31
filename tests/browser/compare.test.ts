@@ -276,6 +276,37 @@ test('stacks both versions in a narrow window, and runs nothing from the old one
   expect(y + height).toBeLessThan((await first.boundingBox())!.y)
 })
 
+test('compares as soon as the button is there, before the file was looked at', async ({
+  page,
+  context,
+  file,
+}) => {
+  // Chrome only takes a text for UTF-8 when not all of it is ASCII. Else, the file is read at once.
+  const url = await file('a.md', '# 題\n\nOld text\n')
+  await page.goto(url)
+  await isRead(context, 'Old text')
+  await page.goto('about:blank')
+  await save(url, '# 題\n\nOld text, new\n')
+  await (
+    await background(context)
+  ).evaluate(() => {
+    const world = globalThis as any
+    const load = fetch
+    const held = new Promise((resolve) => (world.release = resolve))
+    world.fetch = async (url: string) => {
+      if (url.endsWith('a.md')) await held
+      return load(url)
+    }
+  })
+  await page.goto(url)
+  await side(page).click()
+  await expect(both(page, 'changed')).toHaveText(['Old text', 'Old text, new'])
+  await expect(page.locator('.compare-time')).toHaveCount(0)
+  await (await background(context)).evaluate(() => (globalThis as any).release())
+  await expect(page.locator('.compare-time')).toHaveText([/\d:\d\d/])
+  await expect(page.locator('.toolbar-changes')).toBeVisible()
+})
+
 test('opens the next changed document in the way that was chosen last', async ({
   page,
   context,

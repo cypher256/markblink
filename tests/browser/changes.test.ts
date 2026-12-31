@@ -552,6 +552,101 @@ test('shows in the tree which documents have changed', async ({ page, context, f
   await expect(marked(page)).toHaveText(['Deep, newer'])
 })
 
+test('keeps the dot and the button above the tree for a new picture, too', async ({
+  page,
+  context,
+  file,
+}) => {
+  const box = (width: number) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="9"/>`
+  // Nobody ever sees the other picture.
+  const text =
+    '# A\n\n<picture><source media="print" srcset="two.svg"><img src="one.svg"></picture>\n'
+  const url = await file('a.md', text)
+  await file('b.md', '# B\n')
+  await mkdir(new URL('.git', url))
+  await file('.git/HEAD', '')
+  const picture = await file('one.svg', box(200))
+  await page.goto(url)
+  await page.locator('.sidebar-tabs button').nth(1).click()
+  const document = page.locator('.tree li > a').filter({ hasText: 'a.md' })
+  await expect(document).toBeVisible()
+  await pause(context)
+  const hasDot = () =>
+    document.evaluate((row) => getComputedStyle(row, '::after').content.includes('●'))
+  const readAll = page.locator('.tree .check-button')
+  await expect(readAll).toBeHidden()
+
+  // The text stays as it was, and so does the time of its file.
+  await save(picture, box(300))
+  await expect(marked(page)).toHaveCount(1)
+  await expect.poll(hasDot).toBe(true)
+  await expect(readAll).toBeVisible()
+  await pause(context)
+
+  // Opening it again is not reading it, also while nobody knows yet that the picture is new.
+  const progress = async () =>
+    (await background(context)).evaluate(async () => {
+      const all = Object.entries(await chrome.storage.session.get<Record<string, any>>(null))
+      const [, { marks, time }] = all.find(([key]) => key.startsWith('progress:'))!
+      return { marks: marks.length, time }
+    })
+  const before = await progress()
+  expect(before.marks).toBe(1)
+  await (
+    await background(context)
+  ).evaluate(() => {
+    const world = globalThis as any
+    const load = fetch
+    const held = new Promise((resolve) => (world.release = resolve))
+    world.fetch = async (url: string) => {
+      if (url.endsWith('.svg')) await held
+      return load(url)
+    }
+  })
+  await page.reload()
+  await expect(page.locator('article h1')).toBeVisible()
+  await pause(context)
+  await pause(context)
+  await expect(marked(page)).toHaveCount(0)
+  expect(await progress()).toEqual(before)
+  await (await background(context)).evaluate(() => (globalThis as any).release())
+  await expect(marked(page)).toHaveCount(1)
+  await pause(context)
+  expect(await progress()).toEqual(before)
+
+  await page.locator('.tree li > a').filter({ hasText: 'b.md' }).click()
+  await expect(page.locator('article h1')).toHaveText('B')
+  await expect.poll(hasDot).toBe(true)
+  await expect(readAll).toBeVisible()
+
+  await readAll.click()
+  await expect.poll(hasDot).toBe(false)
+  await expect(readAll).toBeHidden()
+  await document.click()
+  await expect(page.locator('article h1')).toHaveText('A')
+  await pause(context)
+  await expect(marked(page)).toHaveCount(0)
+
+  // The button of the document takes the last dot away, and the one above the tree with it.
+  await save(picture, box(400))
+  await expect(readAll).toBeVisible()
+  await done(page).click()
+  await expect(readAll).toBeHidden()
+  expect(await hasDot()).toBe(false)
+
+  // Neither of them stays when the picture is again the one that the reader knows.
+  await save(picture, box(500))
+  await expect(marked(page)).toHaveCount(1)
+  await pause(context)
+  await page.reload()
+  await expect(marked(page)).toHaveCount(1)
+  await save(picture, box(400))
+  await expect(marked(page)).toHaveCount(0)
+  await expect(readAll).toBeHidden({ timeout: 45_000 })
+  expect(await hasDot()).toBe(false)
+})
+
 test('marks only what is new when another extension has put its own page there', async ({
   page,
   file,

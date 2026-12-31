@@ -57,35 +57,20 @@ export async function recallReading(url: string): Promise<[Reading, Progress] | 
   return null
 }
 
-/**
- * The documents in a folder, and in those inside it, that have changed since they were read. Of any
- * other, nobody could tell the reader what has changed.
- */
-export async function findChanged(root: string): Promise<[href: string, time: number][]> {
-  const times = await inTurn(recallTimes)
-  const changed: [string, number][] = []
-  await walk(
-    root,
-    (documents) => {
-      for (const { href, time = 0 } of documents) {
-        if (isNew(time, times[codeFor(href)])) changed.push([href, time])
-      }
-    },
-    (folders) => folders < FOLDERS,
-  )
-  return changed
+/** The documents in a folder, and in those inside it, that the reader does not know as they are. */
+export async function findChanged(root: string): Promise<Document[]> {
+  const documents = await listDocuments(root)
+  return inTurn(() => pickChanged(documents))
 }
 
 /** Only a page knows what is in a document, so each is marked, for when it is opened. */
 export async function readAll(root: string): Promise<void> {
-  const changed = await findChanged(root)
+  const documents = await listDocuments(root)
   await inTurn(async () => {
     const times = await recallTimes()
     const saved: Record<string, Progress> = {}
-    for (const [href, modified] of changed) {
+    for (const [href, modified] of await pickChanged(documents)) {
       const code = codeFor(href)
-      // Looking took a while. Its old text may be gone by now, or it was read in another tab.
-      if (!isNew(modified, times[code])) continue
       const time = readNow(modified)
       times[code] = time
       saved[PROGRESS + code] = { marks: [], time, isAllRead: true }
@@ -94,8 +79,36 @@ export async function readAll(root: string): Promise<void> {
   })
 }
 
-const isNew = (modified: number, readAt: number | undefined): boolean =>
-  readAt !== undefined && isAfter(modified, readAt)
+type Document = [href: string, modified: number]
+
+async function listDocuments(root: string): Promise<Document[]> {
+  const all: Document[] = []
+  await walk(
+    root,
+    (documents) => {
+      for (const { href, time = 0 } of documents) all.push([href, time])
+    },
+    (folders) => folders < FOLDERS,
+  )
+  return all
+}
+
+/**
+ * Those that were saved after they were read, and those that still have marks, which may be there
+ * only for a picture. Of one that was never read, nobody could tell the reader what has changed.
+ */
+async function pickChanged(documents: Document[]): Promise<Document[]> {
+  const times = await recallTimes()
+  const read = documents.filter(([href]) => times[codeFor(href)] !== undefined)
+  const saved = await chrome.storage.session.get<Record<string, Progress>>(
+    read.map(([href]) => PROGRESS + codeFor(href)),
+  )
+  return read.filter(([href, modified]) => {
+    const code = codeFor(href)
+    const marks = saved[PROGRESS + code]?.marks ?? []
+    return marks.length > 0 || isAfter(modified, times[code]!)
+  })
+}
 
 async function recallTimes(): Promise<ReadTimes> {
   const saved = await chrome.storage.session.get<{ [TIMES]?: ReadTimes }>(TIMES)

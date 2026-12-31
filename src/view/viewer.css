@@ -1195,8 +1195,9 @@
       height: 1.8rem;
       margin-inline-start: auto;
 
-      &[hidden] {
-        display: none;
+      /* It comes with the dot of the open document, before the tree has looked again. */
+      :root[data-changes] .tree:has(a[data-open]) &[hidden] {
+        display: inline-grid;
       }
     }
   }

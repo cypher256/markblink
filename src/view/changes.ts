@@ -50,6 +50,8 @@ export class Changes {
   /** The document as it is on the page. */
   #now: Said[] = []
   readonly #pictures = new Map<string, Picture>()
+  /** All of them were looked at, if there are any. */
+  #hasPictures = false
   /** What is different between the two, in the order of the page. */
   #marks: Mark[] = []
   /** The marks from the last time. Those of pictures come back later than the others. */
@@ -113,7 +115,7 @@ export class Changes {
    * change is now that the reader was at, or that came next.
    */
   compareAs(mode: Mode | undefined): Element | undefined {
-    if (mode && this.bar.hidden) return
+    if (mode && (this.#marks.length === 0 || this.#isAway)) return
     const spots = this.#spots()
     const spot = spots[Math.min(countAbove(spots, 0), spots.length - 1)]
     const mark = this.#marks.find((mark) => spotOf(mark) === spot)
@@ -187,6 +189,8 @@ export class Changes {
 
   /** The reader has the document in front of them, and the file is as it was at the last look. */
   pause(): void {
+    // The marks from the last time may still come back with the pictures.
+    if (!this.#hasPictures && this.#recalled.size > 0) return
     const isNew = !this.#paused
     this.#paused = this.#isSettled = true
     if (this.#marks.length === 0) this.#readAt = readNow(this.#changedAt ?? NaN)
@@ -198,6 +202,11 @@ export class Changes {
     this.#paused = false
     this.#changedAt = Date.parse(modified ?? '')
     this.#mark()
+  }
+
+  /** Tells that `showPictures` has heard of all pictures on the page. */
+  completePictures(): void {
+    this.#hasPictures = true
   }
 
   /** Marks the pictures that are not the ones that the reader knows. */
@@ -349,11 +358,15 @@ export class Changes {
     return [progress, { isCut, known: { passages, pictures: this.#knownPictures } }]
   }
 
+  /** Something else is in the place of the document. */
+  get #isAway(): boolean {
+    return this.article.hidden && !this.view.mode
+  }
+
   /** Shows how many changes there are. Call this also when the text goes out of sight. */
   update(): void {
     const { length } = this.#places()
-    const isAway = this.article.hidden && !this.view.mode
-    this.bar.hidden = length === 0 || this.#changedAt === undefined || isAway
+    this.bar.hidden = length === 0 || this.#changedAt === undefined || this.#isAway
     // The path of the document makes room, and the tree has a dot beside its name.
     document.documentElement.toggleAttribute('data-changes', length > 0)
     if (this.bar.hidden) return

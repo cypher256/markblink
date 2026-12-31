@@ -91,7 +91,7 @@ export class FolderTree {
     // The reader comes back to search, and the files may have changed.
     this.#filter.addEventListener('focus', () => {
       this.#keepSearch()
-      if (this.#answer) this.#lookAgain()
+      if (this.#answer) this.lookAgain()
     })
     this.#filter.addEventListener('blur', () => {
       this.#filter.placeholder = text('treeFilter')
@@ -109,7 +109,7 @@ export class FolderTree {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || !this.element.isConnected || !this.#state.root) return
       this.#folders.clear()
-      if (this.#answer) this.#lookAgain()
+      if (this.#answer) this.lookAgain()
       else void this.#draw()
     })
     this.#matchCase.type = 'button'
@@ -352,7 +352,6 @@ export class FolderTree {
   async #takeForRead(): Promise<void> {
     await request('readAll', { root: this.#state.root! })
     this.haveRead()
-    this.#lookAgain()
   }
 
   /** Leaves the reader where they are when they go through the tree with the keyboard. */
@@ -570,11 +569,11 @@ export class FolderTree {
   #rest(start: number): void {
     const pause = Math.max(PAUSE, (performance.now() - start) * REST)
     clearTimeout(this.#timer)
-    this.#timer = window.setTimeout(() => this.#lookAgain(), pause)
+    this.#timer = window.setTimeout(() => this.lookAgain(), pause)
   }
 
   /** Follows the files while they are shown, without a word when nothing has changed. */
-  #lookAgain(): void {
+  lookAgain(): void {
     clearTimeout(this.#timer)
     // The next time the reader sees the tree, it looks again anyway.
     if (document.hidden || !this.element.checkVisibility()) return
@@ -634,7 +633,7 @@ export class FolderTree {
       this.#port = undefined
       if (!this.#answer) return
       clearTimeout(this.#timer)
-      this.#timer = window.setTimeout(() => this.#lookAgain(), PAUSE)
+      this.#timer = window.setTimeout(() => this.lookAgain(), PAUSE)
     })
     return port
   }

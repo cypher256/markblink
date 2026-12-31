@@ -227,6 +227,7 @@ export class DocumentView {
   #finish(): void {
     this.#compareAs(undefined)
     this.#changes.finish()
+    this.#sidebar.lookAgain()
   }
 
   /** Shows the document, if something else is in its place. */
@@ -295,7 +296,9 @@ export class DocumentView {
       // They may be all that has changed.
       this.#compareAsBefore()
       // Else, not all of them were looked at.
-      if (!document.hidden) this.#isNew = false
+      if (document.hidden) return
+      this.#changes.completePictures()
+      this.#isNew = false
     })
   }
 

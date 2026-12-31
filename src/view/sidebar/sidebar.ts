@@ -85,6 +85,11 @@ export class Sidebar {
     return this.#tree.top()
   }
 
+  /** The reader has read the document, and the tree may still say something else. */
+  lookAgain(): void {
+    if (this.#tree.element.isConnected) this.#tree.lookAgain()
+  }
+
   /** Where everything looks the same in this tab. */
   get place(): string {
     return this.#tree.place
