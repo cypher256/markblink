@@ -345,6 +345,9 @@
   "treeFilter": {
     "message": "Markdown の名前と本文を検索"
   },
+  "matchCase": {
+    "message": "大文字と小文字を区別する"
+  },
   "treeFilterPast": {
     "message": "↑ ↓ で検索履歴"
   },

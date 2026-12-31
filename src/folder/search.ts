@@ -9,6 +9,8 @@ export interface Query {
   /** The folder to search, with everything in it. */
   root: string
   words: string[]
+  /** Tell capital letters from small ones. */
+  matchCase?: boolean
   /** Look for links to this document, and not for the words. */
   target?: string
   /** Look for changed files, too, and not only for other words. */
@@ -50,23 +52,31 @@ const LENGTH = 160
 const BEFORE = 12
 
 /** File names on a Mac can hold letters and their marks apart, unlike what a keyboard types. */
-const normalize = (value: string) => value.normalize('NFKC').toLowerCase()
+const normalize = (value: string, matchCase: boolean) => {
+  const normal = value.normalize('NFKC')
+  return matchCase ? normal : normal.toLowerCase()
+}
 
 export const wordsOf = (typed: string) => typed.normalize('NFC').split(/\s+/).filter(Boolean)
 
-export const matcher = (words: string[]) =>
+export const matcher = (words: string[], matchCase = false) =>
   new RegExp(
     words
       .toSorted((a, b) => b.length - a.length)
       .map((word) => word.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&'))
       .join('|'),
-    'gi',
+    matchCase ? 'g' : 'gi',
   )
 
 /** The words that are not in the path below the top of the tree. */
-export function wordsNotIn(address: string, root: string, words: string[]): string[] {
-  const path = normalize(decode(address.slice(root.length)))
-  return words.filter((word) => !path.includes(normalize(word)))
+export function wordsNotIn(
+  address: string,
+  root: string,
+  words: string[],
+  matchCase = false,
+): string[] {
+  const path = normalize(decode(address.slice(root.length)), matchCase)
+  return words.filter((word) => !path.includes(normalize(word, matchCase)))
 }
 
 /**
@@ -78,18 +88,23 @@ export function findIn(
   root: string,
   text: string,
   words: string[],
+  matchCase = false,
 ): Found | undefined {
-  const missing = wordsNotIn(href, root, words)
-  const lines = findLines(text, missing.length > 0 ? missing : words)
+  const missing = wordsNotIn(href, root, words, matchCase)
+  const lines = findLines(text, missing.length > 0 ? missing : words, matchCase)
   if (missing.length > 0 && lines.hits.length === 0) return
   return { href, ...lines }
 }
 
-function findLines(text: string, words: string[]): Pick<Found, 'hits' | 'more'> {
+function findLines(
+  text: string,
+  words: string[],
+  matchCase: boolean,
+): Pick<Found, 'hits' | 'more'> {
   const [longest, ...others] = words
     .toSorted((a, b) => b.length - a.length)
-    .map((word) => matcher([word]))
-  const all = matcher(words)
+    .map((word) => matcher([word], matchCase))
+  const all = matcher(words, matchCase)
   const hits: Hit[] = []
   let more = 0
   let line = 0

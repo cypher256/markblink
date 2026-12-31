@@ -856,12 +856,41 @@
     }
   }
 
+  .tree-field {
+    position: relative;
+    margin-block: 0.4rem 0.6rem;
+  }
+
+  .match-case {
+    position: absolute;
+    inset-block: 0.3rem;
+    inset-inline-end: 0.3rem;
+    padding-inline: 0.3rem;
+    border: 1px solid transparent;
+    border-radius: 0.3rem;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text);
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--link);
+      background: var(--background);
+      color: var(--text);
+    }
+  }
+
   .tree {
     & input {
       box-sizing: border-box;
       width: 100%;
-      margin-block: 0.4rem 0.6rem;
       padding: 0.35rem 0.6rem;
+      padding-inline-end: 2.4rem;
       border: 1px solid var(--border);
       border-radius: 0.4rem;
       background: var(--surface);

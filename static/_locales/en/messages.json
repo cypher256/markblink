@@ -345,6 +345,9 @@
   "treeFilter": {
     "message": "Search Markdown names and text"
   },
+  "matchCase": {
+    "message": "Match case"
+  },
   "treeFilterPast": {
     "message": "↑ ↓ for search history"
   },

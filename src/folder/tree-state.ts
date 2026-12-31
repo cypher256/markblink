@@ -7,6 +7,8 @@ export interface State {
   root?: string
   open: string[]
   filter: string
+  /** The filter tells capital letters from small ones. */
+  matchCase: boolean
   scroll: number
   /** The document that the reader has opened from what was found. */
   goal?: string
@@ -28,11 +30,12 @@ const KEY = 'markblink-tree'
  * type, and what is used as an address must be checked where it is used.
  */
 export function readState(): State {
-  const state: State = { open: [], filter: '', scroll: 0 }
+  const state: State = { open: [], filter: '', matchCase: false, scroll: 0 }
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? '{}') as Partial<State>
     for (const name of ['root', 'filter', 'goal', 'drawn'] as const)
       if (typeof saved[name] === 'string') state[name] = saved[name]
+    state.matchCase = saved.matchCase === true
     if (typeof saved.scroll === 'number') state.scroll = saved.scroll
     if (Array.isArray(saved.open)) state.open = saved.open.map(String)
     if (Array.isArray(saved.lists)) state.lists = saved.lists

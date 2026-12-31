@@ -59,9 +59,9 @@ export class FoundText {
   }
 
   /** Colors the words, and returns the block with the place that the goal names. */
-  show({ words, line }: Goal, source: string): Element | undefined {
+  show({ words, matchCase, line }: Goal, source: string): Element | undefined {
     this.clear()
-    this.#words = matcher(words)
+    this.#words = matcher(words, matchCase)
     if (line !== undefined) this.#goal = this.#find(source, line, words)
     this.mark(this.#blocks())
     return this.#goal?.block

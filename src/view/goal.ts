@@ -4,6 +4,8 @@ import { keepForTab } from '../tab-memory'
 export interface Goal {
   href: string
   words: string[]
+  /** Tell capital letters from small ones. */
+  matchCase?: boolean
   /** The line in the source, counted from 0. Without one, the document opens at its beginning. */
   line?: number
 }

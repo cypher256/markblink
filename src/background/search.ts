@@ -68,8 +68,10 @@ class Search {
   }
 
   #look(href: string, text: string): void {
-    const { root, words, target } = this.#query!
-    const found = target ? findLinks(href, text, target) : findIn(href, root, text, words)
+    const { root, words, matchCase, target } = this.#query!
+    const found = target
+      ? findLinks(href, text, target)
+      : findIn(href, root, text, words, matchCase)
     if (found) this.#found.set(href, found)
     else this.#found.delete(href)
   }

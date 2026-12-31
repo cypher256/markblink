@@ -102,13 +102,13 @@ One thing to know: if a document includes images from the web, Chrome loads them
 
 - GitHub Flavored Markdown: tables, task lists, footnotes, alerts and emoji names. Also `==marked text==` and YAML or TOML front matter.
 - Syntax-highlighted code with a copy button, math with KaTeX, and Mermaid diagrams. Diagrams and images can be enlarged.
-- A search through all Markdown files of a project. Results appear as you type, and open at the line you choose.
+- A search through all Markdown files of a project. Results appear as you type, and open at the line you choose. Press **Aa** in the search field to match case.
 - Links to the document you are reading. Below the table of contents, open the list of lines in the project that link to it, and go to any of them.
 - A sidebar with a table of contents, a tree of your project’s Markdown files and, if you turn it on, a list of recent files. You can pin the ones you use most. To make the sidebar wider or narrower, drag its edge or use the slider in the settings.
 - The other files of a project, beside the tree: images, code with colors and line numbers, web pages, PDF, audio and video.
 - The Markdown source with line numbers and colors, one click away.
 - The file’s path above the text.
-- Each project remembers its theme, its text width, how wide the sidebar is, and whether it is open, so all documents in the tree look the same. One click uses the same theme and text width in all projects, with the sidebar open or closed as it is now.
+- Each project remembers its theme, its text width, how wide the sidebar is, and whether it is open, so all documents in the tree look the same. One click applies the current theme, text width, and sidebar state (open or closed) to all projects.
 - Text from around the world: right-to-left languages, line breaks in Chinese and Japanese, and older encodings.
 
 ![The sidebar with the Markdown files of a project as a tree, a field to search them, and the path of the open file above the text](store/images/en-2.png)

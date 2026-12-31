@@ -70,6 +70,42 @@ test('searches the text of all documents, and opens the place', async ({ page, f
   await expect(names(page).first()).toHaveText('code.md')
 })
 
+test('tells capital letters from small ones after a press in the field', async ({ page, file }) => {
+  const root = new URL('.', await file('README.md', '# Read me\n'))
+  await write(root, {
+    '.git/HEAD': '',
+    'a.md': `# A\n\napi first\n\n${filler}The API and the api.\n`,
+    'api.md': '# Name\n',
+    'b.md': 'Api\n',
+  })
+  await search(page, new URL('README.md', root).href)
+  await page.keyboard.type('API')
+  await expect(names(page)).toHaveText(['a.md', 'api.md', 'b.md'])
+  const exact = tree(page).locator('.match-case')
+  await expect(exact).toHaveAttribute('aria-pressed', 'false')
+  await exact.click()
+  await expect(exact).toHaveAttribute('aria-pressed', 'true')
+  await expect(names(page)).toHaveText(['a.md'])
+  await expect(hits(page)).toHaveText(['The API and the api.'])
+  await expect(hits(page).locator('mark')).toHaveText(['API'])
+  // The reader can go on writing.
+  await expect(field(page)).toBeFocused()
+
+  await hits(page).click()
+  await expect(page.locator('h1')).toHaveText('A')
+  await expect.poll(() => here(page)).toEqual({ text: 'API', isOnScreen: true })
+  const colored = () => page.evaluate(() => (CSS as any).highlights.get('markblink-found').size)
+  expect(await colored()).toBe(1)
+  await expect(exact).toHaveAttribute('aria-pressed', 'true')
+  await expect(names(page)).toHaveText(['a.md'])
+
+  // With the keyboard, and back.
+  await field(page).press('Tab')
+  await expect(exact).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(names(page)).toHaveText(['a.md', 'api.md', 'b.md'])
+})
+
 test('goes to a place in the document that is open', async ({ page, file }) => {
   const url = await file(
     'a.md',

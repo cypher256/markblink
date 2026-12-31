@@ -32,6 +32,17 @@ test('finds lines with all words, in any order and case', () => {
   expect(find('.*', text)).toBeUndefined()
 })
 
+test('tells capital letters from small ones when it is asked to', () => {
+  const text = 'api and API\nApi\n'
+  const exact = (typed: string, path = 'a.md') =>
+    findIn(root + path, root, text, wordsOf(typed), true)
+  expect(exact('API')?.hits).toEqual([{ line: 0, text: 'api and API', marks: [[8, 11]] }])
+  expect(exact('Api api')).toBeUndefined()
+  // In the path, too.
+  expect(exact('Docs', 'docs/a.md')).toBeUndefined()
+  expect(exact('docs', 'docs/a.md')?.hits).toEqual([])
+})
+
 test('finds a document by its path, and lines by the words that are not in it', () => {
   expect(find('ガイド', 'Text', encodeURI('docs/ガイド.md'.normalize('NFD')))).toEqual({
     href: root + encodeURI('docs/ガイド.md'.normalize('NFD')),

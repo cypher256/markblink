@@ -1,7 +1,7 @@
 import { placesOf } from '../layout'
 import { request } from '../messages'
 import { stepsTo } from '../view/location'
-import { button } from '../view/button'
+import { button, describe } from '../view/button'
 import { decode } from '../view/decode'
 import { type Goal, leaveGoal } from '../view/goal'
 import { ariaKeys, nameKeys } from '../view/keys'
@@ -33,6 +33,7 @@ export class FolderTree {
   #shown = this.#current
   readonly #head = document.createElement('div')
   readonly #filter = document.createElement('input')
+  readonly #matchCase = document.createElement('button')
   readonly #list = document.createElement('div')
   readonly #status = document.createElement('p')
   readonly #folders = new Map<string, Promise<FolderList | null>>()
@@ -111,8 +112,23 @@ export class FolderTree {
       if (this.#answer) this.#lookAgain()
       else void this.#draw()
     })
+    this.#matchCase.type = 'button'
+    this.#matchCase.className = 'match-case'
+    this.#matchCase.textContent = 'Aa'
+    describe(this.#matchCase, text('matchCase'))
+    this.#matchCase.ariaPressed = String(this.#state.matchCase)
+    // The reader may go on writing.
+    this.#matchCase.addEventListener('mousedown', (event) => event.preventDefault())
+    this.#matchCase.addEventListener('click', () => {
+      this.#state.matchCase = !this.#state.matchCase
+      this.#matchCase.ariaPressed = String(this.#state.matchCase)
+      if (this.#answer) void this.#draw()
+    })
+    const field = document.createElement('div')
+    field.className = 'tree-field'
+    field.append(this.#filter, this.#matchCase)
     this.#status.setAttribute('role', 'status')
-    this.element.append(this.#head, this.#filter, this.#status, this.#list)
+    this.element.append(this.#head, field, this.#status, this.#list)
     addEventListener('pagehide', () => {
       if (this.element.isConnected) this.#state.scroll = this.element.parentElement!.scrollTop
       // The next page would show its dot for a moment.
@@ -127,13 +143,13 @@ export class FolderTree {
    * work when the tab goes on to a document that it would hide.
    */
   #isElsewhere(): boolean {
-    const { root, filter } = this.#state
+    const { root, filter, matchCase } = this.#state
     const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
     if (navigation!.type !== 'navigate' || this.#state.goal === this.#current) return false
     return (
       !root ||
       !this.#current.startsWith(root) ||
-      wordsNotIn(this.#current, root, wordsOf(filter)).length > 0
+      wordsNotIn(this.#current, root, wordsOf(filter), matchCase).length > 0
     )
   }
 
@@ -240,8 +256,8 @@ export class FolderTree {
     this.#drawHead(root)
     const words = wordsOf(this.#filter.value)
     if (words.length > 0) {
-      const [place, query, found] = JSON.parse(drawn ?? '[]') as [string?, string[]?, Found[]?]
-      if (place !== root || query?.join() !== words.join() || !found?.every(isInside)) return
+      const [place, query, found] = JSON.parse(drawn ?? '[]') as [string?, string?, Found[]?]
+      if (place !== root || query !== this.#asked(words) || !found?.every(isInside)) return
       this.#drawn = drawn!
       this.#list.replaceChildren(this.#buildFound(root, words, found))
       return
@@ -255,6 +271,11 @@ export class FolderTree {
     // The text must not wait for rows that are out of sight. They follow with the real ones.
     const rows = { left: (this.#state.scroll + innerHeight) / LEAST_ROW }
     this.#list.replaceChildren(this.#buildFolder(root, known, rows))
+  }
+
+  /** What the reader looks for, to tell one search from another. */
+  #asked(words: string[]): string {
+    return JSON.stringify([words, this.#state.matchCase])
   }
 
   #goToCurrent(): void {
@@ -568,6 +589,7 @@ export class FolderTree {
   /** Asks the background, and shows what it has found so far. Resolves with the first answer. */
   #find(query: Query, isQuiet = false): Promise<void> {
     const start = performance.now()
+    const asked = this.#asked(query.words)
     return new Promise((resolve) => {
       this.#answer = ({ id, found, total, isPart, done }) => {
         if (id !== this.#turn) return
@@ -583,7 +605,7 @@ export class FolderTree {
                 ? text('treeMany', [String(found.length), String(total)])
                 : ''
         // Drawing the same again would take the focus from a link.
-        const drawing = JSON.stringify([query.root, query.words, found])
+        const drawing = JSON.stringify([query.root, asked, found])
         if (drawing !== this.#drawn) {
           this.#drawn = drawing
           const list = found.length > 0 && this.#buildFound(query.root, query.words, found)
@@ -595,7 +617,7 @@ export class FolderTree {
       }
       try {
         this.#port ??= this.#connect()
-        this.#port.postMessage(query)
+        this.#port.postMessage({ ...query, matchCase: this.#state.matchCase })
       } catch {
         // The extension was updated or removed while the page was open.
         this.#status.textContent = ''
@@ -658,7 +680,8 @@ export class FolderTree {
   }
 
   /** Lets a link go to what was found in its document. */
-  #lead(link: HTMLAnchorElement, goal: Goal): void {
+  #lead(link: HTMLAnchorElement, place: Goal): void {
+    const goal = { ...place, matchCase: this.#state.matchCase }
     link.addEventListener('click', (event) => {
       // Another tab opens the document as usual.
       if (isForAnotherTab(event)) return
