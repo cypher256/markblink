@@ -37,17 +37,21 @@ When a document changes, Markblink marks what is new since you last read it.
 
 ![A changed document: a blue line beside a rewritten item, a note above it with an old word crossed out and a new one underlined, a short red line in a table, and a blue dot beside a file in the folder tree](store/images/en-marks.png)
 
-| You see                            | It means                                                                                                       |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| A blue line beside the text        | This is new or rewritten. Point at the line to see when it changed and, if it was rewritten, what is different |
-| <del>Crossed out</del> in the note | These words were removed                                                                                       |
-| <ins>Underlined</ins> in the note  | These words were added                                                                                         |
-| A short red line                   | A paragraph, list item or table row was removed here. Point at the line to read it                             |
-| A blue dot in the folder tree      | This document has changed since you last read it. A closed folder has a dot if a document in it has changed    |
-| ↑ ↓ at the top                     | Go to the previous or the next change                                                                          |
-| ✓ at the top                       | Mark all changes as read. The lines and the dot disappear                                                      |
+| You see                            | It means                                                                                                                                       |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| A blue line beside the text        | This is new or rewritten. Point at the line to see when it changed and, if it was rewritten, what is different. Redrawn images are marked, too |
+| <del>Crossed out</del> in the note | These words were removed                                                                                                                       |
+| <ins>Underlined</ins> in the note  | These words were added                                                                                                                         |
+| A short red line                   | A paragraph, list item or table row was removed here. Point at the line to read it                                                             |
+| A blue dot in the folder tree      | This document has changed since you last read it. A closed folder has a dot if a document in it has changed                                    |
+| ↑ ↓ at the top                     | Go to the previous or the next change                                                                                                          |
+| ✓ at the top                       | Mark all changes as read. The lines and the dot disappear                                                                                      |
 
-The marks go away on their own once you have seen all of them and open another document. Markblink remembers what you have read until you close the browser.
+To compare the whole document, press one of the two buttons next to ✓. One shows the old and new versions **side by side**; the other shows them **one above the other**, as in a code review. Images, diagrams and tables are compared as you see them, not as Markdown source. Press the button again to go back to reading.
+
+![The old and new versions of a document side by side, with a changed sentence, a redrawn chart, and a changed table row](store/images/en-compare.png)
+
+The marks go away on their own once you have seen all of them and open another document. Markblink remembers what you have read until you close the browser. It keeps small copies of the images, and if there are many of them, the oldest copies make room for new ones.
 
 ### Shortcuts
 
@@ -61,6 +65,8 @@ The marks go away on their own once you have seen all of them and open another d
 | <kbd>Alt+Shift+N</kbd>  | <kbd>⌥⇧N</kbd> | Go to the next change            |
 | <kbd>Alt+Shift+P</kbd>  | <kbd>⌥⇧P</kbd> | Go to the previous change        |
 | <kbd>Alt+Shift+R</kbd>  | <kbd>⌥⇧R</kbd> | Mark all changes as read         |
+| <kbd>Alt+Shift+C</kbd>  | <kbd>⌥⇧C</kbd> | Compare side by side             |
+| <kbd>Alt+Shift+D</kbd>  | <kbd>⌥⇧D</kbd> | Compare one above the other      |
 
 ## Fast
 
@@ -72,11 +78,12 @@ The marks go away on their own once you have seen all of them and open another d
 
 ## Always up to date
 
-Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page follows in about a second. Images that are added later or drawn again show up, too. You never have to reload.
+Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page follows in about a second. Images that are added or redrawn later show up, too. You never have to reload.
 
 - **See what changed.** A line marks each new paragraph, list item and table row, and buttons at the top take you from one change to the next.
 - **See what changed while you were away.** Reload a file, or close it and open it again: the parts that are new since you last read it are marked, and you see when that was.
 - **See the old text, and which files changed.** Point at a line to see what was there before. In the folder tree, a dot marks each changed document. See [what the marks mean](#what-the-marks-mean).
+- **Compare two versions.** See the old document beside the new one, with its images and diagrams.
 - **Keep your place.** Only the changed parts are updated, so the text you are reading does not move.
 - **Search results follow, too.** Search all Markdown files of a project by name and text. While the results are on the screen, Markblink checks the files again about every 10 seconds, and less often in very large folders.
 

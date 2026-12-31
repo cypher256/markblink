@@ -1,14 +1,29 @@
 import type { PartName } from './parts'
-import type { Known } from './view/diff'
 
-/** What was in a document when it was read, passage by passage. */
+/** What was in a document. */
+export interface Version {
+  /** Passage by passage: a code for all that it says, and its sanitized HTML. */
+  passages: [code: string, html: string][]
+  /** Which picture each local file had, both as codes. Empty when there was none. */
+  pictures: Record<string, string>
+}
+
+/** What was in a document when it was read. */
 export interface Reading {
   /** What the reader knows. */
-  known: Known[]
+  known: Version
   /** What was there when the page was last open, when that is something else. */
-  now?: Known[]
+  now?: Version
   /** It was too long, so only the codes are there, without the text. */
   isCut: boolean
+}
+
+/** A small copy of a picture. */
+export interface KeptPicture {
+  /** A `data:` address. */
+  address: string
+  /** How wide the picture itself was, in pixels, if it has a size of its own. */
+  width?: number
 }
 
 /** How far the reader has got with what has changed. */
@@ -39,6 +54,10 @@ export interface Requests {
   again: { input: { url: string }; output: boolean }
   /** Read a local picture used in the page, as a `data:` address. */
   picture: { input: { url: string }; output: string }
+  /** Keep a copy of a local picture until the browser closes. Answers with a code for it. */
+  keepPicture: { input: { url: string }; output: string }
+  /** A copy that was kept. */
+  recallPicture: { input: { code: string }; output: KeptPicture }
   /** The style sheets of the viewer, with their fonts inside, for a file that works alone. */
   styles: { input: { parts: PartName[] }; output: string }
   /** What Chrome shows for a local folder. Only a local file may ask. */

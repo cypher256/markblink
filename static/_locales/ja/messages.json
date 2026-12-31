@@ -286,6 +286,35 @@
   "changeLook": {
     "message": "文は同じで、書式、リンク、画像だけが変わりました"
   },
+  "compareInline": {
+    "message": "変更前と変更後を上下に並べる"
+  },
+  "compareSide": {
+    "message": "変更前と変更後を左右に並べる"
+  },
+  "compareOld": {
+    "message": "変更前"
+  },
+  "compareNow": {
+    "message": "変更後"
+  },
+  "compareSame": {
+    "message": "変わっていない $COUNT$ か所を表示",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "compareCut": {
+    "message": "文書が長いため、前の内容は残っていません"
+  },
+  "pictureLost": {
+    "message": "前の画像は残っていません"
+  },
+  "pictureNone": {
+    "message": "変更前は、この画像はありませんでした"
+  },
   "ownCss": {
     "message": "自分の CSS"
   },

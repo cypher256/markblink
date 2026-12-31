@@ -9,6 +9,7 @@ import { saveSettings, type Settings } from '../settings'
 import { recallTab } from '../tab-memory'
 import { type Block, BlockList, prepareBlocks, toBlock, type Update } from './blocks'
 import { Changes } from './changes'
+import type { Mode } from './compare-view'
 import { buildCrumbs } from './crumbs'
 import { showFrame } from './curtain'
 import { decode } from './decode'
@@ -47,7 +48,7 @@ export class DocumentView {
   /** Where the reader was in the document when another file took its place. */
   #top = 0
   readonly #blocks = new BlockList(this.article)
-  readonly #pictures = new Pictures(this.article)
+  readonly #pictures = new Pictures(this.article, (found) => this.#changes.showPictures(found))
   readonly #sidebar: Sidebar
   readonly #found = new FoundText(this.article)
   readonly #enhancer = new Enhancer(this.article, (blocks) => this.#found.mark(blocks))
@@ -85,7 +86,24 @@ export class DocumentView {
       label: 'markRead',
       key: 'R',
       side: 'changes',
-      run: () => this.#changes.finish(),
+      run: () => {
+        this.#compareAs(undefined)
+        this.#changes.finish()
+      },
+    },
+    {
+      icon: 'inline',
+      label: 'compareInline',
+      key: 'D',
+      side: 'changes',
+      run: () => this.#compareAs('inline'),
+    },
+    {
+      icon: 'compare',
+      label: 'compareSide',
+      key: 'C',
+      side: 'changes',
+      run: () => this.#compareAs('side'),
     },
     { icon: 'look', label: 'look', key: 'L', side: 'end', run: () => this.#openLook() },
     { icon: 'source', label: 'source', key: 'U', side: 'end', run: () => this.#showSource() },
@@ -96,6 +114,7 @@ export class DocumentView {
     this.#blocks,
     this.#toolbar.group('changes'),
     (progress, reading) => void request('keepReading', { progress, reading }),
+    () => this.#compareAs(undefined),
   )
 
   constructor({ settings, css, found, staysOpen }: Saved) {
@@ -127,7 +146,7 @@ export class DocumentView {
     this.#sidebar.element.addEventListener('click', ({ target }) => {
       if (!(target instanceof HTMLAnchorElement && target.hash)) return
       // The heading must be there before Chrome goes to it.
-      if (this.#file.url) this.#showFile(undefined)
+      this.#showDocument()
       if (!wide.matches) this.#openSidebar(false)
     })
     this.#grip = createGrip(settings.sidebarWidth, (width) => this.#panel.setSidebarWidth(width))
@@ -141,6 +160,12 @@ export class DocumentView {
     })
     this.#toolbar.setPressed('look', false)
     this.#toolbar.setPressed('source', false)
+    this.#compareAs(undefined)
+    this.#changes.view.element.addEventListener('click', ({ target }) => {
+      const link = target instanceof Element && target.closest('a')
+      // It leads to a place in the document.
+      if (link && link.getAttribute('href')?.startsWith('#')) this.#compareAs(undefined)
+    })
     this.#fitSidebar()
     wide.addEventListener('change', () => this.#fitSidebar())
   }
@@ -162,6 +187,7 @@ export class DocumentView {
   /** Goes to what a search has found. */
   async reach(goal: Goal): Promise<void> {
     if (this.#file.url) this.#openFile(undefined)
+    this.#compareAs(undefined)
     if (this.article.hidden) this.#showSource()
     if (!wide.matches) this.#openSidebar(false)
     const block = this.#found.show(goal, this.#text)
@@ -193,8 +219,32 @@ export class DocumentView {
     })
   }
 
+  /** Shows the document, if something else is in its place. */
+  #showDocument(): void {
+    if (this.#file.url) this.#showFile(undefined)
+    this.#compareAs(undefined)
+  }
+
+  /** Shows the old version with the new one, or the document again when it is shown already. */
+  #compareAs(mode: Mode | undefined): void {
+    const { view } = this.#changes
+    const before = view.mode
+    const spot = this.#changes.compareAs(mode === before ? undefined : mode)
+    for (const [label, mode] of [
+      ['compareInline', 'inline'],
+      ['compareSide', 'side'],
+    ] as const)
+      this.#toolbar.setPressed(label, view.mode === mode)
+    if (view.mode === before) return
+    if (!before) this.#top = scrollY
+    this.article.hidden = view.mode !== undefined
+    this.#changes.update()
+    if (spot) void scrollUntilThere(spot, innerHeight / 4)
+  }
+
   #showFile(url: string | undefined): void {
     if (url === this.#file.url) return
+    this.#compareAs(undefined)
     if (!this.article.hidden) this.#top = scrollY
     if (!this.#source.element.hidden) this.#showSource()
     if (url) void this.#file.show(url)
@@ -283,6 +333,7 @@ export class DocumentView {
         this.#panel.element,
         ...(location.protocol === 'file:' ? [this.#crumbs] : []),
         this.article,
+        this.#changes.view.element,
         this.#changes.note.element,
         this.#source.element,
         this.#file.element,
@@ -365,6 +416,7 @@ export class DocumentView {
       this.#toolbar.setPressed('source', asText)
       return
     }
+    this.#compareAs(undefined)
     const show = this.#source.element.hidden !== false
     if (show) this.#top = scrollY
     if (show) void this.#source.show(this.#text)

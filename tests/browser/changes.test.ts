@@ -174,7 +174,8 @@ test('leaves the marks out of the source, of print and of saved files', async ({
   await page.goto(url)
   await expect(page.locator('article h1')).toBeVisible()
   await save(url, text('New').replace('One', 'One, new'))
-  await expect(marked(page)).toHaveCount(2)
+  // Not only their number, which may be the same while the file is half written.
+  await expect(marked(page)).toHaveText(['One, new', 'New'])
   await expect(bar(page)).toBeVisible()
 
   await page.keyboard.press('Alt+Shift+U')
@@ -264,7 +265,7 @@ test('has read a document in all tabs at once', async ({ page, context, file }) 
   await expect(page.locator('article h1')).toHaveText('A')
   await pause(context)
   await save(url, long('First, new', 'Last, new'))
-  await expect(marked(page)).toHaveCount(2)
+  await expect(marked(page)).toHaveText(['First, new', 'Last, new'])
   await pause(context)
 
   const second = await context.newPage()

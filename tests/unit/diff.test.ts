@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest'
-import { compare, compareWords, type Known } from '../../src/view/diff'
+import { compare, compareWords, type Text } from '../../src/view/diff'
 
-const version = (...texts: string[]) => texts.map((text): Known => [text, text])
-const changes = (old: Known[], now: Known[]) =>
+const version = (...texts: string[]) => texts.map((text): Text => ({ code: text, text }))
+const changes = (old: Text[], now: Text[]) =>
   compare(old, now).map(({ old: i, now: j, before }) => [
-    i === undefined ? null : old[i]![1],
-    j === undefined ? null : now[j]![1],
-    ...(before === undefined ? [] : [now[before]?.[1] ?? 'the end']),
+    i === undefined ? null : old[i]!.text,
+    j === undefined ? null : now[j]!.text,
+    ...(before === undefined ? [] : [now[before]?.text ?? 'the end']),
   ])
 
 test('finds what was rewritten, what is new and what is gone', () => {
@@ -31,16 +31,26 @@ test('says nothing about what has only moved, and counts what is there twice', (
   expect(changes(version('x', 'x', 'y'), version('x', 'y'))).toEqual([['x', null, 'y']])
 })
 
-test('stays quick when all of a long document is new', () => {
+test('does not compare every passage with every other when all of a long document is new', () => {
+  let looks = 0
   const long = (word: string) =>
-    version(...Array.from({ length: 5000 }, (_, i) => `${word} ${i} of a long document`))
-  const start = performance.now()
+    Array.from({ length: 5000 }, (_, i) => {
+      const text = `${word} ${i} of a long document`
+      return {
+        code: text,
+        get text() {
+          looks++
+          return text
+        },
+      }
+    })
   expect(compare(long('Line'), long('Row')).length).toBeGreaterThanOrEqual(5000)
   // Nothing in common at all.
   expect(
     compare(long('Line'), version(...Array.from({ length: 5000 }, () => '日本語'))),
   ).toHaveLength(10_000)
-  expect(performance.now() - start).toBeLessThan(2000)
+  // All pairs would be 25 million.
+  expect(looks).toBeLessThan(5_000_000)
 })
 
 test('shows the words that differ', () => {

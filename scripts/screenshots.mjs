@@ -61,7 +61,16 @@ async function makeProject(language, name) {
   return join(project, 'docs', name)
 }
 
-for (const [language, name, word, other, edits] of [
+/** A picture of orders in four months. */
+const drawBars = (values, i) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" font-family="sans-serif" font-size="22" text-anchor="middle"><rect width="720" height="260" fill="#fff"/>${values
+    .map(
+      (value, month) =>
+        `<rect x="${50 + month * 165}" y="${215 - value * 1.6}" width="110" height="${value * 1.6}" rx="6" fill="${['#8f86e8', '#5b4fd6'][i]}"/><text x="${105 + month * 165}" y="${205 - value * 1.6}" fill="#1f2329">${value}</text><text x="${105 + month * 165}" y="245" fill="#5b6470">${month + 1}</text>`,
+    )
+    .join('')}</svg>\n`
+
+for (const [language, name, word, other, edits, reports] of [
   [
     'en',
     'plan.md',
@@ -75,6 +84,11 @@ for (const [language, name, word, other, edits] of [
       ],
       ['| Payment check | Mia   |    2 |\n', ''],
     ],
+    {
+      name: 'report',
+      text: (i) =>
+        `# Orders\n\n${['Orders grew by 46% in four months.', 'Orders more than doubled in four months.'][i]}\n\n![Orders in each month](orders.svg)\n\n| Shop | Orders |\n|---|--:|\n| Oslo | 120 |\n| Rome | ${[115, 182][i]} |\n`,
+    },
   ],
   [
     'ja',
@@ -86,6 +100,11 @@ for (const [language, name, word, other, edits] of [
       ['- [ ] ヘルプを書く', '- [x] ヘルプを書く\n- [ ] 招待状を送る'],
       ['| 支払い確認 | 佐藤 |    2 |\n', ''],
     ],
+    {
+      name: '報告',
+      text: (i) =>
+        `# 注文の数\n\n${['注文は、4か月で46%増えました。', '注文は、4か月で2倍を超えました。'][i]}\n\n![月ごとの注文の数](orders.svg)\n\n| 店 | 注文 |\n|---|--:|\n| 東京 | 120 |\n| 大阪 | ${[115, 182][i]} |\n`,
+    },
   ],
 ]) {
   const extension = await inLanguage(language)
@@ -180,6 +199,28 @@ for (const [language, name, word, other, edits] of [
   await page.screenshot({
     path: `store/images/${language}-marks.png`,
     clip: { x: 0, y: 0, width: 1280, height: 560 },
+  })
+
+  // Both versions, with a picture that is drawn again.
+  const report = join(dirname(path), `${reports.name}.md`)
+  for (const [i, values] of [
+    [48, 62, 55, 70],
+    [48, 62, 88, 104],
+  ].entries()) {
+    await page.goto('about:blank')
+    await writeFile(join(dirname(path), 'orders.svg'), drawBars(values, i))
+    await writeFile(report, reports.text(i))
+    await page.goto(pathToFileURL(report).href)
+    await page.locator('article img').waitFor()
+    // Until the page has looked at the file and the picture, and they are remembered.
+    await page.waitForTimeout(3000)
+  }
+  await page.locator('.compare-button').click()
+  await page.mouse.move(700, 700)
+  await page.waitForTimeout(500)
+  await page.screenshot({
+    path: `store/images/${language}-compare.png`,
+    clip: { x: 0, y: 0, width: 1280, height: 640 },
   })
   await context.close()
 }

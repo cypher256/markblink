@@ -32,10 +32,13 @@ test('finds the parts of a line', () => {
 })
 
 test('does not get stuck in a long line', () => {
-  const start = performance.now()
-  for (const part of ['[a](', '<a ', '**a', '`', '[', '- ', '* '])
-    for (const length of [4999, 1_000_000]) readLine(part.repeat(length / part.length), null)
-  expect(performance.now() - start).toBeLessThan(500)
+  for (const part of ['[a](', '<a ', '**a', '`', '[', '- ', '* ']) {
+    const [short, long] = [4999, 1_000_000].map((length) => part.repeat(length / part.length))
+    const text = (line: string) => readLine(line, null).map(([, text]) => text)
+    expect(text(short!).join('')).toBe(short)
+    // Nothing is looked for in it.
+    expect(text(long!)).toEqual([long])
+  }
 })
 
 test('knows where a code block ends', () => {

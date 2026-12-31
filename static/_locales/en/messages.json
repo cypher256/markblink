@@ -286,6 +286,35 @@
   "changeLook": {
     "message": "Only formatting, links or images have changed"
   },
+  "compareInline": {
+    "message": "Compare with the old version, one above the other"
+  },
+  "compareSide": {
+    "message": "Compare with the old version, side by side"
+  },
+  "compareOld": {
+    "message": "Before"
+  },
+  "compareNow": {
+    "message": "After"
+  },
+  "compareSame": {
+    "message": "Show $COUNT$ unchanged parts",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "compareCut": {
+    "message": "This document is too long, so its old text was not kept"
+  },
+  "pictureLost": {
+    "message": "The old image is no longer available"
+  },
+  "pictureNone": {
+    "message": "There was no image"
+  },
   "ownCss": {
     "message": "Your own CSS"
   },

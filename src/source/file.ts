@@ -1,5 +1,5 @@
 /** The background reads local files for pages. Any other address is refused. */
-async function openFile(url: string): Promise<Response> {
+export async function openFile(url: string): Promise<Response> {
   if (!url.startsWith('file:///')) throw new Error('Not a local file')
   return fetch(url)
 }

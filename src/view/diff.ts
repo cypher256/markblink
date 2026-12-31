@@ -1,5 +1,8 @@
-/** A passage as it is remembered: a code for all that it says, and its text for the reader. */
-export type Known = readonly [code: string, text: string]
+/** A code for all that a passage says, and its text for the reader. */
+export interface Text {
+  readonly code: string
+  readonly text: string
+}
 
 /** Something that differs between two versions. Each number is a place in one of them. */
 export interface Difference {
@@ -18,27 +21,37 @@ const NEAR = 10
 /** Two texts with less than this in common are not shown as one that was rewritten. */
 const ALIKE = 0.5
 
-/** What has changed, in the order of the new version. */
-export function compare(old: readonly Known[], now: readonly Known[]): Difference[] {
+/**
+ * What has changed, in the order of the new version. `isOther` finds what has changed in two
+ * passages that say the same.
+ */
+export function compare(
+  old: readonly Text[],
+  now: readonly Text[],
+  isOther: (old: number, now: number) => boolean = () => false,
+): Difference[] {
   const pairs = matchInOrder(
-    old.map(([code]) => code),
-    now.map(([code]) => code),
+    old.map(({ code }) => code),
+    now.map(({ code }) => code),
   )
   const isKept = new Set(pairs.map(([i]) => i))
   const isKnown = new Set(pairs.map(([, j]) => j))
   // What has only moved says nothing new.
   const elsewhere = Map.groupBy(
-    old.map(([code], i) => ({ code, i })).filter(({ i }) => !isKept.has(i)),
+    old.map(({ code }, i) => ({ code, i })).filter(({ i }) => !isKept.has(i)),
     ({ code }) => code,
   )
-  now.forEach(([code], j) => {
+  const differences: Difference[] = pairs
+    .filter(([i, j]) => isOther(i, j))
+    .map(([i, j]) => ({ old: i, now: j }))
+  now.forEach(({ code }, j) => {
     const moved = isKnown.has(j) ? undefined : elsewhere.get(code)?.shift()
     if (!moved) return
     isKept.add(moved.i)
     isKnown.add(j)
+    if (isOther(moved.i, j)) differences.push({ old: moved.i, now: j })
   })
 
-  const differences: Difference[] = []
   let [i, j] = [0, 0]
   for (const [nextI, nextJ] of [...pairs, [old.length, now.length] as const]) {
     const gone = range(i, nextI).filter((i) => !isKept.has(i))
@@ -46,30 +59,31 @@ export function compare(old: readonly Known[], now: readonly Known[]): Differenc
     differences.push(...pairUp(old, now, gone, added, nextJ))
     ;[i, j] = [nextI + 1, nextJ + 1]
   }
-  return differences
+  const placeOf = ({ now, before }: Difference) => now ?? before! - 0.5
+  return differences.sort((a, b) => placeOf(a) - placeOf(b) || (a.old ?? 0) - (b.old ?? 0))
 }
 
 /** Finds which passages of a changed part were rewritten. The others are gone, or new. */
 function pairUp(
-  old: readonly Known[],
-  now: readonly Known[],
+  old: readonly Text[],
+  now: readonly Text[],
   gone: number[],
   added: number[],
   end: number,
 ): Difference[] {
-  const pieces = new Map(gone.map((i) => [i, piecesOf(old[i]![1])]))
+  const pieces = new Map(gone.map((i) => [i, piecesOf(old[i]!.text)]))
   // One that is much longer than the other cannot have half of its letters in common with it.
   const isFar = (a: string, b: string) => a.length > 4 * b.length || b.length > 4 * a.length
   const scores: [score: number, i: number, j: number][] = []
   added.forEach((j, place) => {
-    const text = piecesOf(now[j]![1])
+    const text = piecesOf(now[j]!.text)
     const middle = Math.round((place * gone.length) / added.length)
     for (const i of gone.slice(Math.max(0, middle - NEAR), middle + NEAR + 1)) {
       // Much may follow a short text, or come before it.
-      const isLonger = isPartOf(old[i]![1], now[j]![1]) || isPartOf(now[j]![1], old[i]![1])
+      const isLonger = isPartOf(old[i]!.text, now[j]!.text) || isPartOf(now[j]!.text, old[i]!.text)
       const score = Math.max(
         isLonger ? ALIKE : 0,
-        isFar(old[i]![1], now[j]![1]) ? 0 : likeness(pieces.get(i)!, text),
+        isFar(old[i]!.text, now[j]!.text) ? 0 : likeness(pieces.get(i)!, text),
       )
       if (score >= ALIKE) scores.push([score, i, j])
     }
@@ -99,8 +113,7 @@ function pairUp(
     while (instead < fresh.length && fresh[instead]! < last) instead++
     found.push({ old: i, before: Math.min(fresh[instead] ?? end, nextOf.get(i)!) })
   }
-  const placeOf = ({ now, before }: Difference) => now ?? before! - 0.5
-  return found.sort((a, b) => placeOf(a) - placeOf(b) || (a.old ?? 0) - (b.old ?? 0))
+  return found
 }
 
 const isPartOf = (part: string, text: string) =>

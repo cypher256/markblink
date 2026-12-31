@@ -99,7 +99,7 @@
     /* The buttons for changes need the room, and in a narrow window all of it. */
     @media (min-width: 56rem) {
       [data-changes] & {
-        --buttons: 28rem;
+        --buttons: 32rem;
       }
     }
 
@@ -155,6 +155,13 @@
     max-width: calc(var(--content-width) + 2 * var(--side));
     margin-inline: auto;
     padding: 3.5rem var(--side) 6rem;
+
+    /* The buttons for changes are in a second line there. */
+    @media screen and (max-width: 40rem) {
+      [data-changes] & {
+        padding-block-start: 6rem;
+      }
+    }
 
     & > :first-child,
     & > .part:first-child > :first-child {
@@ -546,6 +553,17 @@
     }
   }
 
+  /* A line through or below the words, because not everybody sees the colors. */
+  ::highlight(markblink-gone) {
+    background: light-dark(#ffc9c9, #7a2b2f);
+    text-decoration: line-through;
+  }
+
+  ::highlight(markblink-added) {
+    background: light-dark(#a9e8b8, #1f5a35);
+    text-decoration: underline;
+  }
+
   @media screen {
     ::highlight(markblink-found) {
       background: var(--mark);
@@ -707,6 +725,20 @@
       background: var(--background);
 
       &[hidden] {
+        display: none;
+      }
+    }
+
+    /* Below the others, where there is no room beside them, and no room for two versions. */
+    @media (max-width: 40rem) {
+      flex-wrap: wrap;
+
+      & > .toolbar-changes {
+        order: 1;
+        margin-inline-end: 0;
+      }
+
+      & .compare-button {
         display: none;
       }
     }
@@ -1288,8 +1320,7 @@
     font-size: 0.875rem;
     line-height: 1.6;
 
-    &[hidden],
-    [hidden] + & {
+    &[hidden] {
       display: none;
     }
 
@@ -1320,6 +1351,135 @@
       color: var(--tip);
       text-decoration: underline;
       text-underline-offset: 0.2em;
+    }
+
+    & .change-picture > img {
+      display: block;
+      max-width: 100%;
+      max-height: 30vh;
+      margin-block-start: 0.4rem;
+      background: var(--background);
+    }
+  }
+
+  .picture-lost {
+    display: inline-block;
+    padding: 0.6rem 0.9rem;
+    border: 1px dashed var(--border);
+    border-radius: 0.4rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  /* Both versions of a document. Each row has a cell for the old one and a cell for the new one. */
+  .compare {
+    container-type: inline-size;
+    --gone: light-dark(#fff0f0, #361c20);
+    --added: light-dark(#eafaee, #16301f);
+
+    & .compare-head {
+      display: none;
+      box-sizing: border-box;
+      max-width: calc(var(--content-width) + 2 * var(--side));
+      margin-inline: auto;
+      padding: 3.6rem var(--side) 0;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 650;
+    }
+
+    & .compare-row {
+      margin-block-end: 0.5rem;
+      outline: none;
+    }
+
+    & .compare-cell {
+      min-width: 0;
+      padding: 0.35rem 0.9rem;
+      border-inline-start: 3px solid transparent;
+      border-radius: 0.3rem;
+
+      & > *,
+      & > .code-frame > pre {
+        margin-block: 0;
+      }
+
+      /* Only what is around an item of an inner list. */
+      & > :is(ul, ol) li:has(> :is(ul, ol)) {
+        list-style: none;
+
+        & > :is(ul, ol) {
+          margin-block: 0;
+        }
+      }
+
+      /* Rows are on their own, so their columns must not depend on what is in them. */
+      & > .table-scroller > table {
+        table-layout: fixed;
+        width: 100%;
+      }
+    }
+
+    & [data-kind='same'] > :first-child,
+    & .compare-cell:empty {
+      display: none;
+    }
+
+    & :is([data-kind='changed'], [data-kind='gone']) > :first-child {
+      border-color: var(--caution);
+      background: var(--gone);
+    }
+
+    & :is([data-kind='changed'], [data-kind='new']) > :last-child {
+      border-color: var(--tip);
+      background: var(--added);
+    }
+
+    & .compare-fold {
+      display: block;
+      width: 100%;
+      margin-block: 0.6rem 1.1rem;
+      padding: 0.35rem;
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.8125rem;
+      cursor: pointer;
+
+      &:is(:hover, :focus-visible) {
+        color: var(--text);
+      }
+    }
+  }
+
+  /* In a narrow window, one stays below the other. */
+  @container (min-width: 45rem) {
+    .compare[data-mode='side'] {
+      & :is(.compare-head, .markblink) {
+        max-width: calc(2 * var(--content-width) + 2 * var(--side));
+      }
+
+      & .markblink {
+        padding-block-start: 1rem;
+      }
+
+      & .compare-head,
+      & .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      & [data-kind='same'] > :first-child,
+      & .compare-cell:empty {
+        display: block;
+      }
+
+      & .compare-cell:empty {
+        background: repeating-linear-gradient(-45deg, var(--surface) 0 6px, transparent 6px 12px);
+      }
     }
   }
 
@@ -1509,7 +1669,7 @@
       }
     }
 
-    .ui {
+    .ui:not(.compare-head, .compare-fold) {
       display: none;
     }
 

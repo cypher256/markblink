@@ -1,5 +1,6 @@
 import { codeOf, placesOf } from '../layout'
 import type { Progress, Reading } from '../messages'
+import { createQueue } from './in-turn'
 import { walk } from './walk'
 
 const PREFIX = 'reading:'
@@ -17,14 +18,7 @@ interface ReadTimes {
   read: Record<string, number>
 }
 
-/** One at a time, because more than one tab may have read something. */
-let working: Promise<unknown> = Promise.resolve()
-
-function inTurn<T>(work: () => Promise<T>): Promise<T> {
-  const result = working.catch(() => {}).then(work)
-  working = result
-  return result
-}
+const inTurn = createQueue()
 
 const codeFor = (url: string) => codeOf(placesOf(url)[0]!)
 

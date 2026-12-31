@@ -5,6 +5,7 @@ import type { RequestMessage } from '../messages'
 import { readRecent, rememberOpened } from '../recent/store'
 import { readFile, readFolder, readModified, readPicture, readText } from '../source/file'
 import { SEARCH } from '../folder/search'
+import { keepPicture, recallPicture } from './pictures'
 import { keepSearch, readPastSearches } from './past-searches'
 import { findChanged, keepReading, recallReading, startReading } from './readings'
 import { answerSaved, isSaved, saveFile } from './save'
@@ -41,6 +42,10 @@ async function answer(
       return url.startsWith('file:') && reloadFrame(tab.id, message.url)
     case 'picture':
       return url.startsWith('file:') ? readPicture(message.url) : null
+    case 'keepPicture':
+      return url.startsWith('file:') ? keepPicture(message.url, !tab.incognito) : null
+    case 'recallPicture':
+      return url.startsWith('file:') ? recallPicture(message.code) : null
     case 'styles':
       return readStyles(message.parts)
     case 'folder':

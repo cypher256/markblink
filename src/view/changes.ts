@@ -1,8 +1,12 @@
-import type { Progress, Reading } from '../messages'
+import { codeOf } from '../layout'
+import type { Progress, Reading, Version } from '../messages'
 import type { BlockList } from './blocks'
 import { ChangeNote } from './change-note'
-import { compare, type Difference, type Known } from './diff'
-import { type Passage, passagesOf } from './passages'
+import { CompareView, type Mode, type Row } from './compare-view'
+import { compare, type Difference } from './diff'
+import type { Codes } from './kept-picture'
+import { type Passage, passagesOf, Said } from './passages'
+import type { Picture } from './pictures'
 import { scrollUntilThere } from './place'
 import { nameTime } from './times'
 
@@ -11,7 +15,7 @@ export const MARK = 'data-markblink-new'
 /** Set where something is gone: `before` this passage, or `after` the last one. */
 export const GONE = 'data-markblink-gone'
 
-/** So much text is remembered for a document. Of a longer one, the reader sees only the marks. */
+/** So much HTML is remembered for a document. Of a longer one, the reader sees only the marks. */
 const LIMIT = 1_000_000
 
 interface Mark extends Difference {
@@ -19,6 +23,8 @@ interface Mark extends Difference {
   key: string
   /** The passage that has changed, or the one beside which something is gone. */
   element: Element
+  /** The same while both versions are shown. */
+  row?: Element
   time: number
   isSeen: boolean
 }
@@ -35,16 +41,21 @@ interface Mark extends Difference {
  */
 export class Changes {
   readonly note = new ChangeNote()
+  readonly view = new CompareView()
   readonly #count = document.createElement('span')
   readonly #times = document.createElement('small')
   /** The document as the reader knows it. */
-  #known: Known[] | undefined
+  #known: Said[] | undefined
+  #knownPictures: Codes = {}
   /** Nobody can tell what was there before, only that it was something else. */
   #isCut = false
   /** The document as it is on the page. */
-  #now: Known[] = []
+  #now: Said[] = []
+  readonly #pictures = new Map<string, Picture>()
   /** What is different between the two, in the order of the page. */
   #marks: Mark[] = []
+  /** The marks from the last time. Those of pictures come back later than the others. */
+  #recalled = new Map<string, Seen>()
   /** The document on the page is not half written. */
   #paused = false
   /** The reader has had the document in front of them since the page was opened. */
@@ -68,6 +79,8 @@ export class Changes {
     private readonly bar: HTMLElement,
     /** Keeps what was read for the next time that the document is opened. */
     private readonly keep: (progress: Progress, reading?: Reading) => void,
+    /** Hears when nothing is left to compare. */
+    private readonly emptied: () => void,
   ) {
     const label = document.createElement('p')
     label.append(this.#count, this.#times)
@@ -83,7 +96,7 @@ export class Changes {
 
   /** Goes to the next change below what is on the screen, or above it, and at the end around. */
   async go(step: 1 | -1): Promise<void> {
-    const places = this.#places()
+    const places = this.#spots()
     if (this.bar.hidden || places.length === 0) return
     const index = step > 0 ? countAbove(places, innerHeight) : countAbove(places, 0) - 1
     const place = places.at(index % places.length)!
@@ -92,7 +105,29 @@ export class Changes {
     this.update()
     this.#keep()
     await scrollUntilThere(place, innerHeight / 4)
-    this.#describe(place)
+    if (!this.view.mode) this.#describe(place)
+  }
+
+  /**
+   * Shows both versions in the place of the document, or the document again. Answers with where the
+   * change is now that the reader was at, or that came next.
+   */
+  compareAs(mode: Mode | undefined): Element | undefined {
+    if (mode && this.bar.hidden) return
+    const spots = this.#spots()
+    const spot = spots[Math.min(countAbove(spots, 0), spots.length - 1)]
+    const mark = this.#marks.find((mark) => spotOf(mark) === spot)
+    this.note.hide()
+    this.#observer.disconnect()
+    if (mode) {
+      this.view.mode = mode
+      this.#showRows()
+    } else {
+      this.view.hide()
+      for (const mark of this.#marks) mark.row = undefined
+    }
+    this.#observe()
+    return mark && spotOf(mark)
   }
 
   /** The reader knows all of it, and nothing is marked any longer. */
@@ -100,6 +135,8 @@ export class Changes {
     // The dot beside its name goes, too.
     document.documentElement.setAttribute('data-read', '')
     this.#known = this.#now
+    this.#knownPictures = { ...this.#knownPictures, ...this.#codes() }
+    this.#recalled.clear()
     this.#isCut = false
     this.#readAt = Date.now()
     this.#mark()
@@ -113,10 +150,13 @@ export class Changes {
   recall(reading: Reading, { marks, isDone, time }: Progress): void {
     // After a reload, the reader is still where they were.
     const isBack = isDone && !this.#isOpen && !isReload()
-    this.#known = (isBack && reading.now) || reading.known
+    const known = (isBack && reading.now) || reading.known
+    this.#known = known.passages.map(([code, html]) => new Said(code, html))
+    this.#knownPictures = { ...this.#codes(), ...known.pictures }
     this.#isCut = reading.isCut
     this.#readAt = time
-    this.#mark(new Map(marks.map(([key, time, isSeen]) => [key, { time, isSeen }])))
+    this.#recalled = new Map(marks.map(([key, time, isSeen]) => [key, { time, isSeen }]))
+    this.#mark([])
   }
 
   /** The reader sees the document for the first time, so all that is there now is not new. */
@@ -145,12 +185,33 @@ export class Changes {
 
   /** Marks what is new after a change on the page. */
   show(modified: string | null): void {
-    if (this.#paused) {
-      this.#paused = false
-      this.#forgetSeen()
-    }
+    this.#startChange()
     this.#changedAt = Date.parse(modified ?? '')
     this.#mark()
+  }
+
+  /** Marks the pictures that are not the ones that the reader knows. */
+  showPictures(pictures: Map<string, Picture>): void {
+    const found = [...pictures].map(([file, picture]) => [codeOf(file), picture] as const)
+    // Another one has taken the place of one on the page.
+    if (found.some(([file]) => this.#pictures.has(file))) this.#startChange()
+    for (const [file, picture] of found) {
+      this.#pictures.set(file, picture)
+      this.#knownPictures[file] ??= picture.code
+    }
+    if (found.some(([file, { code }]) => this.#knownPictures[file] !== code)) this.#mark()
+    this.#keep(true)
+  }
+
+  #startChange(): void {
+    if (!this.#paused) return
+    this.#paused = false
+    this.#forgetSeen()
+    this.#recalled.clear()
+  }
+
+  #codes(): Codes {
+    return Object.fromEntries([...this.#pictures].map(([file, { code }]) => [file, code]))
   }
 
   /** What the reader has seen is no longer new when the next change comes. */
@@ -160,7 +221,7 @@ export class Changes {
       this.#marks.filter(({ before, isSeen }) => before !== undefined && !isSeen),
       ({ before }) => before,
     )
-    const next: Known[] = []
+    const next: Said[] = []
     for (let i = 0; i <= this.#now.length; i++) {
       for (const { old } of isGone.get(i) ?? []) next.push(this.#known![old!]!)
       const passage = this.#now[i]
@@ -170,26 +231,39 @@ export class Changes {
       else if (mark.old !== undefined) next.push(this.#known![mark.old]!)
     }
     this.#known = next
+    const isWaiting = new Set(
+      this.#marks.flatMap(({ now, isSeen }) => (isSeen ? [] : (this.#now[now!]?.files ?? []))),
+    )
+    for (const [file, code] of Object.entries(this.#codes()))
+      if (!isWaiting.has(file)) this.#knownPictures[file] = code
   }
 
   /** Compares the page with what the reader knows. */
-  #mark(before = new Map(this.#marks.map((mark) => [mark.key, mark as Seen]))): void {
+  #mark(marks = this.#marks): void {
+    const before = new Map([
+      ...this.#recalled,
+      ...marks.map((mark): [string, Seen] => [mark.key, mark]),
+    ])
     for (const { element } of this.#marks) {
       element.removeAttribute(MARK)
       element.removeAttribute(GONE)
-      this.#observer.unobserve(element)
     }
+    this.#observer.disconnect()
     this.note.hide()
     const passages: Passage[] = this.blocks.shown.flatMap(passagesOf)
-    this.#now = passages.map(({ code, text }) => [code, text])
+    this.#now = passages.map(({ said }) => said)
     this.#known ??= this.#now
     const times = new Map<string, number>()
-    this.#marks = compare(this.#known, this.#now).flatMap((difference) => {
+    const isOther = (i: number, j: number) => this.#newPictures(i, j).length > 0
+    this.#marks = compare(this.#known, this.#now, isOther).flatMap((difference) => {
       const { old, now, before: place } = difference
       const element = passages[now ?? place!]?.element ?? passages.at(-1)?.element
-      // Too much text to remember, so that nobody can tell what it was.
-      if (!element || (now === undefined && !this.#known![old!]![1])) return []
-      const change = `${this.#known![old!]?.[0] ?? ''}>${this.#now[now!]?.[0] ?? ''}`
+      if (!element || (now === undefined && this.#known![old!]!.isEmpty)) return []
+      const pictures = this.#newPictures(old, now)
+      const change = [
+        `${this.#known![old!]?.code ?? ''}>${this.#now[now!]?.code ?? ''}`,
+        ...pictures.map(({ code }) => code),
+      ].join()
       const time = (times.get(change) ?? 0) + 1
       times.set(change, time)
       const key = time > 1 ? `${change}#${time}` : change
@@ -200,12 +274,48 @@ export class Changes {
         ...difference,
         key,
         element,
-        time: known?.time ?? this.#changedAt ?? NaN,
+        time: known?.time ?? pictures[0]?.time ?? this.#changedAt ?? NaN,
         isSeen: known?.isSeen ?? false,
       }
     })
-    for (const { element, isSeen } of this.#marks) if (!isSeen) this.#observer.observe(element)
+    if (this.view.mode) {
+      if (this.#marks.length > 0) this.#showRows()
+      else this.emptied()
+    }
+    this.#observe()
     this.update()
+  }
+
+  /** What the files have now that passages name, where the reader knows another picture. */
+  #newPictures(old: number | undefined, now: number | undefined): Picture[] {
+    if (old === undefined || now === undefined) return []
+    return this.#now[now]!.files.flatMap((file) => {
+      const [known, picture] = [this.#knownPictures[file], this.#pictures.get(file)]
+      return picture && known !== undefined && known !== picture.code ? [picture] : []
+    })
+  }
+
+  #observe(): void {
+    for (const mark of this.#marks) if (!mark.isSeen) this.#observer.observe(spotOf(mark))
+  }
+
+  /** All of the document, with what is gone where it was. */
+  #showRows(): void {
+    const marks = Map.groupBy(this.#marks, ({ now, before }) => now ?? before!)
+    const marked = new Map<Row, Mark>()
+    const rows: Row[] = []
+    for (let i = 0; i <= this.#now.length; i++) {
+      const here = marks.get(i) ?? []
+      for (const mark of here) {
+        const row = { old: this.#known![mark.old!], now: this.#now[mark.now!], isChanged: true }
+        marked.set(row, mark)
+        rows.push(row)
+      }
+      const now = this.#now[i]
+      if (now && !here.some((mark) => mark.now === i)) rows.push({ now, isChanged: false })
+    }
+    const elements = this.view.show(rows, { old: this.#knownPictures, now: this.#codes() })
+    for (const [row, mark] of marked) mark.row = elements.get(row)
   }
 
   /** Something new may have taken the place of what is gone, which counts as one change. */
@@ -213,9 +323,14 @@ export class Changes {
     return [...new Set(marks.map(({ element }) => element))]
   }
 
-  #see(element: Element): void {
-    for (const mark of this.#marks) if (mark.element === element) mark.isSeen = true
-    this.#observer.unobserve(element)
+  /** The same places, or their rows while both versions are shown. */
+  #spots(): Element[] {
+    return [...new Set(this.#marks.map(spotOf))]
+  }
+
+  #see(spot: Element): void {
+    for (const mark of this.#marks) if (spotOf(mark) === spot) mark.isSeen = true
+    this.#observer.unobserve(spot)
   }
 
   /**
@@ -230,21 +345,26 @@ export class Changes {
       time: this.#readAt,
     }
     if (!isAll) return this.keep(progress)
-    const length = [...this.#known!, ...this.#now].reduce((sum, [, text]) => sum + text.length, 0)
+    const length = [...this.#known!, ...this.#now].reduce((sum, { html }) => sum + html.length, 0)
     const isCut = this.#isCut || length > LIMIT
-    const cut = (passages: Known[]): Known[] =>
-      isCut ? passages.map(([code]) => [code, '']) : passages
+    const version = (passages: Said[], pictures: Codes): Version => ({
+      passages: passages.map(({ code, html }) => [code, isCut ? '' : html]),
+      pictures,
+    })
     this.keep(progress, {
       isCut,
-      known: cut(this.#known!),
-      ...(this.#marks.length > 0 && { now: cut(this.#now) }),
+      known: version(this.#known!, this.#knownPictures),
+      ...(this.#marks.length > 0 && {
+        now: version(this.#now, { ...this.#knownPictures, ...this.#codes() }),
+      }),
     })
   }
 
   /** Shows how many changes there are. Call this also when the text goes out of sight. */
   update(): void {
     const { length } = this.#places()
-    this.bar.hidden = length === 0 || this.#changedAt === undefined || this.article.hidden
+    const isAway = this.article.hidden && !this.view.mode
+    this.bar.hidden = length === 0 || this.#changedAt === undefined || isAway
     // The path of the document makes room, and the tree has a dot beside its name.
     document.documentElement.toggleAttribute('data-changes', length > 0)
     if (this.bar.hidden) return
@@ -255,7 +375,12 @@ export class Changes {
       unseen > 0 ? 'changesUnseen' : 'changes',
       counts,
     )
-    this.#times.textContent = describeTimes(unseen > 0 ? this.#readAt : undefined, this.#changedAt!)
+    // A picture may be newer than the text.
+    const times = this.#marks.map(({ time }) => time).filter((time) => !Number.isNaN(time))
+    this.#times.textContent = describeTimes(
+      unseen > 0 ? this.#readAt : undefined,
+      Math.max(this.#changedAt!, ...times),
+    )
   }
 
   /** Tells about the change whose line the reader points at. */
@@ -289,14 +414,17 @@ export class Changes {
     const changes = this.#marks
       .filter(({ element }) => element === place)
       .map(({ old, now, time }) => ({
-        old: old === undefined ? undefined : this.#known![old]![1],
-        now: now === undefined ? undefined : this.#now[now]![1],
+        old: this.#known![old!],
+        now: this.#now[now!],
         time,
         isCut: this.#isCut,
       }))
-    if (changes.length > 0) this.note.show(place, changes)
+    const pictures = { old: this.#knownPictures, now: this.#codes() }
+    if (changes.length > 0) this.note.show(place, changes, pictures)
   }
 }
+
+const spotOf = ({ row, element }: Mark): Element => row ?? element
 
 type Seen = Pick<Mark, 'time' | 'isSeen'>
 

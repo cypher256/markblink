@@ -1,12 +1,14 @@
 import { compareWords } from './diff'
+import { type Codes, showKept } from './kept-picture'
+import type { Said } from './passages'
 import { nameTime } from './times'
 
 const message = (name: string, value?: string) => chrome.i18n.getMessage(name, value)
 
-/** What a change was: the texts before and after it, without one when there was nothing. */
+/** What a change was: the passage before and after it, without one when there was nothing. */
 export interface Change {
-  old?: string
-  now?: string
+  old?: Said
+  now?: Said
   /** When the file was changed, if that is known. */
   time: number
   /** What was there before is not known. */
@@ -29,11 +31,36 @@ export class ChangeNote {
     addEventListener('scroll', () => this.hide(), { passive: true })
   }
 
-  show(place: Element, changes: Change[]): void {
+  show(place: Element, changes: Change[], pictures: { old: Codes; now: Codes }): void {
     this.place = place
-    this.element.replaceChildren(...changes.flatMap(describe))
+    this.element.replaceChildren(
+      ...changes.flatMap((change) => [...describe(change), ...this.#oldPictures(change, pictures)]),
+    )
     this.element.hidden = false
-    const { left, top, bottom } = place.getBoundingClientRect()
+    this.#move()
+  }
+
+  /** The pictures that are gone from the page, or are others now. */
+  #oldPictures({ old, now }: Change, pictures: { old: Codes; now: Codes }): HTMLElement[] {
+    const isSame = (file: string) =>
+      now?.files.includes(file) && pictures.old[file] === pictures.now[file]
+    return (old?.files ?? []).flatMap((file) => {
+      const code = pictures.old[file]
+      if (!code || isSame(file)) return []
+      const picture = document.createElement('p')
+      picture.className = 'change-picture'
+      const image = new Image()
+      // Only now does the note know how large it is.
+      image.addEventListener('load', () => this.#move())
+      picture.append(image)
+      void showKept(image, code)
+      return [picture]
+    })
+  }
+
+  #move(): void {
+    if (!this.place) return
+    const { left, top, bottom } = this.place.getBoundingClientRect()
     const { offsetWidth, offsetHeight } = this.element
     // Above the passage, which then can be read beside it, or else below.
     const above = top - offsetHeight - 6
@@ -58,7 +85,8 @@ function shorten(text: string, isFirst: boolean, isLast: boolean): string {
   return `${text.slice(0, start)}…${text.slice(text.length - end)}`
 }
 
-function describe({ old, now, time, isCut }: Change): HTMLElement[] {
+function describe({ old: before, now: after, time, isCut }: Change): HTMLElement[] {
+  const [old, now] = [before?.text, after?.text]
   const kind = isCut
     ? undefined
     : old === undefined

@@ -15,6 +15,8 @@ export async function savePage(article: HTMLElement): Promise<boolean> {
   const shown = [...article.querySelectorAll('img')].map(({ currentSrc, src }) => currentSrc || src)
   const images = [...copy.querySelectorAll('img')]
   delete copy.dataset.title
+  // It is behind its source, or behind an old version.
+  copy.hidden = false
   for (const element of copy.querySelectorAll('.ui')) element.remove()
   for (const name of [MARK, GONE])
     for (const element of copy.querySelectorAll(`[${name}]`)) element.removeAttribute(name)
