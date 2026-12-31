@@ -28,7 +28,7 @@ export class LookPanel {
     css: string,
     /** Called when the reader closes the panel with a key. */
     private readonly closed: () => void,
-    /** Shows the width of the sidebar, which the reader may just be dragging. */
+    /** Shows the width of the sidebar. */
     private readonly showSidebarWidth: (width: number) => void,
     /** Called when the reader has chosen something, a moment before it is saved. */
     private readonly changed: () => void,

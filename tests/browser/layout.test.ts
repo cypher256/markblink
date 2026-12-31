@@ -231,11 +231,21 @@ test('the panel and the edge of the sidebar follow each other', async ({ page, f
   await width(page, 416)
   await expect(slider.locator('output')).toHaveText('416px')
   await expect(slider.locator('input')).toHaveValue('416')
+  // The panel shows the width while the edge is still being dragged.
+  await page.mouse.move(416, 400)
+  await page.mouse.down()
+  await page.mouse.move(450, 400, { steps: 3 })
+  await expect(slider.locator('output')).toHaveText('450px')
+  await expect(slider.locator('input')).toHaveValue('450')
+  await page.mouse.move(420, 400)
+  await expect(slider.locator('output')).toHaveText('420px')
+  await page.mouse.up()
+  await width(page, 420)
   // Looking at the width from before does not choose it.
   await page.locator('.look-footer button').first().click()
   await width(page, 300)
   await page.reload()
-  await width(page, 416)
+  await width(page, 420)
 })
 
 test('the sidebar stays as wide as it is while the tab shows the same tree', async ({

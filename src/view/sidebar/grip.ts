@@ -3,7 +3,10 @@ import { DEFAULTS, LIMITS } from '../../settings'
 const { min, max } = LIMITS.sidebarWidth
 const { style } = document.documentElement
 
-/** The edge of the sidebar, which can be dragged, or moved with the arrow keys. */
+/**
+ * The edge of the sidebar, which can be dragged, or moved with the arrow keys. `follow` shows a width
+ * that was chosen elsewhere.
+ */
 export function createGrip(width: number, changed: (width: number) => void) {
   const element = document.createElement('div')
   const label = chrome.i18n.getMessage('sidebarWidth')
@@ -29,9 +32,10 @@ export function createGrip(width: number, changed: (width: number) => void) {
     element.setPointerCapture(event.pointerId)
   })
   element.addEventListener('pointermove', ({ pointerId, clientX }) => {
-    if (element.hasPointerCapture(pointerId)) set(isRtl() ? innerWidth - clientX : clientX)
+    if (!element.hasPointerCapture(pointerId)) return
+    set(isRtl() ? innerWidth - clientX : clientX)
+    changed(width)
   })
-  element.addEventListener('lostpointercapture', () => changed(width))
   element.addEventListener('dblclick', () => {
     set(DEFAULTS.sidebarWidth)
     changed(width)
@@ -43,9 +47,5 @@ export function createGrip(width: number, changed: (width: number) => void) {
     changed(width)
   })
   set(width)
-  /** Shows a width that was chosen elsewhere, but not while the reader is dragging the edge. */
-  const follow = (value: number) => {
-    if (!element.matches(':active')) set(value)
-  }
-  return { element, follow }
+  return { element, follow: set }
 }
