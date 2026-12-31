@@ -4,6 +4,7 @@ import { renderMarkdown } from '../render/markdown'
 import { sanitize } from '../render/sanitize'
 import { ALERT_KINDS, type AlertTitles } from '../render/syntax/alert'
 import { keepTabLook, readTabLook } from '../folder/tree-state'
+import { LEAVE, LEFT } from '../handover'
 import { layoutOf, saveForAll } from '../layout'
 import { request } from '../messages'
 import { saveSettings, type Settings } from '../settings'
@@ -147,6 +148,10 @@ export class DocumentView {
     this.#grip = createGrip(settings.sidebarWidth, (width) => this.#panel.setSidebarWidth(width))
     this.#sidebar.element.append(this.#grip.element)
     addEventListener('pagehide', () => this.#keepLook())
+    addEventListener(LEAVE, () => {
+      const detail = JSON.stringify(this.#changes.take() ?? null)
+      dispatchEvent(new CustomEvent(LEFT, { detail }))
+    })
     addEventListener('keydown', (event) => {
       // Elsewhere there is no folder to search, and Chrome may have a use for these keys.
       if (location.protocol !== 'file:' || !isPressed(event, 'F', 'search')) return

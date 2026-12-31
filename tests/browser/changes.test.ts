@@ -327,6 +327,28 @@ test('tells when the document was read and when it changed', async ({ page, cont
   await expect(bar(page).locator('small')).toHaveText(/1\D2\D+10:42.+1\D3\D+(14|2):05/)
 })
 
+test('still knows what was read after an update', async ({ page, context, settings, file }) => {
+  await page.bringToFront()
+  const url = await file('a.md', long('First', 'Last'))
+  await page.goto(url)
+  await expect(page.locator('article p')).toHaveCount(62)
+  await pause(context)
+  await save(url, long('First', 'Last, new'))
+  await expect(marked(page)).toHaveText(['Last, new'])
+
+  // Also when the page has not yet looked at the file again.
+  const loaded = page.waitForEvent('load')
+  await settings.reload()
+  await loaded
+  await expect(marked(page)).toHaveText(['Last, new'])
+  await save(url, long('First, new', 'Last, new'))
+  await expect(marked(page)).toHaveText(['First, new', 'Last, new'])
+  await page.locator('.compare-button').click()
+  // Also what was there before the update.
+  for (const old of ['First', 'Last'])
+    await expect(page.locator('.compare-cell').getByText(old, { exact: true })).toHaveCount(1)
+})
+
 test('does not take a half-written file for one that was read', async ({ page, context, file }) => {
   const url = await file('a.md', long('First', 'Last'))
   await page.goto(url)

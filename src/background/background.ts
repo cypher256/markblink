@@ -1,14 +1,15 @@
 import { MARKDOWN_EXTENSION } from '../detect/detect'
 import { findRoot } from '../folder/root'
 import { forgetOldLayouts, saveLayout } from '../layout'
-import type { RequestMessage } from '../messages'
+import { LEAVE, LEFT } from '../handover'
+import type { Progress, Reading, RequestMessage } from '../messages'
 import { readRecent, rememberOpened } from '../recent/store'
 import { readFile, readFolder, readModified, readPicture, readText } from '../source/file'
 import { SEARCH } from '../folder/search'
 import { createQueue } from './in-turn'
 import { keepPicture, recallPicture } from './pictures'
 import { keepSearch, readPastSearches } from './past-searches'
-import { findChanged, keepReading, readAll, recallReading } from './readings'
+import { findChanged, keepReading, readAll, recallReading, takeOver } from './readings'
 import { answerSaved, isSaved, saveFile } from './save'
 import { answerSearch } from './search'
 import { syncSites } from './sites'
@@ -130,14 +131,39 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
 })
 /**
  * An update cuts open pages off from the extension: they no longer follow their file, and changes to
- * the look are lost. Only this new version knows when it is ready to show them again.
+ * the look are lost. Only this new version knows when it is ready to show them again. Chrome has also
+ * dropped what the reader had read, which only the pages still know.
  */
 async function reopenDocuments(): Promise<void> {
   const tabs = await chrome.tabs.query({ url: 'file:///*' })
   const documents = tabs.filter(
     ({ url, discarded }) => !discarded && MARKDOWN_EXTENSION.test(new URL(url!).pathname),
   )
-  await Promise.all(documents.map(({ id }) => chrome.tabs.reload(id!)))
+  await Promise.all(
+    documents.map(async ({ id, url, incognito, frozen }) => {
+      // A frozen one would answer only when the reader comes back to it.
+      if (!incognito && !frozen) await takeReading(id!, url!).catch(console.error)
+      await chrome.tabs.reload(id!)
+    }),
+  )
+}
+
+async function takeReading(tabId: number, url: string): Promise<void> {
+  const [frame] = await chrome.scripting.executeScript({
+    target: { tabId },
+    injectImmediately: true,
+    args: [LEAVE, LEFT],
+    func: (leave, left) => {
+      let answer = 'null'
+      addEventListener(left, (event) => (answer = (event as CustomEvent<string>).detail), {
+        once: true,
+      })
+      dispatchEvent(new CustomEvent(leave))
+      return answer
+    },
+  })
+  const taken = JSON.parse(frame?.result ?? 'null') as [Progress, Reading] | null
+  if (taken) await takeOver(url, ...taken)
 }
 
 chrome.runtime.onStartup.addListener(() => {

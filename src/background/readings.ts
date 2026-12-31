@@ -21,21 +21,30 @@ const codeFor = (url: string) => codeOf(placesOf(url)[0]!)
 
 /** Until the browser closes. */
 export const keepReading = (url: string, progress: Progress, reading?: Reading): Promise<void> =>
+  inTurn(() => save(url, progress, reading))
+
+/** Keeps what a page knew before an update, unless another tab with the same document knew more. */
+export const takeOver = (url: string, progress: Progress, reading?: Reading): Promise<void> =>
   inTurn(async () => {
-    const code = codeFor(url)
-    const key = PROGRESS + code
-    const saved = await chrome.storage.session.get<Record<string, unknown>>([TIMES, key])
-    const times = (saved[TIMES] ?? {}) as ReadTimes
-    const last = saved[key] as Progress | undefined
-    // Another tab has not heard yet that the reader has read all of them.
-    if (last?.isAllRead && progress.time < last.time) return
-    times[code] = progress.time
-    await chrome.storage.session.set({
-      [key]: progress,
-      [TIMES]: times,
-      ...(reading && { [PREFIX + code]: reading }),
-    })
+    const readAt = (await recallTimes())[codeFor(url)] ?? 0
+    if (progress.time > readAt) await save(url, progress, reading)
   })
+
+async function save(url: string, progress: Progress, reading?: Reading): Promise<void> {
+  const code = codeFor(url)
+  const key = PROGRESS + code
+  const saved = await chrome.storage.session.get<Record<string, unknown>>([TIMES, key])
+  const times = (saved[TIMES] ?? {}) as ReadTimes
+  const last = saved[key] as Progress | undefined
+  // Another tab has not heard yet that the reader has read all of them.
+  if (last?.isAllRead && progress.time < last.time) return
+  times[code] = progress.time
+  await chrome.storage.session.set({
+    [key]: progress,
+    [TIMES]: times,
+    ...(reading && { [PREFIX + code]: reading }),
+  })
+}
 
 export async function recallReading(url: string): Promise<[Reading, Progress] | null> {
   const [text, progress] = [PREFIX + codeFor(url), PROGRESS + codeFor(url)]

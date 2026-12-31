@@ -58,6 +58,8 @@ export class Changes {
   #isAllRead = false
   /** The document on the page is not half written. */
   #paused = false
+  /** The one that the reader knows was not, either. */
+  #isSettled = false
   /** When there was last nothing marked. */
   #readAt = Date.now()
   /** When the file was last changed, once the page has asked. */
@@ -135,6 +137,7 @@ export class Changes {
     this.#knownPictures = { ...this.#knownPictures, ...this.#codes() }
     this.#recalled.clear()
     this.#isCut = false
+    this.#isSettled = this.#paused
     this.#readAt = readNow(this.#changedAt ?? NaN)
     this.#mark()
     this.#keep(true)
@@ -149,6 +152,7 @@ export class Changes {
     this.#isAllRead = isAllRead ?? false
     this.#knownPictures = { ...this.#codes(), ...known.pictures }
     this.#isCut = isCut
+    this.#isSettled = true
     this.#readAt = time
     this.#recalled = new Map(marks.map(([key, time, isSeen]) => [key, { time, isSeen }]))
     this.#mark([])
@@ -184,7 +188,7 @@ export class Changes {
   /** The reader has the document in front of them, and the file is as it was at the last look. */
   pause(): void {
     const isNew = !this.#paused
-    this.#paused = true
+    this.#paused = this.#isSettled = true
     if (this.#marks.length === 0) this.#readAt = readNow(this.#changedAt ?? NaN)
     if (isNew) this.#keep(true)
   }
@@ -321,22 +325,28 @@ export class Changes {
    * the text goes along only when it has changed.
    */
   #keep(isAll = false): void {
-    if (!this.#paused) return
+    if (this.#paused) this.keep(...this.#pack(isAll))
+  }
+
+  /** What the reader knows, also while the file is being written. */
+  take(): [progress: Progress, reading?: Reading] | undefined {
+    return this.#isSettled ? this.#pack(true) : undefined
+  }
+
+  #pack(isAll: boolean): [progress: Progress, reading?: Reading] {
     const progress: Progress = {
       marks: this.#marks.map(({ key, time, isSeen }) => [key, time, isSeen]),
       time: this.#readAt,
       ...(this.#isAllRead && { isAllRead: true as const }),
     }
-    if (!isAll) return this.keep(progress)
+    if (!isAll) return [progress]
     const length = this.#known!.reduce((sum, { html }) => sum + html.length, 0)
     const isCut = this.#isCut || length > LIMIT
-    this.keep(progress, {
-      isCut,
-      known: {
-        passages: this.#known!.map(({ code, html }) => [code, isCut ? '' : html]),
-        pictures: this.#knownPictures,
-      },
-    })
+    const passages = this.#known!.map(({ code, html }): [string, string] => [
+      code,
+      isCut ? '' : html,
+    ])
+    return [progress, { isCut, known: { passages, pictures: this.#knownPictures } }]
   }
 
   /** Shows how many changes there are. Call this also when the text goes out of sight. */

@@ -51,7 +51,7 @@ To compare the whole document, press one of the two buttons next to ✓. One sho
 
 ![The old and new versions of a document side by side, with a changed sentence, a redrawn chart, and a changed table row](store/images/en-compare.png)
 
-The lines and dots stay until you press ✓, even if you open another document or close this one and open it again. To clear all the dots at once, press the ✓ above the folder tree. Markblink remembers what you have read until you close the browser. It keeps small copies of the images, and if there are many of them, the oldest copies make room for new ones.
+The lines and dots stay until you press ✓, even if you open another document or close this one and open it again. To clear all the dots at once, press the ✓ above the folder tree. Markblink remembers what you have read until you close the browser. When Markblink itself is updated, it remembers only the documents that are open at that moment. It keeps small copies of the images, and if there are many of them, the oldest copies make room for new ones.
 
 ### Shortcuts
 
