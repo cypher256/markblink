@@ -1,8 +1,8 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { Page } from '@playwright/test'
-import { hear, expect, test as base } from './extension'
+import { background, hear, expect, test as base } from './extension'
 
 /** Two projects next to each other. Each has a folder that its document is not in. */
 const FILES = [
@@ -112,6 +112,44 @@ test('the way to the document is open, even through a folder that was closed', a
   await page.goto(at('book/ja/z.md'))
   await expect(page.locator('.tree [aria-current]')).toHaveText('z.md')
   await expect(page.locator('.tree [aria-current]')).toBeVisible()
+})
+
+test('stays as it is while the folders cannot be read', async ({ page, context, at }) => {
+  await page.goto(at('book/ja/y.md'))
+  await showTree(page)
+  await expect(documents(page)).toHaveText(['y.md', 'z.md', 'note.md'])
+  const comeBack = async () => {
+    const looked = await hear(context, 'changed')
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await looked()
+  }
+  const worker = await background(context)
+  await worker.evaluate(() => {
+    const read = fetch
+    const refuse = async (...input: Parameters<typeof fetch>) => {
+      if (String(input[0]).endsWith('/')) throw new Error('Too busy')
+      return read(...input)
+    }
+    Object.assign(globalThis, { fetch: refuse, answerAgain: () => (globalThis.fetch = read) })
+  })
+  await writeFile(fileURLToPath(at('book/new.md')), '# New\n')
+  await comeBack()
+  await expect(documents(page)).toHaveText(['y.md', 'z.md', 'note.md'])
+  // Also when the next page begins like that.
+  await page.goto(at('book/ja/z.md'))
+  await expect(page.locator('.tree [aria-current]')).toHaveText('z.md')
+  await comeBack()
+  await expect(documents(page)).toHaveText(['y.md', 'z.md', 'note.md'])
+
+  await worker.evaluate(() => void (globalThis as any).answerAgain())
+  await comeBack()
+  await expect(documents(page)).toHaveText(['y.md', 'z.md', 'new.md', 'note.md'])
+  // A folder that answers and has nothing in it any more is another matter.
+  await folder(page, 'en').click()
+  await expect(documents(page)).toHaveCount(5)
+  await rm(fileURLToPath(at('book/en/x.md')))
+  await comeBack()
+  await expect(documents(page)).toHaveText(['y.md', 'z.md', 'new.md', 'note.md'])
 })
 
 test('a higher top stays for the documents below it', async ({ page, at }) => {

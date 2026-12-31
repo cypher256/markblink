@@ -36,6 +36,8 @@ export class FolderTree {
   readonly #list = document.createElement('div')
   readonly #status = document.createElement('p')
   readonly #folders = new Map<string, Promise<FolderList | null>>()
+  /** What was in each folder when it was last read. */
+  readonly #known = new Map<string, FolderList>()
   readonly #state = readState()
   /** The documents that have changed since the reader read them, and when they did. */
   #changed = new Map(this.#state.changed)
@@ -250,6 +252,7 @@ export class FolderTree {
       [...folders, ...documents, ...others].every(isInside),
     )
     if (!isSafe || !known.has(root)) return
+    for (const [folder, list] of known) this.#known.set(folder, list)
     // The text must not wait for rows that are out of sight. They follow with the real ones.
     const rows = { left: (this.#state.scroll + innerHeight) / LEAST_ROW }
     this.#list.replaceChildren(this.#buildFolder(root, known, rows))
@@ -268,10 +271,16 @@ export class FolderTree {
   #read(folder: string): Promise<FolderList | null> {
     let list = this.#folders.get(folder)
     if (!list) {
-      list = request('folder', { url: folder }).then((html) =>
+      list = request('folder', { url: folder }).then((html) => {
+        // A busy computer may not answer in time. What was there stays until it is read again.
+        if (html === null) return this.#known.get(folder) ?? null
+        this.#known.delete(folder)
         // Chrome may also show a folder that it cannot read as an empty one.
-        !html?.includes('<script>addRow(') ? null : arrangeFolder(parseFolder(html, folder)),
-      )
+        if (!html.includes('<script>addRow(')) return null
+        const content = arrangeFolder(parseFolder(html, folder))
+        this.#known.set(folder, content)
+        return content
+      })
       this.#folders.set(folder, list)
     }
     return list
