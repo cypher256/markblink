@@ -49,6 +49,37 @@ test('lists the documents that link to this one, and opens the place', async ({ 
   await expect(documents(page)).toHaveCount(0)
 })
 
+test('looks once more when it is asked while it reads', async ({ page, context, at }) => {
+  await page.goto(at('plan.md').href)
+  await expect(box(page)).toBeVisible()
+  const worker = await background(context)
+  await worker.evaluate(() => {
+    const read = fetch
+    const seen = { asks: 0, isRead: false, answer: () => {} }
+    const answered = new Promise<void>((resolve) => (seen.answer = resolve))
+    globalThis.fetch = async (...input) => {
+      const url = String(input[0])
+      if (url.endsWith('/docs/')) await answered
+      const response = await read(...input)
+      if (url.endsWith('/other.md')) seen.isRead = true
+      return response
+    }
+    chrome.runtime.onConnect.addListener((port) =>
+      port.onMessage.addListener(() => void seen.asks++),
+    )
+    Object.assign(globalThis, { seen })
+  })
+  const seen = () => worker.evaluate(() => ({ ...(globalThis as any).seen }))
+  await box(page).locator('summary').click()
+  await expect.poll(async () => (await seen()).isRead).toBe(true)
+  await writeFile(fileURLToPath(at('other.md')), '[a](plan.md)\n')
+  const { asks } = await seen()
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect.poll(async () => (await seen()).asks).toBeGreaterThan(asks)
+  await worker.evaluate(() => (globalThis as any).seen.answer())
+  await expect(documents(page)).toHaveText(['guide.md', 'other.md'])
+})
+
 test('reads nothing before the reader asks for the list', async ({ page, context, at }) => {
   const worker = await background(context)
   await worker.evaluate(() => {

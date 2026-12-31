@@ -45,6 +45,8 @@ class Search {
   /** Goes up when the reading has to start anew. */
   #turn = 0
   #reading = false
+  /** What was read already may have changed since then, so all of it is looked at once more. */
+  #isAskedAgain = false
   #isPart = false
   #sent = 0
 
@@ -60,6 +62,7 @@ class Search {
     this.#found.clear()
     for (const [href, { text }] of this.#documents) this.#look(href, text)
     if (isElsewhere || (query.again && !this.#reading)) void this.#read(query.root)
+    else if (query.again) this.#isAskedAgain = true
     this.#show()
   }
 
@@ -93,6 +96,7 @@ class Search {
     const turn = ++this.#turn
     const isOver = () => turn !== this.#turn
     this.#reading = true
+    this.#isAskedAgain = false
     this.#isPart = false
     const seen = new Set<string>()
     let bytes = 0
@@ -128,6 +132,7 @@ class Search {
       this.#documents.delete(href)
       this.#found.delete(href)
     }
+    if (this.#isAskedAgain) return this.#read(root)
     this.#show()
   }
 }
