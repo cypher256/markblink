@@ -33,11 +33,8 @@ interface Mark extends Difference {
  * Marks what has changed since the document was last read, tells what was there before, and leads to
  * what is off the screen.
  *
- * A mark goes with the next change after the reader has had it on the screen, or when they come back
- * to the document after they have seen all of them. One that has not been seen yet stays.
- *
- * Changes that follow each other without a pause count as one. A long file may be read while it is
- * still being written, and what comes back a moment later is not new.
+ * The marks stay until the reader says that they have read all of it, or comes back to the document
+ * after they have seen all of them. What changes while they look on is added to them.
  */
 export class Changes {
   readonly note = new ChangeNote()
@@ -118,7 +115,6 @@ export class Changes {
     const spot = spots[Math.min(countAbove(spots, 0), spots.length - 1)]
     const mark = this.#marks.find((mark) => spotOf(mark) === spot)
     this.note.hide()
-    this.#observer.disconnect()
     if (mode) {
       this.view.mode = mode
       this.#showRows()
@@ -171,6 +167,9 @@ export class Changes {
     this.#changedAt = time
     for (const mark of this.#marks) if (Number.isNaN(mark.time)) mark.time = time
     if (this.note.place) this.#describe(this.note.place)
+    if (this.view.mode) this.#showRows()
+    // The rows with a time are other elements.
+    this.#observe()
     this.update()
   }
 
@@ -185,7 +184,7 @@ export class Changes {
 
   /** Marks what is new after a change on the page. */
   show(modified: string | null): void {
-    this.#startChange()
+    this.#paused = false
     this.#changedAt = Date.parse(modified ?? '')
     this.#mark()
   }
@@ -194,48 +193,20 @@ export class Changes {
   showPictures(pictures: Map<string, Picture>): void {
     const found = [...pictures].map(([file, picture]) => [codeOf(file), picture] as const)
     // Another one has taken the place of one on the page.
-    if (found.some(([file]) => this.#pictures.has(file))) this.#startChange()
+    const isOther = found.some(([file]) => this.#pictures.has(file))
+    if (isOther) this.#paused = false
     for (const [file, picture] of found) {
       this.#pictures.set(file, picture)
       this.#knownPictures[file] ??= picture.code
     }
-    if (found.some(([file, { code }]) => this.#knownPictures[file] !== code)) this.#mark()
+    // It may also be the one that the reader knows, again.
+    if (isOther || found.some(([file, { code }]) => this.#knownPictures[file] !== code))
+      this.#mark()
     this.#keep(true)
-  }
-
-  #startChange(): void {
-    if (!this.#paused) return
-    this.#paused = false
-    this.#forgetSeen()
-    this.#recalled.clear()
   }
 
   #codes(): Codes {
     return Object.fromEntries([...this.#pictures].map(([file, { code }]) => [file, code]))
-  }
-
-  /** What the reader has seen is no longer new when the next change comes. */
-  #forgetSeen(): void {
-    const isNew = new Map(this.#marks.map((mark) => [mark.now, mark]))
-    const isGone = Map.groupBy(
-      this.#marks.filter(({ before, isSeen }) => before !== undefined && !isSeen),
-      ({ before }) => before,
-    )
-    const next: Said[] = []
-    for (let i = 0; i <= this.#now.length; i++) {
-      for (const { old } of isGone.get(i) ?? []) next.push(this.#known![old!]!)
-      const passage = this.#now[i]
-      const mark = isNew.get(i)
-      if (!passage) continue
-      if (!mark || mark.isSeen) next.push(passage)
-      else if (mark.old !== undefined) next.push(this.#known![mark.old]!)
-    }
-    this.#known = next
-    const isWaiting = new Set(
-      this.#marks.flatMap(({ now, isSeen }) => (isSeen ? [] : (this.#now[now!]?.files ?? []))),
-    )
-    for (const [file, code] of Object.entries(this.#codes()))
-      if (!isWaiting.has(file)) this.#knownPictures[file] = code
   }
 
   /** Compares the page with what the reader knows. */
@@ -248,7 +219,6 @@ export class Changes {
       element.removeAttribute(MARK)
       element.removeAttribute(GONE)
     }
-    this.#observer.disconnect()
     this.note.hide()
     const passages: Passage[] = this.blocks.shown.flatMap(passagesOf)
     this.#now = passages.map(({ said }) => said)
@@ -296,6 +266,7 @@ export class Changes {
   }
 
   #observe(): void {
+    this.#observer.disconnect()
     for (const mark of this.#marks) if (!mark.isSeen) this.#observer.observe(spotOf(mark))
   }
 
@@ -307,7 +278,12 @@ export class Changes {
     for (let i = 0; i <= this.#now.length; i++) {
       const here = marks.get(i) ?? []
       for (const mark of here) {
-        const row = { old: this.#known![mark.old!], now: this.#now[mark.now!], isChanged: true }
+        const row = {
+          old: this.#known![mark.old!],
+          now: this.#now[mark.now!],
+          isChanged: true,
+          time: mark.time,
+        }
         marked.set(row, mark)
         rows.push(row)
       }

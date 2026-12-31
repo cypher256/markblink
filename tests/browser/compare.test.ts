@@ -54,6 +54,10 @@ test('shows the old version above the new one, or beside it', async ({ page, con
     /x\s*2/,
   ])
   await expect(both(page, 'gone')).toHaveText(['This will be gone.', ''])
+  // When it was, once for changes that follow each other.
+  const times = page.locator('.compare-time')
+  await expect(times).toHaveText([/\d:\d\d/, /\d:\d\d/, /\d:\d\d/])
+  await expect(rows(page, 'gone').locator('.compare-time')).toHaveCount(0)
   await expect(both(page, 'new')).toHaveText(['', 'New'])
   // An item keeps its place in the list, and its number.
   await expect(both(page, 'changed').nth(3).locator('ol[start="2"] > li > ul > li')).toHaveCount(1)
@@ -113,6 +117,11 @@ test('compares pictures that were drawn again under the same name', async ({
   await expect(page.locator('article [data-markblink-new]')).toHaveCount(0)
 
   // While the reader looks on, and after they come back.
+  await file('one.svg', box(210))
+  await expect(page.locator('article [data-markblink-new]')).toHaveCount(1)
+  // And back again.
+  await file('one.svg', box(200))
+  await expect(page.locator('article [data-markblink-new]')).toHaveCount(0)
   await file('one.svg', box(210))
   await expect(page.locator('article [data-markblink-new]')).toHaveCount(1)
   await page.goto('about:blank')

@@ -6,6 +6,7 @@ import { Enhancer } from './enhancer'
 import { choosePictures, type Codes } from './kept-picture'
 import { PageText } from './page-text'
 import type { Said } from './passages'
+import { nameTime } from './times'
 
 const text = (name: string, value?: string) => chrome.i18n.getMessage(name, value)
 
@@ -17,6 +18,8 @@ export interface Row {
   old?: Said
   now?: Said
   isChanged: boolean
+  /** When the file was changed, if that is known. */
+  time?: number
 }
 
 /** So many passages are shown around what has changed. */
@@ -61,10 +64,16 @@ export class CompareView {
     const elements = new Map<Row, Element>()
     this.#draw = () => {
       const owners: (Row | undefined)[] = []
+      /** Said once for changes that follow each other. */
+      let time = ''
       const blocks = this.#fold(rows).map((part): Block => {
         const isFold = Array.isArray(part)
+        const before = time
+        time = isFold ? '' : timeOf(part)
         owners.push(isFold ? undefined : part)
-        return isFold ? this.#foldBlock(part) : rowBlock(part, pictures)
+        return isFold
+          ? this.#foldBlock(part)
+          : rowBlock(part, pictures, time === before ? '' : time)
       })
       this.element.hidden = false
       this.element.dataset.mode = this.mode
@@ -135,7 +144,7 @@ export class CompareView {
   #markWords(row: Element): void {
     this.#forgetWords(row)
     if ((row as HTMLElement).dataset.kind !== 'changed') return
-    const [old, now] = [...row.children].map((cell) => new PageText(cell))
+    const [old, now] = [...row.querySelectorAll('.compare-cell')].map((cell) => new PageText(cell))
     if (!old || !now || old.text === now.text) return
     const ranges: [Highlight, Range][] = []
     let [i, j] = [0, 0]
@@ -155,7 +164,14 @@ export class CompareView {
   }
 }
 
-function rowBlock({ old, now, isChanged }: Row, pictures: { old: Codes; now: Codes }): Block {
+const timeOf = ({ isChanged, time = NaN }: Row): string =>
+  isChanged && !Number.isNaN(time) ? text('changedAt', nameTime(time)) : ''
+
+function rowBlock(
+  { old, now, isChanged }: Row,
+  pictures: { old: Codes; now: Codes },
+  time: string,
+): Block {
   const kind = !isChanged ? 'same' : !old ? 'new' : !now ? 'gone' : 'changed'
   const codes = [old, now].map((said, i) => {
     const known = i === 0 ? pictures.old : pictures.now
@@ -164,6 +180,12 @@ function rowBlock({ old, now, isChanged }: Row, pictures: { old: Codes; now: Cod
   const row = document.createElement('div')
   row.className = 'compare-row'
   row.dataset.kind = kind
+  if (time) {
+    const label = document.createElement('div')
+    label.className = 'compare-time'
+    label.textContent = time
+    row.append(label)
+  }
   const { old: before, now: after } = pictures
   row.append(
     isChanged ? cell('Old', before, after, old) : cell('Old', after, after, now),
@@ -171,12 +193,12 @@ function rowBlock({ old, now, isChanged }: Row, pictures: { old: Codes; now: Cod
   )
   // A change must not hide in something closed.
   if (isChanged) for (const details of row.querySelectorAll('details')) details.open = true
-  return { key: `${kind} ${codes.join('>')}`, node: row }
+  return { key: `${kind} ${time} ${codes.join('>')}`, node: row }
 }
 
 function cell(side: 'Old' | 'Now', codes: Codes, now: Codes, said?: Said): HTMLElement {
   const element = document.createElement('div')
-  element.className = 'compare-cell'
+  element.className = `compare-cell compare-${side.toLowerCase()}`
   if (!said) return element
   element.role = 'group'
   element.setAttribute('aria-label', text(`compare${side}`))

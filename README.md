@@ -47,7 +47,7 @@ When a document changes, Markblink marks what is new since you last read it.
 | ↑ ↓ at the top                     | Go to the previous or the next change                                                                                                          |
 | ✓ at the top                       | Mark all changes as read. The lines and the dot disappear                                                                                      |
 
-To compare the whole document, press one of the two buttons next to ✓. One shows the old and new versions **side by side**; the other shows them **one above the other**, as in a code review. Images, diagrams and tables are compared as you see them, not as Markdown source. Press the button again to go back to reading. Markblink remembers your last choice and uses it the next time you open a document that has changed.
+To compare the whole document, press one of the two buttons next to ✓. One shows the old and new versions **side by side**; the other shows them **one above the other**, as in a code review. Images, diagrams and tables are compared as you see them, not as Markdown source. The time of each change is shown above it. Press the button again to go back to reading. Markblink remembers your last choice and uses it the next time you open a document that has changed.
 
 ![The old and new versions of a document side by side, with a changed sentence, a redrawn chart, and a changed table row](store/images/en-compare.png)
 

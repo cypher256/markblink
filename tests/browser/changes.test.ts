@@ -50,10 +50,12 @@ test('marks what is new when the file changes, and nothing before', async ({
   await counts(page, 2)
 
   await pause(context)
-  // They have been seen, so the next change takes their place.
+  // They stay with the next change, although they have been seen.
   await save(url, '# A\n\nOne, changed\n\nTwo, changed\n\nThree\n\nFour\n')
-  await expect(marked(page)).toHaveText(['One, changed'])
+  await expect(marked(page)).toHaveText(['One, changed', 'Two, changed', 'Four'])
 
+  await done(page).click()
+  await expect(marked(page)).toHaveCount(0)
   await pause(context)
   // A line above the next paragraph says that something is gone.
   await save(url, '# A\n\nOne, changed\n\nThree\n\nFour\n')
@@ -62,9 +64,11 @@ test('marks what is new when the file changes, and nothing before', async ({
   await counts(page, 1)
 
   await pause(context)
+  await done(page).click()
   await page.reload()
   await expect(page.locator('article p')).toHaveCount(3)
-  await expect(marked(page)).toHaveCount(0)
+  await expect(bar(page)).toBeHidden()
+  await expect(gone(page)).toHaveCount(0)
 })
 
 test('marks single items of a list and rows of a table', async ({ page, context, file }) => {
@@ -81,6 +85,7 @@ test('marks single items of a list and rows of a table', async ({ page, context,
   await expect(marked(page)).toHaveText(['one', 'inner new', 'z'])
 
   await pause(context)
+  await done(page).click()
   // The empty lines change how the list looks, not what it says.
   await save(
     url,
@@ -89,6 +94,7 @@ test('marks single items of a list and rows of a table', async ({ page, context,
   await expect(marked(page)).toHaveText(['four'])
 
   await pause(context)
+  await done(page).click()
   // One more of the same is new, too.
   await save(
     url,
@@ -127,11 +133,7 @@ test('leads to the changes off the screen, without moving by itself', async ({ p
   await expect(marked(page)).toHaveCount(2)
 })
 
-test('keeps the marks that were not seen when the file changes again', async ({
-  page,
-  context,
-  file,
-}) => {
+test('adds up what has changed while the reader looks on', async ({ page, context, file }) => {
   const items = (a: string, b: string) => `- ${a}\n${filler('- x').replace(/\n\n/g, '\n')}- ${b}\n`
   const text = (first: string, a: string, b: string, last: string) =>
     `# A\n\n${first}\n\n${filler('Text')}${items(a, b)}\n${last}\n`
@@ -147,7 +149,7 @@ test('keeps the marks that were not seen when the file changes again', async ({
   await counts(page, 3, 3)
 
   await pause(context)
-  // What the reader has read before is not new.
+  // What is as it was before is not new.
   await save(url, text('First', 'a', 'b, new', 'Last'))
   await expect(marked(page)).toHaveText(['b, new'])
   await counts(page, 1, 1)

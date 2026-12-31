@@ -1424,19 +1424,27 @@
       }
     }
 
-    & [data-kind='same'] > :first-child,
+    & [data-kind='same'] > .compare-old,
     & .compare-cell:empty {
       display: none;
     }
 
-    & :is([data-kind='changed'], [data-kind='gone']) > :first-child {
+    & :is([data-kind='changed'], [data-kind='gone']) > .compare-old {
       border-color: var(--caution);
       background: var(--gone);
     }
 
-    & :is([data-kind='changed'], [data-kind='new']) > :last-child {
+    & :is([data-kind='changed'], [data-kind='new']) > .compare-now {
       border-color: var(--tip);
       background: var(--added);
+    }
+
+    & .compare-time {
+      grid-column: 1 / -1;
+      margin-block: 0.6rem 0.2rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      line-height: 1.5;
     }
 
     & .compare-fold {
@@ -1473,10 +1481,10 @@
       & .compare-row {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 1rem;
+        column-gap: 1rem;
       }
 
-      & [data-kind='same'] > :first-child,
+      & [data-kind='same'] > .compare-old,
       & .compare-cell:empty {
         display: block;
       }
