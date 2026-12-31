@@ -72,13 +72,13 @@ The lines and dots stay until you press ✓, even if you open another document o
 
 - A 100 KB document is readable in about 0.15 seconds, and a 1 MB one in about 0.25. That is the time from opening a local file until its first text appears, measured with Chrome 151 on a Mac. Your times will vary with the computer and the document.
 - The text appears first. Colors, math and diagrams follow, starting with what is on your screen.
-- Changes to the theme, font and width apply instantly, so you see them on your own text.
+- The theme, font and text width that you choose in the settings apply instantly.
 
-![The panel for theme, width and font, open next to the text it changes](store/images/en-3.png)
+![The panel for theme, width and font, open next to a document](store/images/en-3.png)
 
 ## Always up to date
 
-Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page follows in about a second. Images that are added or redrawn later show up, too. You never have to reload.
+Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page updates in about a second. Images that are added or redrawn later show up, too. You never have to reload.
 
 - **See what changed.** A line marks each new paragraph, list item and table row, and buttons at the top take you from one change to the next.
 - **See what changed while you were away.** Reload a file, or close it and open it again: the parts that are new since you last read it are marked, and you see when that was.
@@ -125,7 +125,9 @@ Find in page, translate, the back button and links to headings work as on any pa
 
 **Does it work with files on GitHub?** GitHub already shows them well. On a page that shows raw text, press the toolbar button to view it as Markdown, either just this once or always on that site.
 
-**Can I change how it looks?** Press the gear button in the corner to change the theme, font and width, or to add your own CSS. Your CSS overrides the built-in styles, without `!important`. To make everything larger, use Chrome’s zoom.
+**Can I edit documents with it?** No, it is for reading. Write in the editor you already use. When you save, the page updates in about a second.
+
+**Can I change the theme and the font?** Press the gear button in the corner to change the theme, font and width, or to add your own CSS. Your CSS overrides the built-in styles, without `!important`. To make everything larger, use Chrome’s zoom.
 
 **Can my company use it?** Yes, for free. The [enterprise page](SECURITY.md) lists the permissions, why each is needed, and how to deploy Markblink across your organization.
 

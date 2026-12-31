@@ -12,13 +12,13 @@ FAST
 Even a very long document does not keep you waiting. The text of a 100 KB file starts to appear in about 0.15 seconds (opened from disk in Chrome 151 on a Mac).
 
 ALWAYS UP TO DATE
-Leave a document open while an AI or an editor works on it. About a second after it is saved on your computer, the page updates. A line in the margin marks what is new, and the text you are reading does not move.
+Markblink is for reading. Keep writing in the editor you already use, and leave the document open here, even while an AI is working on it. About a second after it is saved on your computer, the page updates. A line in the margin marks what is new, and you can see it side by side with what was there before. The text you are reading does not move.
 
 YOUR WHOLE PROJECT
 The sidebar shows the Markdown documents in your project. Search the text of all of them, and go straight to the line you need.
 
 EASY TO READ
-Everything looks familiar if you use GitHub, including colored code, math and diagrams. Change the theme and the font while you read, and compare the new look with the old one.
+Everything looks familiar if you use GitHub, including colored code, math and diagrams. Choose the theme, the font and the text width in the settings.
 
 SAFE
 Your documents are never sent anywhere. There is no server and no account. If a document includes images from the web, the browser loads them, just as it would on any web page. Markblink reads local files only after you turn on a setting in Chrome, and websites only if you allow them. It is open source under the MIT license.
@@ -39,13 +39,13 @@ Markdown（.md）のファイルを Chrome で開くと、読みやすい形で�
 とても長い文書でも、待たずに読み始められます。100KB なら、最初の文字が出るまで約 0.15 秒です（パソコンにある文書を、Mac の Chrome 151 で開いて測定）。
 
 いつも最新
-AI やエディターが書き換えている間も、開いたままで大丈夫です。パソコンにあるファイルが保存されると、約1秒で画面に反映されます。新しくなった所には線が付き、読んでいる場所は動きません。
+Markblink は、読むための拡張機能です。書くのは、いつものエディターで。AI やエディターが書き換えている間も、開いたままで大丈夫です。パソコンにあるファイルが保存されると、約1秒で画面に反映されます。新しくなった所には線が付き、前の内容と並べて見比べることもできます。読んでいる場所は動きません。
 
 プロジェクトをまるごと
 サイドバーに、プロジェクトの中の Markdown の文書が並びます。それぞれの本文まで検索して、読みたい行をすぐに開けます。
 
 読みやすい
-GitHub で見慣れた形で表示します。コードには色が付き、数式や図も表示されます。読みながら書体や配色を変え、変える前と見比べることもできます。
+GitHub で見慣れた形で表示します。コードには色が付き、数式や図も表示されます。画面の配色、字体、本文の幅は、設定で選べます。
 
 安全
 開いた文書が外部に送信されることはありません。サーバーもアカウントも使いません。Web 上の画像を使っている文書では、普通のページと同じく、ブラウザーがその画像を読み込みます。パソコンにあるファイルを読み込むのは、設定で許可したときだけです。Web のページも、許可したサイトのものだけを読み込みます。MIT ライセンスのオープンソースです。
