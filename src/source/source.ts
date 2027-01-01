@@ -37,6 +37,8 @@ interface Watcher {
 export function watchSource(text: string, { shown, changed, looked }: Watcher): void {
   if (!isLocal) return
   let modified: string | null = null
+  /** Times have whole seconds, so a file may change again unnoticed soon after it was saved. */
+  let wasFresh = false
   let timer = 0
   let isFirst = true
 
@@ -46,14 +48,15 @@ export function watchSource(text: string, { shown, changed, looked }: Watcher): 
     const now = await request('modified', {})
     const before = text
     let isWritten = true
-    // Times have whole seconds, so a file that was just saved may change again unnoticed.
-    const fresh = now !== null && Date.now() - Date.parse(now) < 3000
-    if (now !== null && (now !== modified || fresh)) {
+    if (now !== null && (now !== modified || wasFresh)) {
+      // Not at the next look, which may come much later.
+      const isFresh = Date.now() - Date.parse(now) < 3000
       const next = await readFile()
       // Some editors empty a file before they write it.
       isWritten = next !== null && (next !== '' || now === modified)
       if (next !== null && isWritten) {
         modified = now
+        wasFresh = isFresh
         if (next !== text) await changed((text = next), now)
       }
     }

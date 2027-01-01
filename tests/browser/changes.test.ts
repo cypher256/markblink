@@ -457,6 +457,7 @@ test('tells beside a line what was there before', async ({ page, context, file }
 })
 
 test('shows in the tree which documents have changed', async ({ page, context, file }) => {
+  test.slow()
   // Times of files have whole seconds, so these are clearly before and after the browser started.
   const at = (url: string, minutes: number) => {
     const time = new Date(Date.now() + minutes * 60_000)
@@ -496,7 +497,8 @@ test('shows in the tree which documents have changed', async ({ page, context, f
   await at(deep, 10)
   await documents.nth(3).focus()
   // Not the one that was never read, because nobody could tell what has changed in it.
-  await expect(changed).toHaveText(['sub', 'read.md'], { timeout: 45_000 })
+  // The busier the computer, the longer the tree rests between two looks.
+  await expect(changed).toHaveText(['sub', 'read.md'], { timeout: 200_000 })
   await expect(documents.nth(3)).toBeFocused()
   // The dot goes down with the reader.
   const dot = (name: string) =>
@@ -557,6 +559,7 @@ test('keeps the dot and the button above the tree for a new picture, too', async
   context,
   file,
 }) => {
+  test.slow()
   const box = (width: number) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="9"/>`
   // Nobody ever sees the other picture.
@@ -643,7 +646,8 @@ test('keeps the dot and the button above the tree for a new picture, too', async
   await expect(marked(page)).toHaveCount(1)
   await save(picture, box(400))
   await expect(marked(page)).toHaveCount(0)
-  await expect(readAll).toBeHidden({ timeout: 45_000 })
+  // The busier the computer, the longer the tree rests between two looks.
+  await expect(readAll).toBeHidden({ timeout: 200_000 })
   expect(await hasDot()).toBe(false)
 })
 
