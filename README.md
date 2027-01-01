@@ -16,7 +16,7 @@ Markblink is a free, open source extension that shows Markdown files in Chrome, 
 2. Press the button on the page that opens, and turn on “Allow access to file URLs”.
 3. Drag a Markdown file into Chrome.
 
-To see it in action, [watch the 23-second video](https://www.youtube.com/watch?v=yeLcWjaVQpY).
+To see it in action, [watch the 23-second video](https://www.youtube.com/watch?v=0V5zJkA15wY).
 
 > This page describes the latest source. Some of it may not be in the version in the store yet. To use it now, [build it from source](#build-it-from-source).
 
@@ -62,7 +62,7 @@ The lines and dots stay until you press ✓, even if you open another document o
 
 ## Fast
 
-- A 100 KB document is readable in about 0.17 seconds, and so is a 1 MB one. That is the time from opening a local file until its first text appears, measured with Chrome 151 on a Mac. Your times will vary with the computer and the document.
+- A 100 KB document is readable in about 0.12 seconds, and so is a 1 MB one. That is the time from opening a local file until its first text appears, measured with Chrome 151 on a Mac. Your times will vary with the computer and the document.
 - The text appears first. Colors, math and diagrams follow, starting with what is on your screen.
 - The theme (light, sepia or one of three dark ones), font and text width that you choose in the settings apply instantly.
 

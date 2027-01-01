@@ -1,7 +1,7 @@
 Markblink zeigt Markdown in Chrome gut lesbar an. Öffnen Sie eine .md-Datei, etwa eine README oder einen von KI geschriebenen Plan, und lesen Sie los.
 
 SCHNELL
-Auch bei sehr langen Texten müssen Sie nicht warten. Ob 100 KB oder 1 MB: Nach etwa 0,17 Sekunden erscheinen die ersten Zeilen (lokal geöffnet, gemessen mit Chrome 151 auf einem Mac).
+Auch bei sehr langen Texten müssen Sie nicht warten. Ob 100 KB oder 1 MB: Nach etwa 0,12 Sekunden erscheinen die ersten Zeilen (lokal geöffnet, gemessen mit Chrome 151 auf einem Mac).
 
 AKTUALISIERT SICH, WENN SICH DIE DATEI ÄNDERT
 Markblink ist zum Lesen da. Schreiben Sie weiter in Ihrem gewohnten Editor und lassen Sie das Dokument hier geöffnet, auch während eine KI daran arbeitet. Etwa eine Sekunde nach dem Speichern auf Ihrem Computer wird die Seite aktualisiert. Eine Linie am Rand zeigt, was neu ist, und Sie können es neben der früheren Fassung ansehen. Die Stelle, die Sie gerade lesen, verschiebt sich nicht.

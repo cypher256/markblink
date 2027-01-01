@@ -9,7 +9,7 @@ Category: Developer Tools. Website: https://github.com/cypher256/markblink. Priv
 Markblink is a Markdown viewer for Chrome. Open a .md file, such as a README or a plan written by AI, and start reading.
 
 FAST
-Even a very long document does not keep you waiting. The text of a 100 KB file, or even a 1 MB one, starts to appear in about 0.17 seconds (opened from disk in Chrome 151 on a Mac).
+Even a very long document does not keep you waiting. The text of a 100 KB file, or even a 1 MB one, starts to appear in about 0.12 seconds (opened from disk in Chrome 151 on a Mac).
 
 UPDATES WHEN THE FILE CHANGES
 Markblink is for reading. Keep writing in the editor you already use, and leave the document open here, even while an AI is working on it. About a second after it is saved on your computer, the page updates. A line in the margin marks what is new, and you can see it side by side with what was there before. The text you are reading does not move.
@@ -36,7 +36,7 @@ Free for everyone, at home and at work. Questions and ideas: https://github.com/
 Markblink は、Chrome で使う Markdown ビューアです。README や、AI が書いた設計書などの .md ファイルを開くと、読みやすい形で表示されます。
 
 速い
-とても長い文書でも、待たずに読み始められます。100KB でも 1MB でも、最初の文字が出るまで約 0.17 秒です（パソコンにある文書を、Mac の Chrome 151 で開いて測定）。
+とても長い文書でも、待たずに読み始められます。100KB でも 1MB でも、最初の文字が出るまで約 0.12 秒です（パソコンにある文書を、Mac の Chrome 151 で開いて測定）。
 
 ファイルの変更をすぐ画面に反映
 Markblink は、読むための拡張機能です。書くのは、いつものエディターで。AI やエディターが書き換えている間も、開いたままで大丈夫です。パソコンにあるファイルが保存されると、約1秒で画面に反映されます。新しくなった所には線が付き、前の内容と並べて見比べることもできます。読んでいる場所は動きません。
