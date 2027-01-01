@@ -2,26 +2,28 @@ import { arrangeFolder, type Entry, parseFolder } from '../folder/list'
 import { readFolder } from '../source/file'
 
 const AT_ONCE = 16
-const SKIPPED = /\/(?:node_modules|bower_components|__pycache__)\/$/
+/** Folders that nobody looks into. */
+export const SKIPPED = /\/(?:node_modules|bower_components|__pycache__)\/$/
 
 type Task = () => Promise<void>
 
 /**
  * Looks through a folder and all in it, the nearest first. `visit` gets the documents of each
  * folder, and may answer with more to do. `goOn` is asked before each step, and hears how many
- * folders were read. Answers with that number, too.
+ * folders were read. Answers with that number, too. `miss` hears of each folder without an answer.
  */
 export async function walk(
   root: string,
   visit: (documents: Entry[]) => Task[] | void,
   goOn: (folders: number) => boolean,
+  miss?: () => void,
 ): Promise<number> {
   let folders = 0
   const tasks: Task[] = []
   const read = async (folder: string) => {
     folders++
-    const html = await readFolder(folder)
-    if (!html) return
+    const html = await readFolder(folder).catch(() => null)
+    if (!html) return miss?.()
     const list = arrangeFolder(parseFolder(html, folder))
     tasks.push(...(visit(list.documents) ?? []))
     for (const { href } of list.folders) if (!SKIPPED.test(href)) tasks.push(() => read(href))

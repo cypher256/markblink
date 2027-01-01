@@ -284,7 +284,8 @@ export class DocumentView {
 
   /** Marks what is new since the document was last read, in this tab or in another. */
   async compare(): Promise<void> {
-    const kept = await request('recallReading', {})
+    const { kept, isNew } = (await request('recallReading', {})) ?? {}
+    this.#changes.meet(isNew ?? false)
     if (kept) this.#changes.recall(...kept)
     else this.#changes.begin()
   }

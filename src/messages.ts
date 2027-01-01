@@ -31,7 +31,12 @@ export interface Progress {
   time: number
   /** The reader has said so without opening the document, so its old text is still kept. */
   isAllRead?: true
+  /** The document was not there before, and the reader has not said yet that they know it. */
+  isNew?: true
 }
+
+/** A document that the reader does not know as it is, and when it was last saved. */
+export type Changed = [href: string, time: number, isNew: boolean]
 
 /**
  * What a page can ask the background for. Each request acts for the page that sends it, and is
@@ -73,10 +78,10 @@ export interface Requests {
   recall: { input: object; output: Record<string, string> }
   /** Keep how far the local file in the page was read, and its text when that has changed. */
   keepReading: { input: { progress: Progress; reading?: Reading }; output: true }
-  /** How far the local file in the page was read, in any tab. */
-  recallReading: { input: {}; output: [Reading, Progress] | null }
-  /** The documents below a folder that have changed since they were read, and when they did. */
-  changed: { input: { root: string }; output: [href: string, time: number][] }
+  /** How far the local file in the page was read, in any tab, and whether it was not there before. */
+  recallReading: { input: {}; output: { kept: [Reading, Progress] | null; isNew: boolean } }
+  /** The documents below a folder that are new, or have changed since they were read. */
+  changed: { input: { root: string }; output: Changed[] }
   /** Take all documents below a folder for read as they are now. */
   readAll: { input: { root: string }; output: true }
   /** Open a document from the list of recent files. */

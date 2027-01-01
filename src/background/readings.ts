@@ -1,12 +1,14 @@
 import { codeOf, placesOf } from '../layout'
 import { isAfter, readNow } from '../moment'
-import type { Progress, Reading } from '../messages'
+import type { Changed, Progress, Reading } from '../messages'
+import { readModified } from '../source/file'
 import { createQueue } from './in-turn'
-import { walk } from './walk'
+import { SKIPPED, walk } from './walk'
 
 const PREFIX = 'reading:'
 const PROGRESS = 'progress:'
 const TIMES = 'read-times'
+const SEEN = 'seen'
 /** In bytes. All that Markblink keeps in memory has to fit into 10 MB. */
 const LIMIT = 5_000_000
 /** So many folders are looked through for changes, because the reader has not asked for it. */
@@ -14,6 +16,13 @@ const FOLDERS = 2000
 
 /** When documents were read, by the codes of their addresses. */
 type ReadTimes = Record<string, number>
+
+/** What was there when the reader looked at a tree, all as codes of addresses. */
+interface Seen {
+  /** When each tree was first looked at, by its top. */
+  trees: Record<string, number>
+  documents: string[]
+}
 
 const inTurn = createQueue()
 
@@ -36,6 +45,7 @@ async function save(url: string, progress: Progress, reading?: Reading): Promise
   const saved = await chrome.storage.session.get<Record<string, unknown>>([TIMES, key])
   const times = (saved[TIMES] ?? {}) as ReadTimes
   const last = saved[key] as Progress | undefined
+  if (!progress.isNew) await getToKnow([code])
   // Another tab has not heard yet that the reader has read all of them.
   if (last?.isAllRead && progress.time < last.time) return
   times[code] = progress.time
@@ -46,7 +56,14 @@ async function save(url: string, progress: Progress, reading?: Reading): Promise
   })
 }
 
-export async function recallReading(url: string): Promise<[Reading, Progress] | null> {
+export async function recallReading(
+  url: string,
+): Promise<{ kept: [Reading, Progress] | null; isNew: boolean }> {
+  const [kept, isNew] = await Promise.all([recall(url), isAdded(url)])
+  return { kept, isNew }
+}
+
+async function recall(url: string): Promise<[Reading, Progress] | null> {
   const [text, progress] = [PREFIX + codeFor(url), PROGRESS + codeFor(url)]
   const saved = await inTurn(() =>
     chrome.storage.session.get<Record<string, unknown>>([text, progress]),
@@ -58,19 +75,23 @@ export async function recallReading(url: string): Promise<[Reading, Progress] | 
 }
 
 /** The documents in a folder, and in those inside it, that the reader does not know as they are. */
-export async function findChanged(root: string): Promise<Document[]> {
-  const documents = await listDocuments(root)
-  return inTurn(() => pickChanged(documents))
+export async function findChanged(root: string): Promise<Changed[]> {
+  const tree = await lookAt(root)
+  return inTurn(() => pickChanged(tree))
 }
 
 /** Only a page knows what is in a document, so each is marked, for when it is opened. */
 export async function readAll(root: string): Promise<void> {
-  const documents = await listDocuments(root)
+  const tree = await lookAt(root)
   await inTurn(async () => {
     const times = await recallTimes()
     const saved: Record<string, Progress> = {}
-    for (const [href, modified] of await pickChanged(documents)) {
+    const changed = await pickChanged(tree)
+    await getToKnow(changed.map(([href]) => codeFor(href)))
+    for (const [href, modified] of changed) {
       const code = codeFor(href)
+      // Nobody has opened it, so there is no old text to compare it with later.
+      if (times[code] === undefined) continue
       const time = readNow(modified)
       times[code] = time
       saved[PROGRESS + code] = { marks: [], time, isAllRead: true }
@@ -79,35 +100,101 @@ export async function readAll(root: string): Promise<void> {
   })
 }
 
-type Document = [href: string, modified: number]
+/** What is in a tree just now. */
+interface Tree {
+  root: string
+  /** When somebody began to look. */
+  time: number
+  documents: { href: string; code: string; modified: number }[]
+  /** All folders have answered, and there are not too many of them. */
+  isWhole: boolean
+}
 
-async function listDocuments(root: string): Promise<Document[]> {
-  const all: Document[] = []
-  await walk(
+async function lookAt(root: string): Promise<Tree> {
+  const time = Date.now()
+  const documents: Tree['documents'] = []
+  let isWhole = true
+  const folders = await walk(
     root,
-    (documents) => {
-      for (const { href, time = 0 } of documents) all.push([href, time])
+    (found) => {
+      for (const { href, time: modified = 0 } of found)
+        documents.push({ href, code: codeFor(href), modified })
     },
     (folders) => folders < FOLDERS,
+    () => (isWhole = false),
   )
-  return all
+  return { root, time, documents, isWhole: isWhole && folders < FOLDERS }
 }
 
 /**
- * Those that were saved after they were read, and those that still have marks, which may be there
- * only for a picture. Of one that was never read, nobody could tell the reader what has changed.
+ * Those that are new, those that were saved after they were read, and those that still have marks,
+ * which may be there only for a picture. Of any other, nobody could tell the reader what has changed.
  */
-async function pickChanged(documents: Document[]): Promise<Document[]> {
+async function pickChanged(tree: Tree): Promise<Changed[]> {
+  const added = await pickAdded(tree)
   const times = await recallTimes()
-  const read = documents.filter(([href]) => times[codeFor(href)] !== undefined)
   const saved = await chrome.storage.session.get<Record<string, Progress>>(
-    read.map(([href]) => PROGRESS + codeFor(href)),
+    tree.documents
+      .filter(({ code }) => times[code] !== undefined)
+      .map(({ code }) => PROGRESS + code),
   )
-  return read.filter(([href, modified]) => {
-    const code = codeFor(href)
-    const marks = saved[PROGRESS + code]?.marks ?? []
-    return marks.length > 0 || isAfter(modified, times[code]!)
-  })
+  return tree.documents
+    .filter(({ code, modified }) => {
+      if (added.has(code)) return true
+      const readAt = times[code]
+      if (readAt === undefined) return false
+      return (saved[PROGRESS + code]?.marks.length ?? 0) > 0 || isAfter(modified, readAt)
+    })
+    .map(({ href, code, modified }) => [href, modified, added.has(code)])
+}
+
+/** Tells which documents have come into the tree, and remembers that the others are there. */
+async function pickAdded(tree: Tree): Promise<Set<string>> {
+  const seen = await recallSeen()
+  const known = new Set(seen.documents)
+  const others = tree.documents.filter(({ code }) => !known.has(code))
+  const added = others.filter(({ href, modified }) => cameAfter(seen, href, modified))
+  const codes = new Set(added.map(({ code }) => code))
+  const top = codeOf(tree.root)
+  const isFirst = tree.isWhole && seen.trees[top] === undefined
+  if (isFirst) seen.trees[top] = tree.time
+  if (isFirst || others.length > added.length) {
+    for (const { code } of others) if (!codes.has(code)) seen.documents.push(code)
+    await chrome.storage.session.set({ [SEEN]: seen })
+  }
+  return codes
+}
+
+/**
+ * Whether a document that nobody knows was written after somebody looked at the place where it is.
+ * One that was only moved or renamed still has its old time.
+ */
+function cameAfter({ trees }: Seen, href: string, modified: number): boolean {
+  const places = placesOf(href).slice(1)
+  if (places.some((place) => SKIPPED.test(place))) return false
+  return isAfter(modified, Math.min(...places.flatMap((place) => trees[codeOf(place)] ?? [])))
+}
+
+/** The same for the document of a page, which may be open before the tree has looked again. */
+async function isAdded(url: string): Promise<boolean> {
+  const seen = await inTurn(recallSeen)
+  if (seen.documents.includes(codeFor(url)) || Object.keys(seen.trees).length === 0) return false
+  const modified = await readModified(url).catch(() => null)
+  return cameAfter(seen, url, Date.parse(modified ?? ''))
+}
+
+async function getToKnow(codes: string[]): Promise<void> {
+  const seen = await recallSeen()
+  const known = new Set(seen.documents)
+  const others = codes.filter((code) => !known.has(code))
+  if (others.length === 0 || Object.keys(seen.trees).length === 0) return
+  seen.documents.push(...others)
+  await chrome.storage.session.set({ [SEEN]: seen })
+}
+
+async function recallSeen(): Promise<Seen> {
+  const saved = await chrome.storage.session.get<{ [SEEN]?: Seen }>(SEEN)
+  return saved[SEEN] ?? { trees: {}, documents: [] }
 }
 
 async function recallTimes(): Promise<ReadTimes> {

@@ -28,15 +28,15 @@ When a document changes, Markblink marks what is new since you last read it.
 
 ![A changed document: a green line beside a rewritten item, a note above it with an old word crossed out and a new one underlined, a short red line in a table, and a green dot beside a file in the folder tree](store/images/en-marks.png)
 
-| You see                            | It means                                                                                                                                                                                                     |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A green line beside the text       | This is new or rewritten. Point at the line to see when it changed and, if it was rewritten, what is different. Redrawn images are marked, too                                                               |
-| <del>Crossed out</del> in the note | These words were removed                                                                                                                                                                                     |
-| <ins>Underlined</ins> in the note  | These words were added                                                                                                                                                                                       |
-| A short red line                   | A paragraph, list item or table row was removed here. Point at the line to read it                                                                                                                           |
-| A green dot in the folder tree     | This document has changed since you last read it. A closed folder has a dot if a document in it has changed. A document that you have not opened yet has no dot, because there is nothing to compare it with |
-| ↑ ↓ at the top                     | Go to the previous or the next change                                                                                                                                                                        |
-| ✓ at the top                       | Mark all changes as read. The lines and the dot disappear                                                                                                                                                    |
+| You see                            | It means                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A green line beside the text       | This is new or rewritten. Point at the line to see when it changed and, if it was rewritten, what is different. Redrawn images are marked, too                                                                                                                                                                                       |
+| <del>Crossed out</del> in the note | These words were removed                                                                                                                                                                                                                                                                                                             |
+| <ins>Underlined</ins> in the note  | These words were added                                                                                                                                                                                                                                                                                                               |
+| A short red line                   | A paragraph, list item or table row was removed here. Point at the line to read it                                                                                                                                                                                                                                                   |
+| A green dot in the folder tree     | This document is new, or has changed since you last read it. When you open a new one, “New file” appears at the top. A closed folder has a dot if it contains a new or changed document. A document that was already there but that you have not opened yet gets no dot when it changes, because there is nothing to compare it with |
+| ↑ ↓ at the top                     | Go to the previous or the next change                                                                                                                                                                                                                                                                                                |
+| ✓ at the top                       | Mark all changes as read. The lines and the dot disappear                                                                                                                                                                                                                                                                            |
 
 To compare the whole document, press one of the two compare buttons at the top. One shows the old and new versions **side by side**; the other shows them **one above the other**, as in a code review. Images, diagrams and tables are compared as you see them, not as Markdown source. The time of each change is shown above it. Press the button again to go back to reading. Markblink remembers your last choice and uses it the next time you open a document that has changed.
 
@@ -66,7 +66,7 @@ The lines and dots stay until you press ✓, even if you open another document o
 - The text appears first. Colors, math and diagrams follow, starting with what is on your screen.
 - The theme (light, sepia or one of three dark ones), font and text width that you choose in the settings apply instantly.
 
-![The settings panel for theme, width and font, next to a document in the sepia theme](store/images/en-3.png)
+![The settings for the theme, width and font, next to a document in the sepia theme](store/images/en-3.png)
 
 ## Updates when the file changes
 
@@ -74,7 +74,7 @@ Leave a document open while an AI or an editor works on it. When the file on you
 
 - **See what changed.** A line marks each new paragraph, list item and table row, and buttons at the top take you from one change to the next.
 - **See what changed while you were away.** Reload a file, or close it and open it again: the parts that are new since you last read it are marked, and you see when that was.
-- **See the old text, and which files changed.** Point at a line to see what was there before. In the folder tree, a dot marks each changed document. See [what the marks mean](#what-the-marks-mean).
+- **See the old text, and which files changed.** Point at a line to see what was there before. In the folder tree, a dot marks each changed or new document. See [what the marks mean](#what-the-marks-mean).
 - **Compare two versions.** See the old document beside the new one, with its images and diagrams.
 - **Keep your place.** Only the changed parts are updated, so the text you are reading does not move.
 - **Search results follow, too.** Search all Markdown files of a project by name and text. While the results are on the screen, Markblink checks the files again about every 10 seconds, and less often in very large folders.

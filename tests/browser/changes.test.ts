@@ -599,6 +599,133 @@ test('shows in the tree which documents have changed', async ({ page, context, f
   await expect(marked(page)).toHaveText(['Deep, newer'])
 })
 
+/** Lets the tree look at once, as it does when the reader comes back to the tab. */
+const lookAgain = (page: Page) =>
+  page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')))
+
+/** Shows the tree, and waits until the extension knows which documents are there. */
+const meetTree = async (page: Page, context: BrowserContext) => {
+  await page.locator('.sidebar-tabs button').nth(1).click()
+  const worker = await background(context)
+  const trees = () =>
+    worker.evaluate(async () => {
+      const { seen } = await chrome.storage.session.get<{ seen?: { trees: object } }>('seen')
+      return Object.keys(seen?.trees ?? {}).length
+    })
+  await expect.poll(trees).toBe(1)
+}
+
+test('tells in the tree and in the header that a document is new', async ({
+  page,
+  context,
+  file,
+}) => {
+  const at = (url: string, minutes: number) => {
+    const time = new Date(Date.now() + minutes * 60_000)
+    return utimes(fileURLToPath(url), time, time)
+  }
+  const url = await file('a.md', '# A\n')
+  const never = await file('never.md', '# Never\n')
+  const old = await file('old.md', '# Old\n')
+  await mkdir(new URL('.git', url))
+  await file('.git/HEAD', '')
+  // Chrome shows an empty one in the same way as one that it cannot read.
+  await mkdir(new URL('sub', url))
+  for (const one of [url, never, old]) await at(one, -60)
+  await page.goto(url)
+  await meetTree(page, context)
+  const documents = page.locator('.tree li > a')
+  const changed = page.locator('.tree [data-changed]')
+  await expect(documents).toHaveText(['a.md', 'never.md', 'old.md'])
+  await expect(changed).toHaveCount(0)
+
+  // One that is only moved is not new, and nobody knows what has changed in one never read.
+  const added = await file('new.md', '# New\n\nText\n')
+  await at(added, 10)
+  const deep = await file('sub/deep.md', '# Deep\n')
+  await at(deep, 10)
+  await rename(fileURLToPath(old), fileURLToPath(new URL('moved.md', url)))
+  await save(never, '# Never, other\n')
+  await at(never, 10)
+  await lookAgain(page)
+  await expect(documents).toHaveText(['a.md', 'moved.md', 'never.md', 'new.md'])
+  await expect(changed).toHaveText(['sub', 'new.md'])
+  const newFile = await (
+    await background(context)
+  ).evaluate(() => chrome.i18n.getMessage('newFile'))
+  await expect(changed.nth(1)).toHaveAttribute('title', new RegExp(`^new\\.md\n${newFile}\n`))
+
+  // There is nothing to compare it with, and nowhere to go.
+  await documents.filter({ hasText: 'new.md' }).click()
+  await expect(page.locator('article h1')).toHaveText('New')
+  await expect(bar(page).locator('span')).toHaveText(newFile)
+  await expect(bar(page).locator('small')).toHaveText(/\d/)
+  for (const button of [next(page), previous(page), page.locator('.compare-button')])
+    await expect(button).toBeHidden()
+  await expect(marked(page)).toHaveCount(0)
+  // It stays until the reader is done with it, also when they only look at another one.
+  await pause(context)
+  await documents.filter({ hasText: 'a.md' }).click()
+  await expect(page.locator('article h1')).toHaveText('A')
+  await expect(bar(page)).toBeHidden()
+  await lookAgain(page)
+  await expect(changed).toHaveText(['sub', 'new.md'])
+  await documents.filter({ hasText: 'new.md' }).click()
+  await expect(bar(page).locator('span')).toHaveText(newFile)
+
+  // What changes from now on can be compared.
+  await pause(context)
+  await save(added, '# New\n\nOther text\n')
+  await counts(page, 1)
+  await expect(next(page)).toBeVisible()
+  await expect(marked(page)).toHaveText(['Other text'])
+  await pause(context)
+  const second = await context.newPage()
+  await second.goto(added)
+  await counts(second, 1)
+  await page.bringToFront()
+  await done(page).click()
+  await expect(bar(page)).toBeHidden()
+  await expect(changed).toHaveText(['sub'])
+  // The other tab hears of it when the reader comes back.
+  await lookAgain(second)
+  await expect(bar(second)).toBeHidden()
+  await expect(second.locator('html')).not.toHaveAttribute('data-new')
+  await second.close()
+  await page.reload()
+  await expect(page.locator('article h1')).toHaveText('New')
+  await expect(changed).toHaveText(['sub'])
+  await expect(bar(page)).toBeHidden()
+
+  // All of them at once, without opening any.
+  await page.locator('.tree .check-button').click()
+  await expect(changed).toHaveCount(0)
+  await page.goto(deep)
+  await expect(page.locator('article h1')).toHaveText('Deep')
+  await pause(context)
+  await expect(bar(page)).toBeHidden()
+})
+
+test('does not call a document new in a folder that nobody looks into', async ({
+  page,
+  context,
+  file,
+}) => {
+  const url = await file('a.md', '# A\n')
+  await mkdir(new URL('.git', url))
+  await file('.git/HEAD', '')
+  await page.goto(url)
+  await meetTree(page, context)
+  await mkdir(new URL('node_modules', url))
+  const installed = await file('node_modules/b.md', '# B\n')
+  const time = new Date(Date.now() + 600_000)
+  await utimes(fileURLToPath(installed), time, time)
+  await page.goto(installed)
+  await expect(page.locator('article h1')).toHaveText('B')
+  await pause(context)
+  await expect(bar(page)).toBeHidden()
+})
+
 test('keeps the dot and the button above the tree for a new picture, too', async ({
   page,
   context,

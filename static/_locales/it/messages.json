@@ -292,6 +292,9 @@
       }
     }
   },
+  "newFile": {
+    "message": "Nuovo file"
+  },
   "changeNew": {
     "message": "Nuovo"
   },

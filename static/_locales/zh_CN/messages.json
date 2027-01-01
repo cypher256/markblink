@@ -292,6 +292,9 @@
       }
     }
   },
+  "newFile": {
+    "message": "新文件"
+  },
   "changeNew": {
     "message": "新增"
   },

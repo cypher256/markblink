@@ -295,6 +295,9 @@
       }
     }
   },
+  "newFile": {
+    "message": "New file"
+  },
   "changeNew": {
     "message": "New"
   },

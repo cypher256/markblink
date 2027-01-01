@@ -77,7 +77,9 @@ async function answer(
         await keepReading(url, message.progress, message.reading)
       return true
     case 'recallReading':
-      return tab.incognito || !url.startsWith('file:') ? null : recallReading(url)
+      return tab.incognito || !url.startsWith('file:')
+        ? { kept: null, isNew: false }
+        : recallReading(url)
     case 'changed': {
       const isLocal = url.startsWith('file:') && message.root.startsWith('file:///')
       return tab.incognito || !isLocal ? [] : findChanged(message.root)

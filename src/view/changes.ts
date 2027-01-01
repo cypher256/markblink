@@ -58,6 +58,8 @@ export class Changes {
   #recalled = new Map<string, Seen>()
   /** The reader has read all of it, unless it has changed after that. */
   #isAllRead = false
+  /** It was not there before, so there is nothing to compare it with. */
+  #isNew = false
   /** The document on the page is not half written. */
   #paused = false
   /** The one that the reader knows was not, either. */
@@ -138,11 +140,16 @@ export class Changes {
     this.#known = this.#now
     this.#knownPictures = { ...this.#knownPictures, ...this.#codes() }
     this.#recalled.clear()
-    this.#isCut = false
+    this.#isCut = this.#isNew = false
     this.#isSettled = this.#paused
     this.#readAt = readNow(this.#changedAt ?? NaN)
     this.#mark()
     this.#keep(true)
+  }
+
+  /** Tells whether the document was not there before. Call this before `recall` or `begin`. */
+  meet(isNew: boolean): void {
+    this.#isNew = isNew
   }
 
   /**
@@ -162,7 +169,8 @@ export class Changes {
 
   /** The reader sees the document for the first time, so all that is there now is not new. */
   begin(): void {
-    if (!this.#known) this.#mark()
+    if (this.#known) this.update()
+    else this.#mark()
   }
 
   /** Tells when the file was last changed. */
@@ -355,6 +363,7 @@ export class Changes {
       marks: this.#marks.map(({ key, time, isSeen }) => [key, time, isSeen]),
       time: this.#readAt,
       ...(this.#isAllRead && { isAllRead: true as const }),
+      ...(this.#isNew && { isNew: true as const }),
     }
     if (!isAll) return [progress]
     const length = this.#known!.reduce((sum, { html }) => sum + html.length, 0)
@@ -374,15 +383,17 @@ export class Changes {
   /** Shows how many changes there are. Call this also when the text goes out of sight. */
   update(): void {
     const { length } = this.#places()
-    this.bar.hidden = length === 0 || this.#changedAt === undefined || this.#isAway
+    const isNew = this.#isNew && length === 0
+    this.bar.hidden = (length === 0 && !isNew) || this.#changedAt === undefined || this.#isAway
     // The path of the document makes room, and the tree has a dot beside its name.
     document.documentElement.toggleAttribute('data-changes', length > 0)
+    document.documentElement.toggleAttribute('data-new', this.#isNew)
     if (this.bar.hidden) return
     const unseen = this.#places(this.#marks.filter(({ isSeen }) => !isSeen)).length
     this.bar.toggleAttribute('data-unseen', unseen > 0)
     const counts = [String(length), String(unseen)]
     this.#count.textContent = chrome.i18n.getMessage(
-      unseen > 0 ? 'changesUnseen' : 'changes',
+      isNew ? 'newFile' : unseen > 0 ? 'changesUnseen' : 'changes',
       counts,
     )
     // A picture may be newer than the text.

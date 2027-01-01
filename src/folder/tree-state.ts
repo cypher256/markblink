@@ -1,5 +1,6 @@
 import { DEFAULTS, type Settings } from '../settings'
 import { keepForTab } from '../tab-memory'
+import type { Changed } from '../messages'
 import type { FolderList } from './list'
 
 /** Kept for the tab, so that the tree looks the same after opening the next document. */
@@ -14,8 +15,8 @@ export interface State {
   goal?: string
   /** What the tree was drawn from, so that the next page has it at once. */
   lists?: [folder: string, list: FolderList][]
-  /** The documents in it that have changed since the reader read them, and when they did. */
-  changed?: [href: string, time: number][]
+  /** The documents in it that the reader does not know as they are. */
+  changed?: Changed[]
   /** The same for what was found. */
   drawn?: string
 }
@@ -39,9 +40,10 @@ export function readState(): State {
     if (typeof saved.scroll === 'number') state.scroll = saved.scroll
     if (Array.isArray(saved.open)) state.open = saved.open.map(String)
     if (Array.isArray(saved.lists)) state.lists = saved.lists
-    state.changed = saved.changed?.map(([href, time]) => [
+    state.changed = saved.changed?.map(([href, time, isNew]) => [
       new URL(href).href,
       new Date(time).getTime() || 0,
+      isNew === true,
     ])
   } catch {
     // The tree starts anew.

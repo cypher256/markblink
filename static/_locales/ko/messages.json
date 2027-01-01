@@ -292,6 +292,9 @@
       }
     }
   },
+  "newFile": {
+    "message": "새 파일"
+  },
   "changeNew": {
     "message": "추가됨"
   },

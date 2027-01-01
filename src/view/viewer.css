@@ -128,7 +128,7 @@
 
     /* The header has a second line there. */
     @media screen and (max-width: 40rem) {
-      [data-changes] & {
+      :is([data-changes], [data-new]) & {
         padding-block-start: 6.75rem;
       }
     }
@@ -757,6 +757,15 @@
       }
     }
 
+    /* Nowhere to go in a new document. */
+    :root:not([data-changes]) & > .toolbar-changes {
+      padding-inline-start: 0.5rem;
+
+      & > :is(.previous-button, .next-button) {
+        display: none;
+      }
+    }
+
     & > .toolbar-view {
       & > [aria-pressed='true'] {
         color: var(--link);
@@ -999,7 +1008,7 @@
     /* In the color of the lines beside what is new in a document. */
     & a[data-changed]:not([data-open]),
     :root:not([data-read]) & a[data-changed],
-    :root[data-changes] & a[data-open],
+    :root:is([data-changes], [data-new]) & a[data-open],
     & details:not([open]) > summary[data-changed] {
       position: relative;
       padding-inline-end: 1.5em;
@@ -1173,7 +1182,7 @@
       margin-inline-start: auto;
 
       /* It comes with the dot of the open document, before the tree has looked again. */
-      :root[data-changes] .tree:has(a[data-open]) &[hidden] {
+      :root:is([data-changes], [data-new]) .tree:has(a[data-open]) &[hidden] {
         display: inline-grid;
       }
     }

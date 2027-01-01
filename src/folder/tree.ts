@@ -1,5 +1,5 @@
 import { placesOf } from '../layout'
-import { request } from '../messages'
+import { type Changed, request } from '../messages'
 import { stepsTo } from '../view/location'
 import { button, describe } from '../view/button'
 import { decode } from '../view/decode'
@@ -40,8 +40,8 @@ export class FolderTree {
   /** What was in each folder when it was last read. */
   readonly #known = new Map<string, FolderList>()
   readonly #state = readState()
-  /** The documents that have changed since the reader read them, and when they did. */
-  #changed = new Map(this.#state.changed)
+  /** The documents that the reader does not know as they are, by their addresses. */
+  #changed = byAddress(this.#state.changed)
   /** The folders around them. */
   #changedFolders = foldersAround(this.#changed.keys())
   readonly #readAll = button('check', 'readAll', () => void this.#takeForRead())
@@ -340,7 +340,7 @@ export class FolderTree {
     // Waiting for a folder that did not answer is no work to rest from.
     this.#rest(this.#known.has(root) ? start : performance.now())
     this.#state.changed = changed
-    this.#changed = new Map(changed)
+    this.#changed = byAddress(changed)
     this.#changedFolders = foldersAround(this.#changed.keys())
     this.#readAll.hidden = changed.length === 0
     // The reader may have opened a folder in the meantime.
@@ -547,10 +547,11 @@ export class FolderTree {
     link.textContent = link.title = name
     link.dir = 'auto'
     if (href === this.#shown) link.ariaCurrent = 'page'
-    const time = this.#changed.get(href)
-    if (time !== undefined) {
+    const changed = this.#changed.get(href)
+    if (changed) {
+      const [, time, isNew] = changed
       link.dataset.changed = ''
-      link.title += `\n${text('changedAt', nameTime(time))}`
+      link.title += `${isNew ? `\n${text('newFile')}` : ''}\n${text('changedAt', nameTime(time))}`
     }
     if (href === this.#current) {
       link.dataset.open = ''
@@ -694,6 +695,8 @@ export class FolderTree {
     })
   }
 }
+
+const byAddress = (changed: Changed[] = []) => new Map(changed.map((one) => [one[0], one]))
 
 const foldersAround = (documents: Iterable<string>) =>
   new Set([...documents].flatMap((document) => placesOf(document).slice(1)))

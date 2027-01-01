@@ -295,6 +295,9 @@
       }
     }
   },
+  "newFile": {
+    "message": "新しいファイル"
+  },
   "changeNew": {
     "message": "新しく足した所"
   },
