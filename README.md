@@ -62,7 +62,7 @@ The lines and dots stay until you press ✓, even if you open another document o
 
 ## Fast
 
-- A 100 KB document is readable in about 0.15 seconds, and a 1 MB one in about 0.25. That is the time from opening a local file until its first text appears, measured with Chrome 151 on a Mac. Your times will vary with the computer and the document.
+- A 100 KB document is readable in about 0.17 seconds, and so is a 1 MB one. That is the time from opening a local file until its first text appears, measured with Chrome 151 on a Mac. Your times will vary with the computer and the document.
 - The text appears first. Colors, math and diagrams follow, starting with what is on your screen.
 - The theme, font and text width that you choose in the settings apply instantly.
 
@@ -91,7 +91,7 @@ Claude Code, ChatGPT (Codex), Antigravity, GitHub Copilot and Grok Build read th
 When you finish writing a Markdown file for me to read, open it in Chrome.
 ```
 
-Leave it open, and what changes after that is marked. Markblink itself contains no AI, and never sends your documents to an AI service.
+Leave it open, and any later changes are marked. Markblink itself contains no AI, and never sends your documents to an AI service.
 
 ## Safe
 
