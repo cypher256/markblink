@@ -208,6 +208,8 @@ export const test = base.extend<Fixtures & Options>({
         `--load-extension=${extension}`,
       ],
     })
+    // While Chrome starts, nobody hears yet what a page says that is leaving. No reader is so fast.
+    await (await background(context)).evaluate(() => chrome.storage.sync.get(null))
     await use(context)
     await context.close()
     await rm(profile, { recursive: true, force: true })
