@@ -160,7 +160,7 @@ async function pickAdded(tree: Tree): Promise<Set<string>> {
   if (isFirst) seen.trees[top] = tree.time
   if (isFirst || others.length > added.length) {
     for (const { code } of others) if (!codes.has(code)) seen.documents.push(code)
-    await chrome.storage.session.set({ [SEEN]: seen })
+    await chrome.storage.local.set({ [SEEN]: seen })
   }
   return codes
 }
@@ -183,17 +183,21 @@ async function isAdded(url: string): Promise<boolean> {
   return cameAfter(seen, url, Date.parse(modified ?? ''))
 }
 
+/** When the browser starts. */
+export const forgetSeen = (): Promise<void> => inTurn(() => chrome.storage.local.remove(SEEN))
+
 async function getToKnow(codes: string[]): Promise<void> {
   const seen = await recallSeen()
   const known = new Set(seen.documents)
   const others = codes.filter((code) => !known.has(code))
   if (others.length === 0 || Object.keys(seen.trees).length === 0) return
   seen.documents.push(...others)
-  await chrome.storage.session.set({ [SEEN]: seen })
+  await chrome.storage.local.set({ [SEEN]: seen })
 }
 
+/** Not only in memory, which an update of the extension empties. Then, all would seem to be old. */
 async function recallSeen(): Promise<Seen> {
-  const saved = await chrome.storage.session.get<{ [SEEN]?: Seen }>(SEEN)
+  const saved = await chrome.storage.local.get<{ [SEEN]?: Seen }>(SEEN)
   return saved[SEEN] ?? { trees: {}, documents: [] }
 }
 

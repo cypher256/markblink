@@ -9,7 +9,7 @@ import { SEARCH } from '../folder/search'
 import { createQueue } from './in-turn'
 import { keepPicture, recallPicture } from './pictures'
 import { keepSearch, readPastSearches } from './past-searches'
-import { findChanged, keepReading, readAll, recallReading, takeOver } from './readings'
+import { findChanged, forgetSeen, keepReading, readAll, recallReading, takeOver } from './readings'
 import { answerSaved, isSaved, saveFile } from './save'
 import { answerSearch } from './search'
 import { findDocuments } from './named'
@@ -175,6 +175,7 @@ async function takeReading(tabId: number, url: string): Promise<void> {
 
 chrome.runtime.onStartup.addListener(() => {
   sync()
+  forgetSeen().catch(console.error)
   remindOnce().catch(console.error)
   forgetOldLayouts().catch(console.error)
 })

@@ -609,7 +609,7 @@ const meetTree = async (page: Page, context: BrowserContext) => {
   const worker = await background(context)
   const trees = () =>
     worker.evaluate(async () => {
-      const { seen } = await chrome.storage.session.get<{ seen?: { trees: object } }>('seen')
+      const { seen } = await chrome.storage.local.get<{ seen?: { trees: object } }>('seen')
       return Object.keys(seen?.trees ?? {}).length
     })
   await expect.poll(trees).toBe(1)
@@ -704,6 +704,57 @@ test('tells in the tree and in the header that a document is new', async ({
   await expect(page.locator('article h1')).toHaveText('Deep')
   await pause(context)
   await expect(bar(page)).toBeHidden()
+})
+
+test('still knows which documents are new after an update', async ({
+  page,
+  context,
+  settings,
+  file,
+}) => {
+  const url = await file('a.md', '# A\n')
+  await mkdir(new URL('.git', url))
+  await file('.git/HEAD', '')
+  await utimes(fileURLToPath(url), new Date(2026, 0, 1), new Date(2026, 0, 1))
+  await page.goto(url)
+  await meetTree(page, context)
+  const added = await file('new.md', '# New\n')
+  const later = new Date(Date.now() + 600_000)
+  await utimes(fileURLToPath(added), later, later)
+  await lookAgain(page)
+  const changed = page.locator('.tree [data-changed]')
+  await expect(changed).toHaveText(['new.md'])
+
+  const loaded = page.waitForEvent('load')
+  await settings.reload()
+  await loaded
+  await expect(page.locator('.tree li > a')).toHaveText(['a.md', 'new.md'])
+  await expect(changed).toHaveText(['new.md'])
+  // What was there before is still known, too.
+  await page.goto(added)
+  await expect(bar(page)).toBeVisible()
+  await pause(context)
+  await done(page).click()
+  await expect(changed).toHaveCount(0)
+})
+
+test('forgets which documents were there when the browser starts again', async ({
+  page,
+  context,
+  file,
+}) => {
+  const url = await file('a.md', '# A\n')
+  await mkdir(new URL('.git', url))
+  await file('.git/HEAD', '')
+  await page.goto(url)
+  await meetTree(page, context)
+  const worker = await background(context)
+  const keys = () => worker.evaluate(async () => Object.keys(await chrome.storage.local.get(null)))
+  expect(await keys()).toContain('seen')
+  await page.goto('about:blank')
+  // Chrome cannot be restarted inside a test, so the event is sent by hand.
+  await worker.evaluate(() => (chrome.runtime.onStartup as any).dispatch())
+  await expect.poll(keys).not.toContain('seen')
 })
 
 test('does not call a document new in a folder that nobody looks into', async ({
