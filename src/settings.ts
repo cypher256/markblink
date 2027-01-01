@@ -30,7 +30,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   theme: 'auto',
   font: 'sans',
-  lines: 'show',
+  lines: 'hide',
   textWidth: 1012,
   sidebar: true,
   sidebarWidth: 320,

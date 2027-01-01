@@ -179,7 +179,7 @@ export class LookPanel {
       this.#share(),
       this.#heading('lookAllFiles'),
       this.#choice('font', ['sans', 'serif', 'mono']),
-      this.#choice('lines', ['show', 'hide']),
+      this.#choice('lines', ['hide', 'show']),
       this.#cssEditor(),
       footer,
       help,

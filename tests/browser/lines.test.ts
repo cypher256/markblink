@@ -93,11 +93,26 @@ test('tells beside the text on which line of the file it is', async ({ page, fil
   expect(after).toEqual(before.map((line, i) => (i === 0 ? line : moved(line))))
 })
 
-test('numbers stay out of what is copied, printed and saved', async ({ page, file }) => {
+test('numbers show only on request, and stay out of what is copied, printed and saved', async ({
+  page,
+  file,
+}) => {
   await page.goto(await file('a.md', '# A\n\nText\n'))
   const paragraph = page.locator('article p')
   const number = () => paragraph.evaluate((one) => getComputedStyle(one, '::before').content)
   await expect(paragraph).toHaveAttribute(LINE, '3')
+  expect(await number()).toBe('none')
+
+  await page.keyboard.press('Alt+Shift+L')
+  const choices = page.locator('.look-panel input[name=markblink-lines]')
+  await expect(choices.first()).toBeChecked()
+  await choices.last().check()
+  expect(await number()).toBe('"3"')
+  // The choice is for all documents.
+  await page.keyboard.press('Alt+Shift+L')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-lines', 'show')
+  await expect(paragraph).toBeVisible()
   expect(await number()).toBe('"3"')
   expect(
     await paragraph.evaluate((one) => {
@@ -114,13 +129,4 @@ test('numbers stay out of what is copied, printed and saved', async ({ page, fil
   const saved = await readFile(await (await saving).path(), 'utf8')
   expect(saved).toContain('Text')
   expect(saved).not.toMatch(/data-markblink-line=/)
-
-  await page.keyboard.press('Alt+Shift+L')
-  await page.locator('.look-panel input[name=markblink-lines]').nth(1).check()
-  expect(await number()).toBe('none')
-  // The choice is for all documents.
-  await page.keyboard.press('Alt+Shift+L')
-  await page.reload()
-  await expect(paragraph).toBeVisible()
-  await expect(page.locator('html')).toHaveAttribute('data-lines', 'hide')
 })

@@ -1316,10 +1316,10 @@
     inset-block-start: calc(var(--header) + 0.2rem);
     inset-inline-end: 0.8rem;
     box-sizing: border-box;
-    width: min(21rem, 100vw - 1.6rem);
+    width: min(23rem, 100vw - 1.6rem);
     max-height: calc(100dvh - var(--header) - 1rem);
     overflow-y: auto;
-    padding: 0.9rem 1rem;
+    padding: 1.25rem 1.5rem;
     border: 1px solid var(--border);
     border-radius: 0.8rem;
     background: var(--background);
@@ -1333,17 +1333,16 @@
       line-height: inherit;
     }
 
-    & h2:not(:first-child) {
-      margin-block-start: 0.8rem;
-      padding-block-start: 0.8rem;
-      border-block-start: 1px solid var(--border);
+    /* Space sets the parts of the panel apart. Only what acts on all of them is below a line. */
+    & :is(h2:not(:first-child), .look-footer, .look-help) {
+      margin-block-start: 1.5rem;
     }
 
     & .look-choice {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.2rem 0.8rem;
-      margin-block-end: 0.8rem;
+      gap: 0.25rem 1rem;
+      margin-block-end: 1rem;
 
       & label {
         display: flex;
@@ -1357,10 +1356,11 @@
       display: grid;
       grid-template: repeat(3, auto) / 1fr 1fr;
       grid-auto-flow: column;
-      gap: 0.3rem;
+      gap: 0.5rem;
+      margin-block-start: 0.25rem;
 
       & label {
-        padding: 0.2rem 0.4rem;
+        padding: 0.3rem 0.5rem;
         border: 1px solid var(--border);
         border-radius: 0.4rem;
         background: var(--background);
@@ -1418,7 +1418,7 @@
 
   .look-track {
     position: relative;
-    margin-block: 0.1rem 0.7rem;
+    margin-block: 0.25rem 1.1rem;
 
     & input {
       display: block;
@@ -1444,7 +1444,7 @@
   .look-footer {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.6rem;
 
     & p {
       width: 100%;
@@ -1459,8 +1459,6 @@
   }
 
   .look-css {
-    margin-block-end: 0.7rem;
-
     & summary {
       color: var(--muted);
       cursor: pointer;
@@ -1492,7 +1490,7 @@
   }
 
   .look-footer {
-    padding-block-start: 0.7rem;
+    padding-block-start: 1.25rem;
     border-block-start: 1px solid var(--border);
   }
 
@@ -1504,9 +1502,6 @@
 
   .look-help {
     display: block;
-    margin-block-start: 0.7rem;
-    padding-block-start: 0.7rem;
-    border-block-start: 1px solid var(--border);
     color: var(--link);
   }
 
