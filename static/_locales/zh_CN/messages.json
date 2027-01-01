@@ -219,7 +219,7 @@
     "message": "隐藏"
   },
   "textWidth": {
-    "message": "正文宽度"
+    "message": "正文最大宽度"
   },
   "menuWidth": {
     "message": "侧边栏宽度"

@@ -219,7 +219,7 @@
     "message": "숨기기"
   },
   "textWidth": {
-    "message": "본문 너비"
+    "message": "본문 최대 너비"
   },
   "menuWidth": {
     "message": "사이드바 너비"

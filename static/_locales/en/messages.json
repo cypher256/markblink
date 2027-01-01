@@ -222,7 +222,7 @@
     "message": "Hide"
   },
   "textWidth": {
-    "message": "Text width"
+    "message": "Max text width"
   },
   "menuWidth": {
     "message": "Sidebar width"
