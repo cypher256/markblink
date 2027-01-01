@@ -185,8 +185,17 @@
   "theme_light": {
     "message": "Clair"
   },
+  "theme_sepia": {
+    "message": "Sépia"
+  },
   "theme_dark": {
     "message": "Sombre"
+  },
+  "theme_dim": {
+    "message": "Sombre atténué"
+  },
+  "theme_warm": {
+    "message": "Sombre chaud"
   },
   "font": {
     "message": "Police"

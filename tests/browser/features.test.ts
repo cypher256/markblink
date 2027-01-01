@@ -67,6 +67,48 @@ graph LR
   expect(requests.filter((url) => url.startsWith('http'))).toEqual([])
 })
 
+test('every theme has its colors, its diagrams, and white paper', async ({ page, file }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto(await file('a.md', '# A\n\n```mermaid\ngraph LR\n  A --> B\n```\n'))
+  const body = page.locator('body')
+  const light = page.locator('.diagram-light svg')
+  const dark = page.locator('.diagram-dark svg')
+  await expect(dark).toBeVisible()
+  await expect(light).toBeAttached()
+  await page.keyboard.press('Alt+Shift+L')
+  const WHITE = 'rgb(255, 255, 255)'
+  const themes = [
+    ['light', WHITE, light],
+    ['sepia', 'rgb(247, 240, 225)', light],
+    ['dark', 'rgb(20, 23, 28)', dark],
+    ['dim', 'rgb(40, 45, 53)', dark],
+    ['warm', 'rgb(34, 29, 23)', dark],
+  ] as const
+  const choice = (theme: string) => page.locator(`.look-choice [data-theme='${theme}']`)
+  for (const [theme, color, diagram] of themes) {
+    await choice(theme).locator('input').check()
+    // Whatever the computer prefers.
+    for (const colorScheme of ['dark', 'light'] as const) {
+      await page.emulateMedia({ media: 'screen', colorScheme })
+      await expect(body).toHaveCSS('background-color', color)
+      await expect(diagram).toBeVisible()
+      await expect(diagram === light ? dark : light).toBeHidden()
+      // Each choice shows its own theme, and not the one that is chosen.
+      for (const [other, itsColor] of themes)
+        await expect(choice(other)).toHaveCSS('background-color', itsColor)
+      await expect(choice('auto')).toHaveCSS(
+        'background-color',
+        colorScheme === 'dark' ? 'rgb(20, 23, 28)' : WHITE,
+      )
+      await page.emulateMedia({ media: 'print', colorScheme })
+      await expect(body).toHaveCSS('background-color', WHITE)
+      await expect(light).toBeVisible()
+      await expect(dark).toBeHidden()
+    }
+    await page.emulateMedia({ media: 'screen' })
+  }
+})
+
 test('enlarges diagrams and pictures', async ({ page, file }) => {
   const png = await file(
     'wide.svg',

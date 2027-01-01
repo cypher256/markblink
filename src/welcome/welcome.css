@@ -1,8 +1,4 @@
-:root {
-  --text: light-dark(#1f2329, #dfe3e8);
-  --background: light-dark(#ffffff, #14171c);
-  --action: light-dark(#0b61c4, #79b4ff);
-}
+@import '../colors.css';
 
 body {
   display: grid;
@@ -66,7 +62,7 @@ p {
 }
 
 .switch .on {
-  background: var(--action);
+  background: var(--link);
 }
 
 .switch .on::after {
@@ -78,7 +74,7 @@ button {
   padding: 0.7rem 1.4rem;
   border: 0;
   border-radius: 0.6rem;
-  background: var(--action);
+  background: var(--link);
   color: var(--background);
   font: inherit;
   font-weight: 600;

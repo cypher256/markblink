@@ -185,8 +185,17 @@
   "theme_light": {
     "message": "Hell"
   },
+  "theme_sepia": {
+    "message": "Sepia"
+  },
   "theme_dark": {
     "message": "Dunkel"
+  },
+  "theme_dim": {
+    "message": "Dunkel (sanft)"
+  },
+  "theme_warm": {
+    "message": "Dunkel (warm)"
   },
   "font": {
     "message": "Schrift"

@@ -46,9 +46,10 @@ export const diagram: Feature = {
 }
 
 function isDark(): boolean {
-  const { theme } = document.documentElement.dataset
+  const { colorScheme } = getComputedStyle(document.documentElement)
   return (
-    theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+    colorScheme === 'dark' ||
+    (colorScheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
   )
 }
 

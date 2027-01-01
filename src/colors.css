@@ -1,0 +1,129 @@
+/* All colors. Each choice in the settings shows the colors of its own theme. */
+:root,
+.look-choice [data-theme] {
+  color-scheme: light dark;
+
+  --background: light-dark(#ffffff, #14171c);
+  --surface: light-dark(#f4f5f7, #1f242b);
+  --text: light-dark(#1f2329, #dfe3e8);
+  --muted: light-dark(#5b6470, #a0a9b5);
+  --border: light-dark(#d9dde3, #363d47);
+  --link: light-dark(#0b61c4, #79b4ff);
+  --mark: light-dark(#fff2a8, #5c4d00);
+  --change: light-dark(#e7effa, #26374f);
+  --gone: light-dark(#fff0f0, #361c20);
+  --added: light-dark(#eafaee, #16301f);
+
+  --note: light-dark(#0b61c4, #79b4ff);
+  --tip: light-dark(#1a7336, #63c97b);
+  --important: light-dark(#7a45cf, #bd9bff);
+  --warning: light-dark(#8a5a00, #e0ab3c);
+  --caution: light-dark(#c02632, #ff8a85);
+
+  --code-comment: light-dark(#5b6470, #a0a9b5);
+  --code-keyword: light-dark(#a3206b, #ff9ac8);
+  --code-string: light-dark(#0f6b3a, #8bd6a0);
+  --code-number: light-dark(#8a4b00, #f0b26b);
+  --code-title: light-dark(#6a3cc0, #c9adff);
+  --code-type: light-dark(#0b5d80, #7fd0ee);
+}
+
+/* Paper is always white. */
+@media screen {
+  :root[data-theme='light'],
+  .look-choice [data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'],
+  .look-choice [data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  :root[data-theme='sepia'],
+  .look-choice [data-theme='sepia'] {
+    color-scheme: light;
+
+    --background: #f7f0e1;
+    --surface: #ece2cc;
+    --text: #3d3226;
+    --muted: #6c5d48;
+    --border: #d8cab0;
+    --link: #1a5fa8;
+    --mark: #f5da83;
+    --change: #e5dcc3;
+    --gone: #f6dcd3;
+    --added: #dfe8c8;
+
+    --note: #1a5fa8;
+    --tip: #2b6b34;
+    --important: #7a45a8;
+    --warning: #8a5a00;
+    --caution: #b02a30;
+
+    --code-comment: #6c5d48;
+    --code-keyword: #9b2464;
+    --code-string: #2b6b34;
+    --code-number: #8a4b00;
+    --code-title: #6a3ca8;
+    --code-type: #1d5c78;
+  }
+
+  :root[data-theme='dim'],
+  .look-choice [data-theme='dim'] {
+    color-scheme: dark;
+
+    --background: #282d35;
+    --surface: #333a44;
+    --text: #ccd2d9;
+    --muted: #aeb5c0;
+    --border: #48515e;
+    --link: #89b8f3;
+    --mark: #665818;
+    --change: #354660;
+    --gone: #47303a;
+    --added: #2c4538;
+
+    --note: #82b4f2;
+    --tip: #74c489;
+    --important: #bba2f0;
+    --warning: #d9ab55;
+    --caution: #f28f8b;
+
+    --code-comment: #a5aeb9;
+    --code-keyword: #eda0c5;
+    --code-string: #93cfa4;
+    --code-number: #e3b077;
+    --code-title: #c3adf2;
+    --code-type: #8ccbe3;
+  }
+
+  :root[data-theme='warm'],
+  .look-choice [data-theme='warm'] {
+    color-scheme: dark;
+
+    --background: #221d17;
+    --surface: #2f2820;
+    --text: #d9ccb6;
+    --muted: #afa38d;
+    --border: #4a4033;
+    --link: #e0a95f;
+    --mark: #665010;
+    --change: #443722;
+    --gone: #452a24;
+    --added: #323c22;
+
+    --note: #8db7dc;
+    --tip: #9dbb77;
+    --important: #c9a4dd;
+    --warning: #dfad4a;
+    --caution: #ee9380;
+
+    --code-comment: #afa38d;
+    --code-keyword: #e89aa8;
+    --code-string: #a9c283;
+    --code-number: #e3b077;
+    --code-title: #cbaee0;
+    --code-type: #93c2cc;
+  }
+}

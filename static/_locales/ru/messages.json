@@ -185,8 +185,17 @@
   "theme_light": {
     "message": "Светлая"
   },
+  "theme_sepia": {
+    "message": "Сепия"
+  },
   "theme_dark": {
     "message": "Тёмная"
+  },
+  "theme_dim": {
+    "message": "Мягкая тёмная"
+  },
+  "theme_warm": {
+    "message": "Тёплая тёмная"
   },
   "font": {
     "message": "Шрифт"

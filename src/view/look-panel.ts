@@ -172,7 +172,7 @@ export class LookPanel {
     version.textContent = `Markblink ${chrome.runtime.getManifest().version}`
     this.element.replaceChildren(
       this.#heading(isLocal ? 'lookThisTree' : 'lookThisSite'),
-      this.#choice('theme', ['auto', 'light', 'dark']),
+      this.#choice('theme', ['auto', 'light', 'sepia', 'dark', 'dim', 'warm']),
       this.#slider('textWidth', 'textWidth'),
       this.#slider('sidebarWidth', 'menuWidth'),
       this.#share(),
@@ -258,6 +258,8 @@ export class LookPanel {
       input.type = 'radio'
       input.name = `markblink-${name}`
       input.addEventListener('change', () => this.#change({ [name]: value }))
+      // The style sheet gives it the colors of the theme.
+      if (name === 'theme') label.dataset.theme = value
       label.append(input, text(`${name}_${value}`))
       group.append(label)
       return input

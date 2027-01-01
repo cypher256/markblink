@@ -188,8 +188,17 @@
   "theme_light": {
     "message": "ライト"
   },
+  "theme_sepia": {
+    "message": "セピア"
+  },
   "theme_dark": {
     "message": "ダーク"
+  },
+  "theme_dim": {
+    "message": "やわらかいダーク"
+  },
+  "theme_warm": {
+    "message": "暖色のダーク"
   },
   "font": {
     "message": "字体"

@@ -185,8 +185,17 @@
   "theme_light": {
     "message": "淺色"
   },
+  "theme_sepia": {
+    "message": "米黃"
+  },
   "theme_dark": {
     "message": "深色"
+  },
+  "theme_dim": {
+    "message": "柔和深色"
+  },
+  "theme_warm": {
+    "message": "暖調深色"
   },
   "font": {
     "message": "字型"

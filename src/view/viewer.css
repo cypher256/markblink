@@ -1,51 +1,20 @@
+@import '../colors.css' layer(markblink);
 @import '../recent/list.css' layer(markblink);
 
 /* Everything is in a layer, and almost nothing is !important, so that a reader's own CSS
    wins. The exception overrides a size that Mermaid writes into its drawings. */
 @layer markblink {
   :root {
-    color-scheme: light dark;
     color: var(--text);
     font:
       1rem / 1.75 system-ui,
       sans-serif;
-
-    --background: light-dark(#ffffff, #14171c);
-    --surface: light-dark(#f4f5f7, #1f242b);
-    --text: light-dark(#1f2329, #dfe3e8);
-    --muted: light-dark(#5b6470, #a0a9b5);
-    --border: light-dark(#d9dde3, #363d47);
-    --link: light-dark(#0b61c4, #79b4ff);
-    --mark: light-dark(#fff2a8, #5c4d00);
-    --here: light-dark(#ffb84d, #a86400);
-    --change: light-dark(#e7effa, #26374f);
-
-    --note: light-dark(#0b61c4, #79b4ff);
-    --tip: light-dark(#1a7336, #63c97b);
-    --important: light-dark(#7a45cf, #bd9bff);
-    --warning: light-dark(#8a5a00, #e0ab3c);
-    --caution: light-dark(#c02632, #ff8a85);
-
-    --code-comment: light-dark(#5b6470, #a0a9b5);
-    --code-keyword: light-dark(#a3206b, #ff9ac8);
-    --code-string: light-dark(#0f6b3a, #8bd6a0);
-    --code-number: light-dark(#8a4b00, #f0b26b);
-    --code-title: light-dark(#6a3cc0, #c9adff);
-    --code-type: light-dark(#0b5d80, #7fd0ee);
 
     --content-width: 1012px;
     /* Beside the text, when the window has no more room. */
     --side: clamp(2rem, 5vw, 4rem);
     --sidebar-width: 320px;
     --header: 3.3rem;
-  }
-
-  :root[data-theme='light'] {
-    color-scheme: light;
-  }
-
-  :root[data-theme='dark'] {
-    color-scheme: dark;
   }
 
   :root[data-font='serif'] .markblink {
@@ -568,11 +537,13 @@
 
   @media screen {
     ::highlight(markblink-found) {
+      color: var(--text);
       background: var(--mark);
     }
 
     ::highlight(markblink-here) {
-      background: var(--here);
+      color: #1f2329;
+      background: #ffb84d;
     }
   }
 
@@ -630,18 +601,20 @@
     display: none;
   }
 
-  :root[data-theme='dark'] {
-    & .diagram-light {
-      display: none;
-    }
+  @media screen {
+    :root:is([data-theme='dark'], [data-theme='dim'], [data-theme='warm']) {
+      & .diagram-light {
+        display: none;
+      }
 
-    & .diagram-dark {
-      display: block;
+      & .diagram-dark {
+        display: block;
+      }
     }
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) {
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme='light'], [data-theme='sepia']) {
       & .diagram-light {
         display: none;
       }
@@ -1302,6 +1275,26 @@
       }
     }
 
+    /* The light themes are on the left, and the dark ones on the right. */
+    & .look-choice:has([data-theme]) {
+      display: grid;
+      grid-template: repeat(3, auto) / 1fr 1fr;
+      grid-auto-flow: column;
+      gap: 0.3rem;
+
+      & label {
+        padding: 0.2rem 0.4rem;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        background: var(--background);
+        color: var(--text);
+      }
+
+      & input {
+        margin: 0;
+      }
+    }
+
     & input {
       accent-color: var(--link);
     }
@@ -1512,8 +1505,6 @@
   /* Both versions of a document. Each row has a cell for the old one and a cell for the new one. */
   .compare {
     container-type: inline-size;
-    --gone: light-dark(#fff0f0, #361c20);
-    --added: light-dark(#eafaee, #16301f);
 
     & .markblink {
       padding-block-start: 1rem;
@@ -1840,14 +1831,6 @@
     }
 
     .ui:not(.compare-head, .compare-fold) {
-      display: none;
-    }
-
-    .diagram-light {
-      display: block;
-    }
-
-    .diagram-dark {
       display: none;
     }
   }

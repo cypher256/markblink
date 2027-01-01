@@ -1,4 +1,4 @@
-export type Theme = 'auto' | 'light' | 'dark'
+export type Theme = 'auto' | 'light' | 'sepia' | 'dark' | 'dim' | 'warm'
 export type Font = 'sans' | 'serif' | 'mono'
 /** In the text itself, or with the old version above the new one, or beside it. */
 export type ChangesAs = 'text' | 'inline' | 'side'

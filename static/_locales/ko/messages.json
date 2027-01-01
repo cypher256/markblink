@@ -185,8 +185,17 @@
   "theme_light": {
     "message": "밝게"
   },
+  "theme_sepia": {
+    "message": "세피아"
+  },
   "theme_dark": {
     "message": "어둡게"
+  },
+  "theme_dim": {
+    "message": "어둡게(부드럽게)"
+  },
+  "theme_warm": {
+    "message": "어둡게(따뜻하게)"
   },
   "font": {
     "message": "글꼴"

@@ -50,8 +50,7 @@ async function projects(file: (name: string, content: string) => Promise<string>
   return root
 }
 
-const pickTheme = (page: Page) =>
-  page.locator('.look-panel input[name=markblink-theme]').last().check()
+const pickTheme = (page: Page) => page.locator(".look-choice [data-theme='dark'] input").check()
 const themeOf = (page: Page, theme: string) =>
   expect(page.locator('html')).toHaveAttribute('data-theme', theme)
 const openLook = async (page: Page) => {

@@ -188,8 +188,17 @@
   "theme_light": {
     "message": "Light"
   },
+  "theme_sepia": {
+    "message": "Sepia"
+  },
   "theme_dark": {
     "message": "Dark"
+  },
+  "theme_dim": {
+    "message": "Dim"
+  },
+  "theme_warm": {
+    "message": "Warm dark"
   },
   "font": {
     "message": "Font"

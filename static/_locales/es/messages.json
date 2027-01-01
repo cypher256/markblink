@@ -185,8 +185,17 @@
   "theme_light": {
     "message": "Claro"
   },
+  "theme_sepia": {
+    "message": "Sepia"
+  },
   "theme_dark": {
     "message": "Oscuro"
+  },
+  "theme_dim": {
+    "message": "Oscuro tenue"
+  },
+  "theme_warm": {
+    "message": "Oscuro cálido"
   },
   "font": {
     "message": "Fuente"
