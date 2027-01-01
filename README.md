@@ -81,6 +81,18 @@ Leave a document open while an AI or an editor works on it. When the file on you
 
 ![Search results for a project on the left, and changes in the open document on the right, with a note that shows the old text](store/images/en-5.png)
 
+## Read along while an AI writes
+
+While an AI writes a plan or a design in Markdown, keep the document open in Markblink. Each passage it rewrites is marked in the margin, so you can read what has changed instead of reading it all again.
+
+Claude Code, ChatGPT (Codex), Antigravity, GitHub Copilot and Grok Build read the `AGENTS.md` in your project. Add this line to it, and an AI that can run commands on your computer opens each document in Chrome after writing it. If you use `CLAUDE.md` with Claude Code, add it there instead.
+
+```text
+When you finish writing a Markdown file for me to read, open it in Chrome.
+```
+
+Leave it open, and what changes after that is marked. Markblink itself contains no AI, and never sends your documents to an AI service.
+
 ## Safe
 
 - **Nothing you open is sent anywhere.** There is no server, no account and no tracking. Markblink’s [content security policy](static/manifest.json) makes Chrome itself block its background script from connecting to the web.
@@ -120,7 +132,7 @@ To open a file in your editor instead, right-click the file and choose your edit
 
 ## Questions
 
-**How do I open an .md file in Chrome?** Add Markblink, allow it to read your files, and drag the file into a Chrome window, or open a folder in Chrome and choose the file. You can also [open files with a double-click](#open-files-with-a-double-click).
+**How do I open an .md file in Chrome?** Install Markblink, allow it to read your files, and drag the file into a Chrome window, or open a folder in Chrome and choose the file. You can also [open files with a double-click](#open-files-with-a-double-click).
 
 **Why do I have to turn on “Allow access to file URLs”?** In Chrome, only you can decide whether an extension may read files on your computer. Markblink takes you to the switch when you install it. While the switch is off, Markdown files on your computer open as plain text and the toolbar button shows a “!”. Click the button to get back to the switch.
 

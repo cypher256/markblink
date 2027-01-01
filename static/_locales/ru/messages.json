@@ -1,0 +1,397 @@
+{
+  "description": {
+    "message": "Быстрый и приватный просмотр Markdown. Видно, что изменилось, даже после правок ИИ. Файлы остаются на вашем устройстве."
+  },
+  "frontMatter": {
+    "message": "Метаданные"
+  },
+  "alert_note": {
+    "message": "Примечание"
+  },
+  "alert_tip": {
+    "message": "Совет"
+  },
+  "alert_important": {
+    "message": "Важно"
+  },
+  "alert_warning": {
+    "message": "Предупреждение"
+  },
+  "alert_caution": {
+    "message": "Осторожно"
+  },
+  "fileAccessHelp": {
+    "message": "Файлы Markdown на этом компьютере открываются как обычный текст, пока на странице расширения не включён параметр «Разрешить открывать локальные файлы по ссылкам»."
+  },
+  "fileAccessMissing": {
+    "message": "Markblink пока не может читать файлы на этом компьютере. Нажмите, чтобы это исправить."
+  },
+  "fileAccessOpen": {
+    "message": "Открыть страницу расширения"
+  },
+  "show": {
+    "message": "Показать эту страницу как Markdown"
+  },
+  "showOnSite": {
+    "message": "Всегда показывать Markdown на этом сайте"
+  },
+  "nothingToShow": {
+    "message": "Здесь нет обычного текста для показа. Откройте файл Markdown или страницу с его исходным текстом."
+  },
+  "welcomeTitle": {
+    "message": "Осталось включить один параметр"
+  },
+  "welcomeHelp": {
+    "message": "Пока он выключен, файлы Markdown на этом компьютере открываются как обычный текст. В целях безопасности включить его можете только вы."
+  },
+  "welcomeStep": {
+    "message": "На открывшейся странице включите «Разрешить открывать локальные файлы по ссылкам»."
+  },
+  "readyTitle": {
+    "message": "Всё готово"
+  },
+  "readyHelp": {
+    "message": "Перетащите файл Markdown на вкладку браузера, чтобы прочитать его."
+  },
+  "headingLink": {
+    "message": "Ссылка на раздел «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "copyCode": {
+    "message": "Копировать"
+  },
+  "zoomDiagram": {
+    "message": "Увеличить схему"
+  },
+  "zoomed": {
+    "message": "Увеличенное изображение"
+  },
+  "zoomIn": {
+    "message": "Увеличить"
+  },
+  "zoomOut": {
+    "message": "Уменьшить"
+  },
+  "close": {
+    "message": "Закрыть"
+  },
+  "diagramError": {
+    "message": "Не удалось нарисовать эту схему."
+  },
+  "readText": {
+    "message": "Показать оформленный документ"
+  },
+  "source": {
+    "message": "Показать исходный текст"
+  },
+  "save": {
+    "message": "Сохранить как HTML"
+  },
+  "parentFolder": {
+    "message": "В родительскую папку"
+  },
+  "otherFiles": {
+    "message": "Другие файлы ($TITLE$)",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "recent": {
+    "message": "Недавние файлы"
+  },
+  "recentEmpty": {
+    "message": "Здесь появятся открытые файлы."
+  },
+  "recentOff": {
+    "message": "Включите, чтобы видеть здесь список открытых файлов. Их названия, адреса и время открытия хранятся только на этом устройстве."
+  },
+  "recentKeep": {
+    "message": "Запоминать открытые файлы"
+  },
+  "recentClear": {
+    "message": "Очистить всё"
+  },
+  "recentRemove": {
+    "message": "Убрать «$TITLE$» из списка",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin": {
+    "message": "Закрепить «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "unpin": {
+    "message": "Открепить «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "look": {
+    "message": "Настройки"
+  },
+  "lookBefore": {
+    "message": "Показать прежний вид"
+  },
+  "lookReset": {
+    "message": "Сбросить настройки"
+  },
+  "lookKeepsCss": {
+    "message": "Ваш CSS при сбросе сохранится."
+  },
+  "help": {
+    "message": "Как пользоваться"
+  },
+  "isDefault": {
+    "message": "По умолчанию"
+  },
+  "defaultIs": {
+    "message": "По умолчанию: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "useDefault": {
+    "message": "Вернуть значение по умолчанию"
+  },
+  "ownCssNone": {
+    "message": "нет"
+  },
+  "theme": {
+    "message": "Тема"
+  },
+  "theme_auto": {
+    "message": "Системная"
+  },
+  "theme_light": {
+    "message": "Светлая"
+  },
+  "theme_dark": {
+    "message": "Тёмная"
+  },
+  "font": {
+    "message": "Шрифт"
+  },
+  "font_sans": {
+    "message": "Без засечек"
+  },
+  "font_serif": {
+    "message": "С засечками"
+  },
+  "font_mono": {
+    "message": "Моноширинный"
+  },
+  "textWidth": {
+    "message": "Ширина текста"
+  },
+  "menuWidth": {
+    "message": "Боковая панель"
+  },
+  "openStore": {
+    "message": "Открыть Markblink в магазине расширений"
+  },
+  "sidebar": {
+    "message": "Боковая панель"
+  },
+  "tab_outline": {
+    "message": "Содержание"
+  },
+  "tab_folder": {
+    "message": "Папка"
+  },
+  "tab_recent": {
+    "message": "Недавние"
+  },
+  "outlineEmpty": {
+    "message": "В этом документе нет заголовков."
+  },
+  "topFolder": {
+    "message": "Сделать эту папку корневой"
+  },
+  "wholeFolder": {
+    "message": "Показать всю папку"
+  },
+  "saveFailed": {
+    "message": "Документ слишком большой, чтобы сохранить его с этой страницы."
+  },
+  "changes": {
+    "message": "Изменений: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesUnseen": {
+    "message": "Изменений: $COUNT$ (не просмотрено: $UNSEEN$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "unseen": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousChange": {
+    "message": "К предыдущему изменению"
+  },
+  "nextChange": {
+    "message": "К следующему изменению"
+  },
+  "markRead": {
+    "message": "Отметить как прочитанное и убрать метки изменений"
+  },
+  "readAll": {
+    "message": "Отметить все документы в дереве как прочитанные и убрать точки"
+  },
+  "readAndChangedAt": {
+    "message": "Прочитано: $READ$ · изменено: $CHANGED$",
+    "placeholders": {
+      "read": {
+        "content": "$1"
+      },
+      "changed": {
+        "content": "$2"
+      }
+    }
+  },
+  "changedAt": {
+    "message": "Изменено: $CHANGED$",
+    "placeholders": {
+      "changed": {
+        "content": "$1"
+      }
+    }
+  },
+  "changeNew": {
+    "message": "Новое"
+  },
+  "changeGone": {
+    "message": "Удалено"
+  },
+  "changeLook": {
+    "message": "Изменились только оформление, ссылки или изображения"
+  },
+  "compareInline": {
+    "message": "Сравнить со старой версией, одна под другой"
+  },
+  "compareSide": {
+    "message": "Сравнить со старой версией, рядом друг с другом"
+  },
+  "compareOld": {
+    "message": "Было"
+  },
+  "compareNow": {
+    "message": "Стало"
+  },
+  "compareSame": {
+    "message": "Показать части без изменений ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "compareCut": {
+    "message": "Документ слишком длинный, поэтому его старый текст не сохранён"
+  },
+  "pictureLost": {
+    "message": "Старое изображение больше недоступно"
+  },
+  "pictureNone": {
+    "message": "Раньше изображения не было"
+  },
+  "ownCss": {
+    "message": "Свой CSS"
+  },
+  "lookThisTree": {
+    "message": "Это дерево"
+  },
+  "lookThisSite": {
+    "message": "Этот сайт"
+  },
+  "lookAllFiles": {
+    "message": "Все проекты"
+  },
+  "layoutHelp": {
+    "message": "Использовать эту тему и ширину текста во всех проектах, а боковую панель оставить открытой или закрытой, как сейчас. Это заменит настройки каждого проекта."
+  },
+  "layoutAll": {
+    "message": "Применить ко всем проектам"
+  },
+  "sidebarWidth": {
+    "message": "Перетащите, чтобы изменить ширину"
+  },
+  "backlinks": {
+    "message": "Ссылки на этот документ"
+  },
+  "treeFilter": {
+    "message": "Поиск по имени и тексту"
+  },
+  "matchCase": {
+    "message": "Учитывать регистр"
+  },
+  "treeFilterPast": {
+    "message": "↑ ↓ — история поиска"
+  },
+  "treeFilterHelp": {
+    "message": "Поиск по именам и тексту файлов Markdown"
+  },
+  "treeEmpty": {
+    "message": "Нет файлов Markdown"
+  },
+  "treeUnreadable": {
+    "message": "Папка пуста, или у вас нет разрешения на её чтение."
+  },
+  "treeSearching": {
+    "message": "Поиск…"
+  },
+  "treeNothing": {
+    "message": "Ничего не найдено"
+  },
+  "treeLimit": {
+    "message": "Папка очень большая, поэтому поиск выполнен только в её части."
+  },
+  "treeMany": {
+    "message": "Показано документов: $SHOWN$ из $COUNT$.",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "treeMore": {
+    "message": "Ещё строк: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "crumbs": {
+    "message": "Расположение файла"
+  },
+  "fileRefused": {
+    "message": "Этот файл нельзя показать здесь. Он не текстовый или слишком большой."
+  }
+}

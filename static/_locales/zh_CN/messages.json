@@ -1,0 +1,397 @@
+{
+  "description": {
+    "message": "快速、安全的 Markdown 查看器。即使 AI 改过文档，改动之处也一目了然。支持图表、数学公式和文件夹搜索。文件不会离开您的设备。"
+  },
+  "frontMatter": {
+    "message": "文档信息"
+  },
+  "alert_note": {
+    "message": "说明"
+  },
+  "alert_tip": {
+    "message": "提示"
+  },
+  "alert_important": {
+    "message": "重要"
+  },
+  "alert_warning": {
+    "message": "警告"
+  },
+  "alert_caution": {
+    "message": "注意"
+  },
+  "fileAccessHelp": {
+    "message": "在扩展程序的详情页面开启“允许访问文件网址”之前，这台电脑上的 Markdown 文件只会以纯文本打开。"
+  },
+  "fileAccessMissing": {
+    "message": "Markblink 还不能读取这台电脑上的文件。点击即可设置。"
+  },
+  "fileAccessOpen": {
+    "message": "打开扩展程序的详情页面"
+  },
+  "show": {
+    "message": "将此页面显示为 Markdown"
+  },
+  "showOnSite": {
+    "message": "在此网站上始终显示为 Markdown"
+  },
+  "nothingToShow": {
+    "message": "这里没有可显示的纯文本。请打开 Markdown 文件，或显示其原始文本的页面。"
+  },
+  "welcomeTitle": {
+    "message": "只差一个开关"
+  },
+  "welcomeHelp": {
+    "message": "开启之前，这台电脑上的 Markdown 文件只会以纯文本打开。为了安全，只能由您本人开启。"
+  },
+  "welcomeStep": {
+    "message": "在打开的页面上，开启“允许访问文件网址”。"
+  },
+  "readyTitle": {
+    "message": "准备就绪"
+  },
+  "readyHelp": {
+    "message": "将 Markdown 文件拖到浏览器标签页中即可阅读。"
+  },
+  "headingLink": {
+    "message": "指向“$TITLE$”的链接",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "copyCode": {
+    "message": "复制"
+  },
+  "zoomDiagram": {
+    "message": "放大图表"
+  },
+  "zoomed": {
+    "message": "放大的图片"
+  },
+  "zoomIn": {
+    "message": "放大"
+  },
+  "zoomOut": {
+    "message": "缩小"
+  },
+  "close": {
+    "message": "关闭"
+  },
+  "diagramError": {
+    "message": "无法绘制此图表。"
+  },
+  "readText": {
+    "message": "显示正文"
+  },
+  "source": {
+    "message": "显示 Markdown 源文本"
+  },
+  "save": {
+    "message": "另存为 HTML"
+  },
+  "parentFolder": {
+    "message": "上一级文件夹"
+  },
+  "otherFiles": {
+    "message": "其他文件（$TITLE$）",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "recent": {
+    "message": "最近打开的文件"
+  },
+  "recentEmpty": {
+    "message": "您打开的文件会显示在这里。"
+  },
+  "recentOff": {
+    "message": "开启后，您打开的文件会列在这里。标题、地址和打开时间只保存在此设备上。"
+  },
+  "recentKeep": {
+    "message": "记录打开的文件"
+  },
+  "recentClear": {
+    "message": "全部清除"
+  },
+  "recentRemove": {
+    "message": "从列表中移除“$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin": {
+    "message": "固定“$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "unpin": {
+    "message": "取消固定“$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "look": {
+    "message": "设置"
+  },
+  "lookBefore": {
+    "message": "查看之前的外观"
+  },
+  "lookReset": {
+    "message": "恢复默认设置"
+  },
+  "lookKeepsCss": {
+    "message": "恢复默认设置时会保留您自己的 CSS。"
+  },
+  "help": {
+    "message": "使用方法"
+  },
+  "isDefault": {
+    "message": "默认"
+  },
+  "defaultIs": {
+    "message": "默认：$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "useDefault": {
+    "message": "使用默认值"
+  },
+  "ownCssNone": {
+    "message": "无"
+  },
+  "theme": {
+    "message": "主题"
+  },
+  "theme_auto": {
+    "message": "跟随系统"
+  },
+  "theme_light": {
+    "message": "浅色"
+  },
+  "theme_dark": {
+    "message": "深色"
+  },
+  "font": {
+    "message": "字体"
+  },
+  "font_sans": {
+    "message": "无衬线"
+  },
+  "font_serif": {
+    "message": "衬线"
+  },
+  "font_mono": {
+    "message": "等宽"
+  },
+  "textWidth": {
+    "message": "正文宽度"
+  },
+  "menuWidth": {
+    "message": "侧边栏宽度"
+  },
+  "openStore": {
+    "message": "在扩展程序商店中查看 Markblink"
+  },
+  "sidebar": {
+    "message": "侧边栏"
+  },
+  "tab_outline": {
+    "message": "目录"
+  },
+  "tab_folder": {
+    "message": "文件夹"
+  },
+  "tab_recent": {
+    "message": "最近"
+  },
+  "outlineEmpty": {
+    "message": "此文档没有标题。"
+  },
+  "topFolder": {
+    "message": "将此文件夹设为顶层"
+  },
+  "wholeFolder": {
+    "message": "显示整个文件夹"
+  },
+  "saveFailed": {
+    "message": "文档太大，无法从此页面保存。"
+  },
+  "changes": {
+    "message": "$COUNT$ 处更改",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesUnseen": {
+    "message": "$COUNT$ 处更改（$UNSEEN$ 处未看）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "unseen": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousChange": {
+    "message": "转到上一处更改"
+  },
+  "nextChange": {
+    "message": "转到下一处更改"
+  },
+  "markRead": {
+    "message": "标记为已读并清除更改标记"
+  },
+  "readAll": {
+    "message": "将目录树中的所有文档标记为已读并清除圆点"
+  },
+  "readAndChangedAt": {
+    "message": "已读 $READ$ · 更改于 $CHANGED$",
+    "placeholders": {
+      "read": {
+        "content": "$1"
+      },
+      "changed": {
+        "content": "$2"
+      }
+    }
+  },
+  "changedAt": {
+    "message": "更改于 $CHANGED$",
+    "placeholders": {
+      "changed": {
+        "content": "$1"
+      }
+    }
+  },
+  "changeNew": {
+    "message": "新增"
+  },
+  "changeGone": {
+    "message": "已删除"
+  },
+  "changeLook": {
+    "message": "只有格式、链接或图片发生了变化"
+  },
+  "compareInline": {
+    "message": "与旧版本上下对比"
+  },
+  "compareSide": {
+    "message": "与旧版本左右对比"
+  },
+  "compareOld": {
+    "message": "更改前"
+  },
+  "compareNow": {
+    "message": "更改后"
+  },
+  "compareSame": {
+    "message": "显示 $COUNT$ 处未更改的内容",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "compareCut": {
+    "message": "文档太长，未保留旧内容"
+  },
+  "pictureLost": {
+    "message": "旧图片已不可用"
+  },
+  "pictureNone": {
+    "message": "之前没有图片"
+  },
+  "ownCss": {
+    "message": "自定义 CSS"
+  },
+  "lookThisTree": {
+    "message": "此目录树"
+  },
+  "lookThisSite": {
+    "message": "此网站"
+  },
+  "lookAllFiles": {
+    "message": "所有项目"
+  },
+  "layoutHelp": {
+    "message": "在所有项目中使用当前的主题和正文宽度，侧边栏也保持现在的展开或收起状态。这会替换各项目原有的设置。"
+  },
+  "layoutAll": {
+    "message": "应用到所有项目"
+  },
+  "sidebarWidth": {
+    "message": "拖动以调整宽度"
+  },
+  "backlinks": {
+    "message": "指向此文档的链接"
+  },
+  "treeFilter": {
+    "message": "搜索 Markdown 文件名和正文"
+  },
+  "matchCase": {
+    "message": "区分大小写"
+  },
+  "treeFilterPast": {
+    "message": "按 ↑ ↓ 查看搜索历史"
+  },
+  "treeFilterHelp": {
+    "message": "搜索 Markdown 文件的名称和正文"
+  },
+  "treeEmpty": {
+    "message": "没有 Markdown 文件"
+  },
+  "treeUnreadable": {
+    "message": "此文件夹为空，或者您没有读取权限。"
+  },
+  "treeSearching": {
+    "message": "正在搜索…"
+  },
+  "treeNothing": {
+    "message": "未找到结果"
+  },
+  "treeLimit": {
+    "message": "此文件夹非常大，只搜索了其中一部分。"
+  },
+  "treeMany": {
+    "message": "共 $COUNT$ 个文档，显示 $SHOWN$ 个。",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "treeMore": {
+    "message": "还有 $COUNT$ 行",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "crumbs": {
+    "message": "文件位置"
+  },
+  "fileRefused": {
+    "message": "无法在此显示该文件。它不是文本文件，或者太大。"
+  }
+}

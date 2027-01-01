@@ -81,6 +81,18 @@ AI やエディターがファイルを書き換えている間も、開いた�
 
 ![左にプロジェクトの検索結果、右に、変わった所に線が付き、前の文が枠に出ている文書を表示した画面](store/images/ja-5.png)
 
+## AI に書かせながら読む
+
+AI に設計書や計画を Markdown で書かせている間、その文書を Markblink で開いておくと、書き換えられた所の左に、変わったことを示す線が付きます。全文を読み直さなくても、変わった所だけを読めます。
+
+Claude Code、ChatGPT（Codex）、Antigravity、GitHub Copilot、Grok Build は、プロジェクトの `AGENTS.md` を読みます。そこに次の1行を書いておくと、パソコンでコマンドを実行できる AI なら、書き終えた文書を Chrome で開きます。Claude Code で `CLAUDE.md` を使っているなら、そちらに書きます。
+
+```text
+私が読む Markdown ファイルを書き終えたら、Chrome で開いてください。
+```
+
+開いたままにしておくと、そのあと書き換えられた所に線が付きます。Markblink 自体は AI を使わず、文書を AI に送ることもありません。
+
 ## 安全
 
 - **文書や利用状況を外部に送信しません。** サーバーもアカウントも使いません。Markblink のバックグラウンド処理は、Web に接続できません。[拡張機能の設定](static/manifest.json)に基づいて、Chrome が接続を遮断します。
@@ -147,7 +159,7 @@ npm run build
 
 ご要望や不具合は [Issues](https://github.com/cypher256/markblink/issues) へ、日本語でもお寄せください。
 
-Markblink がお役に立ったら、[Chrome ウェブストアに感想を書いて](https://chromewebstore.google.com/detail/gedabfjogljejpplkeimpjnlmmdphkil/reviews?hl=ja)いただけるとうれしいです。感想が増えると、ほかの人が Markblink を見つけやすくなります。
+Markblink がお役に立ったら、[Chrome ウェブストアに感想を書いて](https://chromewebstore.google.com/detail/gedabfjogljejpplkeimpjnlmmdphkil/reviews?hl=ja)いただけるとうれしいです。ストアの感想が増えると、ほかの人が Markblink を見つけやすくなります。
 
 ## 作者
 

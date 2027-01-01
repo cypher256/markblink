@@ -1,0 +1,397 @@
+{
+  "description": {
+    "message": "快速又安全的 Markdown 檢視器。即使 AI 改過文件，變更之處也一目了然。支援圖表、數學公式和資料夾搜尋。檔案不會離開你的裝置。"
+  },
+  "frontMatter": {
+    "message": "文件資訊"
+  },
+  "alert_note": {
+    "message": "說明"
+  },
+  "alert_tip": {
+    "message": "提示"
+  },
+  "alert_important": {
+    "message": "重要"
+  },
+  "alert_warning": {
+    "message": "警告"
+  },
+  "alert_caution": {
+    "message": "注意"
+  },
+  "fileAccessHelp": {
+    "message": "在擴充功能的詳細資料頁面開啟「允許存取檔案網址」之前，這部電腦上的 Markdown 檔案只會以純文字開啟。"
+  },
+  "fileAccessMissing": {
+    "message": "Markblink 還無法讀取這部電腦上的檔案。點一下即可設定。"
+  },
+  "fileAccessOpen": {
+    "message": "開啟擴充功能的詳細資料頁面"
+  },
+  "show": {
+    "message": "將這個網頁顯示為 Markdown"
+  },
+  "showOnSite": {
+    "message": "在這個網站一律顯示為 Markdown"
+  },
+  "nothingToShow": {
+    "message": "這裡沒有可顯示的純文字。請開啟 Markdown 檔案，或顯示其原始文字的網頁。"
+  },
+  "welcomeTitle": {
+    "message": "只差一個開關"
+  },
+  "welcomeHelp": {
+    "message": "開啟之前，這部電腦上的 Markdown 檔案只會以純文字開啟。為了安全，必須由你本人開啟。"
+  },
+  "welcomeStep": {
+    "message": "在開啟的頁面上，開啟「允許存取檔案網址」。"
+  },
+  "readyTitle": {
+    "message": "準備完成"
+  },
+  "readyHelp": {
+    "message": "將 Markdown 檔案拖曳到瀏覽器分頁即可閱讀。"
+  },
+  "headingLink": {
+    "message": "「$TITLE$」的連結",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "copyCode": {
+    "message": "複製"
+  },
+  "zoomDiagram": {
+    "message": "放大圖表"
+  },
+  "zoomed": {
+    "message": "放大的圖片"
+  },
+  "zoomIn": {
+    "message": "放大"
+  },
+  "zoomOut": {
+    "message": "縮小"
+  },
+  "close": {
+    "message": "關閉"
+  },
+  "diagramError": {
+    "message": "無法繪製這張圖表。"
+  },
+  "readText": {
+    "message": "顯示內文"
+  },
+  "source": {
+    "message": "顯示 Markdown 原始文字"
+  },
+  "save": {
+    "message": "另存為 HTML"
+  },
+  "parentFolder": {
+    "message": "上層資料夾"
+  },
+  "otherFiles": {
+    "message": "其他檔案（$TITLE$）",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "recent": {
+    "message": "最近開啟的檔案"
+  },
+  "recentEmpty": {
+    "message": "你開啟的檔案會顯示在這裡。"
+  },
+  "recentOff": {
+    "message": "開啟後，你開過的檔案會列在這裡。標題、網址和開啟時間只會儲存在這部裝置上。"
+  },
+  "recentKeep": {
+    "message": "記住開啟的檔案"
+  },
+  "recentClear": {
+    "message": "全部清除"
+  },
+  "recentRemove": {
+    "message": "從清單中移除「$TITLE$」",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin": {
+    "message": "將「$TITLE$」置頂",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "unpin": {
+    "message": "取消「$TITLE$」的置頂",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "look": {
+    "message": "設定"
+  },
+  "lookBefore": {
+    "message": "查看先前的外觀"
+  },
+  "lookReset": {
+    "message": "還原預設值"
+  },
+  "lookKeepsCss": {
+    "message": "還原預設值時會保留你自己的 CSS。"
+  },
+  "help": {
+    "message": "使用方法"
+  },
+  "isDefault": {
+    "message": "預設"
+  },
+  "defaultIs": {
+    "message": "預設：$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "useDefault": {
+    "message": "使用預設值"
+  },
+  "ownCssNone": {
+    "message": "無"
+  },
+  "theme": {
+    "message": "主題"
+  },
+  "theme_auto": {
+    "message": "依系統設定"
+  },
+  "theme_light": {
+    "message": "淺色"
+  },
+  "theme_dark": {
+    "message": "深色"
+  },
+  "font": {
+    "message": "字型"
+  },
+  "font_sans": {
+    "message": "無襯線"
+  },
+  "font_serif": {
+    "message": "襯線"
+  },
+  "font_mono": {
+    "message": "等寬"
+  },
+  "textWidth": {
+    "message": "內文寬度"
+  },
+  "menuWidth": {
+    "message": "側欄寬度"
+  },
+  "openStore": {
+    "message": "在擴充功能商店中查看 Markblink"
+  },
+  "sidebar": {
+    "message": "側欄"
+  },
+  "tab_outline": {
+    "message": "目錄"
+  },
+  "tab_folder": {
+    "message": "資料夾"
+  },
+  "tab_recent": {
+    "message": "最近"
+  },
+  "outlineEmpty": {
+    "message": "這份文件沒有標題。"
+  },
+  "topFolder": {
+    "message": "將這個資料夾設為最上層"
+  },
+  "wholeFolder": {
+    "message": "顯示整個資料夾"
+  },
+  "saveFailed": {
+    "message": "文件太大，無法從這個頁面儲存。"
+  },
+  "changes": {
+    "message": "$COUNT$ 處變更",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesUnseen": {
+    "message": "$COUNT$ 處變更（$UNSEEN$ 處未看）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "unseen": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousChange": {
+    "message": "前往上一處變更"
+  },
+  "nextChange": {
+    "message": "前往下一處變更"
+  },
+  "markRead": {
+    "message": "標示為已讀並清除變更標記"
+  },
+  "readAll": {
+    "message": "將樹狀目錄中的所有文件標示為已讀並清除圓點"
+  },
+  "readAndChangedAt": {
+    "message": "已讀 $READ$ · 變更於 $CHANGED$",
+    "placeholders": {
+      "read": {
+        "content": "$1"
+      },
+      "changed": {
+        "content": "$2"
+      }
+    }
+  },
+  "changedAt": {
+    "message": "變更於 $CHANGED$",
+    "placeholders": {
+      "changed": {
+        "content": "$1"
+      }
+    }
+  },
+  "changeNew": {
+    "message": "新增"
+  },
+  "changeGone": {
+    "message": "已移除"
+  },
+  "changeLook": {
+    "message": "只有格式、連結或圖片有變更"
+  },
+  "compareInline": {
+    "message": "與舊版本上下比較"
+  },
+  "compareSide": {
+    "message": "與舊版本左右比較"
+  },
+  "compareOld": {
+    "message": "變更前"
+  },
+  "compareNow": {
+    "message": "變更後"
+  },
+  "compareSame": {
+    "message": "顯示 $COUNT$ 處未變更的內容",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "compareCut": {
+    "message": "文件太長，未保留舊內容"
+  },
+  "pictureLost": {
+    "message": "舊圖片已無法使用"
+  },
+  "pictureNone": {
+    "message": "之前沒有圖片"
+  },
+  "ownCss": {
+    "message": "自訂 CSS"
+  },
+  "lookThisTree": {
+    "message": "這個樹狀目錄"
+  },
+  "lookThisSite": {
+    "message": "這個網站"
+  },
+  "lookAllFiles": {
+    "message": "所有專案"
+  },
+  "layoutHelp": {
+    "message": "在所有專案中使用目前的主題和內文寬度，側欄也維持現在的開啟或關閉狀態。這會取代各專案原有的設定。"
+  },
+  "layoutAll": {
+    "message": "套用到所有專案"
+  },
+  "sidebarWidth": {
+    "message": "拖曳即可調整寬度"
+  },
+  "backlinks": {
+    "message": "連到這份文件的連結"
+  },
+  "treeFilter": {
+    "message": "搜尋 Markdown 檔名和內文"
+  },
+  "matchCase": {
+    "message": "大小寫須相符"
+  },
+  "treeFilterPast": {
+    "message": "按 ↑ ↓ 查看搜尋記錄"
+  },
+  "treeFilterHelp": {
+    "message": "搜尋 Markdown 檔案的名稱和內文"
+  },
+  "treeEmpty": {
+    "message": "沒有 Markdown 檔案"
+  },
+  "treeUnreadable": {
+    "message": "這個資料夾是空的，或你沒有讀取權限。"
+  },
+  "treeSearching": {
+    "message": "搜尋中…"
+  },
+  "treeNothing": {
+    "message": "找不到結果"
+  },
+  "treeLimit": {
+    "message": "這個資料夾非常大，只搜尋了其中一部分。"
+  },
+  "treeMany": {
+    "message": "共 $COUNT$ 份文件，顯示 $SHOWN$ 份。",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "treeMore": {
+    "message": "還有 $COUNT$ 行",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "crumbs": {
+    "message": "檔案位置"
+  },
+  "fileRefused": {
+    "message": "無法在這裡顯示這個檔案。它不是文字檔，或檔案太大。"
+  }
+}

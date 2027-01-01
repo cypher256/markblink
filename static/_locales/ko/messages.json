@@ -1,0 +1,397 @@
+{
+  "description": {
+    "message": "빠르고 안전한 Markdown 뷰어. AI가 고친 뒤에도 바뀐 곳을 한눈에 볼 수 있습니다. 다이어그램, 수식, 폴더 검색 지원. 파일은 외부로 전송되지 않습니다."
+  },
+  "frontMatter": {
+    "message": "문서 정보"
+  },
+  "alert_note": {
+    "message": "참고"
+  },
+  "alert_tip": {
+    "message": "팁"
+  },
+  "alert_important": {
+    "message": "중요"
+  },
+  "alert_warning": {
+    "message": "경고"
+  },
+  "alert_caution": {
+    "message": "주의"
+  },
+  "fileAccessHelp": {
+    "message": "확장 프로그램 페이지에서 ‘파일 URL에 대한 액세스 허용’을 켜기 전까지는 이 컴퓨터의 Markdown 파일이 일반 텍스트로 열립니다."
+  },
+  "fileAccessMissing": {
+    "message": "Markblink가 아직 이 컴퓨터의 파일을 읽을 수 없습니다. 클릭하여 설정하세요."
+  },
+  "fileAccessOpen": {
+    "message": "확장 프로그램 페이지 열기"
+  },
+  "show": {
+    "message": "이 페이지를 Markdown으로 표시"
+  },
+  "showOnSite": {
+    "message": "이 사이트에서는 항상 Markdown으로 표시"
+  },
+  "nothingToShow": {
+    "message": "여기에는 표시할 일반 텍스트가 없습니다. Markdown 파일이나 원본 텍스트가 보이는 페이지를 여세요."
+  },
+  "welcomeTitle": {
+    "message": "설정 하나만 켜면 됩니다"
+  },
+  "welcomeHelp": {
+    "message": "이 설정을 켜기 전까지는 이 컴퓨터의 Markdown 파일이 일반 텍스트로 열립니다. 안전을 위해 직접 켜야 합니다."
+  },
+  "welcomeStep": {
+    "message": "열리는 페이지에서 ‘파일 URL에 대한 액세스 허용’을 켜세요."
+  },
+  "readyTitle": {
+    "message": "준비되었습니다"
+  },
+  "readyHelp": {
+    "message": "Markdown 파일을 브라우저 탭으로 끌어다 놓으면 읽을 수 있습니다."
+  },
+  "headingLink": {
+    "message": "‘$TITLE$’ 링크",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "copyCode": {
+    "message": "복사"
+  },
+  "zoomDiagram": {
+    "message": "다이어그램 확대"
+  },
+  "zoomed": {
+    "message": "확대한 이미지"
+  },
+  "zoomIn": {
+    "message": "확대"
+  },
+  "zoomOut": {
+    "message": "축소"
+  },
+  "close": {
+    "message": "닫기"
+  },
+  "diagramError": {
+    "message": "이 다이어그램을 그릴 수 없습니다."
+  },
+  "readText": {
+    "message": "본문 보기"
+  },
+  "source": {
+    "message": "원본 Markdown 보기"
+  },
+  "save": {
+    "message": "HTML로 저장"
+  },
+  "parentFolder": {
+    "message": "상위 폴더로"
+  },
+  "otherFiles": {
+    "message": "다른 파일($TITLE$)",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "recent": {
+    "message": "최근 파일"
+  },
+  "recentEmpty": {
+    "message": "연 파일이 여기에 표시됩니다."
+  },
+  "recentOff": {
+    "message": "켜면 연 파일이 여기에 표시됩니다. 제목, 위치, 연 시각은 이 기기에만 저장됩니다."
+  },
+  "recentKeep": {
+    "message": "연 파일 기억하기"
+  },
+  "recentClear": {
+    "message": "모두 지우기"
+  },
+  "recentRemove": {
+    "message": "목록에서 ‘$TITLE$’ 삭제",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin": {
+    "message": "‘$TITLE$’ 고정",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "unpin": {
+    "message": "‘$TITLE$’ 고정 해제",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "look": {
+    "message": "설정"
+  },
+  "lookBefore": {
+    "message": "이전 모양 보기"
+  },
+  "lookReset": {
+    "message": "기본값으로 재설정"
+  },
+  "lookKeepsCss": {
+    "message": "재설정해도 사용자 CSS는 유지됩니다."
+  },
+  "help": {
+    "message": "사용 방법"
+  },
+  "isDefault": {
+    "message": "기본값"
+  },
+  "defaultIs": {
+    "message": "기본값: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "useDefault": {
+    "message": "기본값 사용"
+  },
+  "ownCssNone": {
+    "message": "없음"
+  },
+  "theme": {
+    "message": "테마"
+  },
+  "theme_auto": {
+    "message": "시스템 설정"
+  },
+  "theme_light": {
+    "message": "밝게"
+  },
+  "theme_dark": {
+    "message": "어둡게"
+  },
+  "font": {
+    "message": "글꼴"
+  },
+  "font_sans": {
+    "message": "고딕"
+  },
+  "font_serif": {
+    "message": "명조"
+  },
+  "font_mono": {
+    "message": "고정폭"
+  },
+  "textWidth": {
+    "message": "본문 너비"
+  },
+  "menuWidth": {
+    "message": "사이드바 너비"
+  },
+  "openStore": {
+    "message": "확장 프로그램 스토어에서 Markblink 보기"
+  },
+  "sidebar": {
+    "message": "사이드바"
+  },
+  "tab_outline": {
+    "message": "목차"
+  },
+  "tab_folder": {
+    "message": "폴더"
+  },
+  "tab_recent": {
+    "message": "최근"
+  },
+  "outlineEmpty": {
+    "message": "이 문서에는 제목이 없습니다."
+  },
+  "topFolder": {
+    "message": "이 폴더를 최상위 폴더로 설정"
+  },
+  "wholeFolder": {
+    "message": "전체 폴더 보기"
+  },
+  "saveFailed": {
+    "message": "문서가 너무 커서 이 페이지에서 저장할 수 없습니다."
+  },
+  "changes": {
+    "message": "변경 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesUnseen": {
+    "message": "변경 $COUNT$개(안 본 변경 $UNSEEN$개)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "unseen": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousChange": {
+    "message": "이전 변경으로 이동"
+  },
+  "nextChange": {
+    "message": "다음 변경으로 이동"
+  },
+  "markRead": {
+    "message": "읽음으로 표시하고 변경 표시 지우기"
+  },
+  "readAll": {
+    "message": "트리의 모든 문서를 읽음으로 표시하고 점 지우기"
+  },
+  "readAndChangedAt": {
+    "message": "읽음 $READ$ · 변경 $CHANGED$",
+    "placeholders": {
+      "read": {
+        "content": "$1"
+      },
+      "changed": {
+        "content": "$2"
+      }
+    }
+  },
+  "changedAt": {
+    "message": "변경 $CHANGED$",
+    "placeholders": {
+      "changed": {
+        "content": "$1"
+      }
+    }
+  },
+  "changeNew": {
+    "message": "추가됨"
+  },
+  "changeGone": {
+    "message": "삭제됨"
+  },
+  "changeLook": {
+    "message": "서식, 링크, 이미지만 바뀌었습니다"
+  },
+  "compareInline": {
+    "message": "이전 버전과 위아래로 비교"
+  },
+  "compareSide": {
+    "message": "이전 버전과 나란히 비교"
+  },
+  "compareOld": {
+    "message": "변경 전"
+  },
+  "compareNow": {
+    "message": "변경 후"
+  },
+  "compareSame": {
+    "message": "바뀌지 않은 부분 $COUNT$곳 보기",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "compareCut": {
+    "message": "문서가 너무 길어 이전 내용이 남아 있지 않습니다"
+  },
+  "pictureLost": {
+    "message": "이전 이미지를 더 이상 볼 수 없습니다"
+  },
+  "pictureNone": {
+    "message": "이전에는 이미지가 없었습니다"
+  },
+  "ownCss": {
+    "message": "사용자 CSS"
+  },
+  "lookThisTree": {
+    "message": "이 트리"
+  },
+  "lookThisSite": {
+    "message": "이 사이트"
+  },
+  "lookAllFiles": {
+    "message": "모든 프로젝트"
+  },
+  "layoutHelp": {
+    "message": "모든 프로젝트에 이 테마와 본문 너비를 사용하고, 사이드바도 지금처럼 열거나 닫습니다. 프로젝트마다 바꾼 설정은 대체됩니다."
+  },
+  "layoutAll": {
+    "message": "모든 프로젝트에 적용"
+  },
+  "sidebarWidth": {
+    "message": "끌어서 너비 변경"
+  },
+  "backlinks": {
+    "message": "이 문서로 연결된 링크"
+  },
+  "treeFilter": {
+    "message": "Markdown 이름과 본문 검색"
+  },
+  "matchCase": {
+    "message": "대소문자 구분"
+  },
+  "treeFilterPast": {
+    "message": "↑ ↓ 키로 검색 기록 보기"
+  },
+  "treeFilterHelp": {
+    "message": "Markdown 파일의 이름과 본문 검색"
+  },
+  "treeEmpty": {
+    "message": "Markdown 파일이 없습니다"
+  },
+  "treeUnreadable": {
+    "message": "폴더가 비어 있거나 읽을 권한이 없습니다."
+  },
+  "treeSearching": {
+    "message": "검색 중…"
+  },
+  "treeNothing": {
+    "message": "검색 결과가 없습니다"
+  },
+  "treeLimit": {
+    "message": "폴더가 매우 커서 일부만 검색했습니다."
+  },
+  "treeMany": {
+    "message": "문서 $COUNT$개 중 $SHOWN$개를 표시합니다.",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "treeMore": {
+    "message": "$COUNT$줄 더 있음",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "crumbs": {
+    "message": "파일 위치"
+  },
+  "fileRefused": {
+    "message": "이 파일은 여기에 표시할 수 없습니다. 텍스트 파일이 아니거나 너무 큽니다."
+  }
+}

@@ -1,0 +1,397 @@
+{
+  "description": {
+    "message": "Lecteur Markdown rapide et privé. Voyez ce qui a changé, même après une modification par l’IA. Vos fichiers restent chez vous."
+  },
+  "frontMatter": {
+    "message": "Métadonnées"
+  },
+  "alert_note": {
+    "message": "Remarque"
+  },
+  "alert_tip": {
+    "message": "Conseil"
+  },
+  "alert_important": {
+    "message": "Important"
+  },
+  "alert_warning": {
+    "message": "Avertissement"
+  },
+  "alert_caution": {
+    "message": "Attention"
+  },
+  "fileAccessHelp": {
+    "message": "Les fichiers Markdown de cet ordinateur s’ouvrent en texte brut tant que vous n’activez pas « Autoriser l'accès aux URL de fichier » sur la page de l’extension."
+  },
+  "fileAccessMissing": {
+    "message": "Markblink ne peut pas encore lire les fichiers de cet ordinateur. Cliquez pour corriger cela."
+  },
+  "fileAccessOpen": {
+    "message": "Ouvrir la page de l’extension"
+  },
+  "show": {
+    "message": "Afficher cette page en Markdown"
+  },
+  "showOnSite": {
+    "message": "Toujours afficher le Markdown sur ce site"
+  },
+  "nothingToShow": {
+    "message": "Il n’y a pas de texte brut à afficher ici. Ouvrez un fichier Markdown ou une page qui en montre le texte brut."
+  },
+  "welcomeTitle": {
+    "message": "Plus qu’un réglage à activer"
+  },
+  "welcomeHelp": {
+    "message": "Tant que ce réglage est désactivé, les fichiers Markdown de cet ordinateur s’ouvrent en texte brut. Pour votre sécurité, vous seul pouvez l’activer."
+  },
+  "welcomeStep": {
+    "message": "Sur la page qui s’ouvre, activez « Autoriser l'accès aux URL de fichier »."
+  },
+  "readyTitle": {
+    "message": "Tout est prêt"
+  },
+  "readyHelp": {
+    "message": "Faites glisser un fichier Markdown dans un onglet du navigateur pour le lire."
+  },
+  "headingLink": {
+    "message": "Lien vers « $TITLE$ »",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "copyCode": {
+    "message": "Copier"
+  },
+  "zoomDiagram": {
+    "message": "Agrandir le diagramme"
+  },
+  "zoomed": {
+    "message": "Image agrandie"
+  },
+  "zoomIn": {
+    "message": "Agrandir"
+  },
+  "zoomOut": {
+    "message": "Réduire"
+  },
+  "close": {
+    "message": "Fermer"
+  },
+  "diagramError": {
+    "message": "Impossible de dessiner ce diagramme."
+  },
+  "readText": {
+    "message": "Afficher le document mis en forme"
+  },
+  "source": {
+    "message": "Afficher la source"
+  },
+  "save": {
+    "message": "Enregistrer en HTML"
+  },
+  "parentFolder": {
+    "message": "Remonter au dossier parent"
+  },
+  "otherFiles": {
+    "message": "Autres fichiers ($TITLE$)",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "recent": {
+    "message": "Fichiers récents"
+  },
+  "recentEmpty": {
+    "message": "Les fichiers que vous ouvrez s’affichent ici."
+  },
+  "recentOff": {
+    "message": "Activez cette option pour lister ici les fichiers que vous ouvrez. Leur titre, leur adresse et l’heure d’ouverture restent sur cet appareil."
+  },
+  "recentKeep": {
+    "message": "Mémoriser les fichiers ouverts"
+  },
+  "recentClear": {
+    "message": "Tout effacer"
+  },
+  "recentRemove": {
+    "message": "Retirer « $TITLE$ » de la liste",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "pin": {
+    "message": "Épingler « $TITLE$ »",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "unpin": {
+    "message": "Désépingler « $TITLE$ »",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "look": {
+    "message": "Réglages"
+  },
+  "lookBefore": {
+    "message": "Afficher l’apparence précédente"
+  },
+  "lookReset": {
+    "message": "Rétablir les valeurs par défaut"
+  },
+  "lookKeepsCss": {
+    "message": "Votre propre CSS est conservé."
+  },
+  "help": {
+    "message": "Mode d’emploi"
+  },
+  "isDefault": {
+    "message": "Par défaut"
+  },
+  "defaultIs": {
+    "message": "Par défaut : $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "useDefault": {
+    "message": "Utiliser la valeur par défaut"
+  },
+  "ownCssNone": {
+    "message": "aucun"
+  },
+  "theme": {
+    "message": "Thème"
+  },
+  "theme_auto": {
+    "message": "Système"
+  },
+  "theme_light": {
+    "message": "Clair"
+  },
+  "theme_dark": {
+    "message": "Sombre"
+  },
+  "font": {
+    "message": "Police"
+  },
+  "font_sans": {
+    "message": "Sans empattement"
+  },
+  "font_serif": {
+    "message": "Avec empattement"
+  },
+  "font_mono": {
+    "message": "Chasse fixe"
+  },
+  "textWidth": {
+    "message": "Largeur du texte"
+  },
+  "menuWidth": {
+    "message": "Barre latérale"
+  },
+  "openStore": {
+    "message": "Voir Markblink dans la boutique d’extensions"
+  },
+  "sidebar": {
+    "message": "Barre latérale"
+  },
+  "tab_outline": {
+    "message": "Sommaire"
+  },
+  "tab_folder": {
+    "message": "Dossier"
+  },
+  "tab_recent": {
+    "message": "Récents"
+  },
+  "outlineEmpty": {
+    "message": "Ce document ne contient aucun titre."
+  },
+  "topFolder": {
+    "message": "Placer ce dossier en haut de l’arborescence"
+  },
+  "wholeFolder": {
+    "message": "Afficher tout le dossier"
+  },
+  "saveFailed": {
+    "message": "Ce document est trop volumineux pour être enregistré depuis cette page."
+  },
+  "changes": {
+    "message": "Modifications : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "changesUnseen": {
+    "message": "Modifications : $COUNT$ (non vues : $UNSEEN$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "unseen": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousChange": {
+    "message": "Aller à la modification précédente"
+  },
+  "nextChange": {
+    "message": "Aller à la modification suivante"
+  },
+  "markRead": {
+    "message": "Marquer comme lu et effacer les repères de modification"
+  },
+  "readAll": {
+    "message": "Marquer comme lus tous les documents de l’arborescence et effacer les points"
+  },
+  "readAndChangedAt": {
+    "message": "Lu $READ$ · modifié $CHANGED$",
+    "placeholders": {
+      "read": {
+        "content": "$1"
+      },
+      "changed": {
+        "content": "$2"
+      }
+    }
+  },
+  "changedAt": {
+    "message": "Modifié $CHANGED$",
+    "placeholders": {
+      "changed": {
+        "content": "$1"
+      }
+    }
+  },
+  "changeNew": {
+    "message": "Nouveau"
+  },
+  "changeGone": {
+    "message": "Supprimé"
+  },
+  "changeLook": {
+    "message": "Seuls la mise en forme, les liens ou les images ont changé"
+  },
+  "compareInline": {
+    "message": "Comparer à l’ancienne version, l’une au-dessus de l’autre"
+  },
+  "compareSide": {
+    "message": "Comparer à l’ancienne version, côte à côte"
+  },
+  "compareOld": {
+    "message": "Avant"
+  },
+  "compareNow": {
+    "message": "Après"
+  },
+  "compareSame": {
+    "message": "Afficher les parties inchangées ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "compareCut": {
+    "message": "Ce document est trop long : son ancien texte n’a pas été conservé"
+  },
+  "pictureLost": {
+    "message": "L’ancienne image n’est plus disponible"
+  },
+  "pictureNone": {
+    "message": "Il n’y avait pas d’image"
+  },
+  "ownCss": {
+    "message": "Votre propre CSS"
+  },
+  "lookThisTree": {
+    "message": "Cette arborescence"
+  },
+  "lookThisSite": {
+    "message": "Ce site"
+  },
+  "lookAllFiles": {
+    "message": "Tous les projets"
+  },
+  "layoutHelp": {
+    "message": "Utiliser ce thème et cette largeur de texte dans tous les projets, avec la barre latérale ouverte ou fermée comme maintenant. Cela remplace les réglages de chaque projet."
+  },
+  "layoutAll": {
+    "message": "Appliquer à tous les projets"
+  },
+  "sidebarWidth": {
+    "message": "Faire glisser pour modifier la largeur"
+  },
+  "backlinks": {
+    "message": "Liens vers ce document"
+  },
+  "treeFilter": {
+    "message": "Chercher un nom ou un texte"
+  },
+  "matchCase": {
+    "message": "Respecter la casse"
+  },
+  "treeFilterPast": {
+    "message": "↑ ↓ pour l’historique de recherche"
+  },
+  "treeFilterHelp": {
+    "message": "Chercher dans les noms et le texte des fichiers Markdown"
+  },
+  "treeEmpty": {
+    "message": "Aucun fichier Markdown"
+  },
+  "treeUnreadable": {
+    "message": "Ce dossier est vide, ou vous n’avez pas l’autorisation de le lire."
+  },
+  "treeSearching": {
+    "message": "Recherche…"
+  },
+  "treeNothing": {
+    "message": "Aucun résultat"
+  },
+  "treeLimit": {
+    "message": "Ce dossier est très volumineux : seule une partie a été parcourue."
+  },
+  "treeMany": {
+    "message": "Affichage de $SHOWN$ documents sur $COUNT$.",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "treeMore": {
+    "message": "Autres lignes : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "crumbs": {
+    "message": "Emplacement du fichier"
+  },
+  "fileRefused": {
+    "message": "Ce fichier ne peut pas être affiché ici. Ce n’est pas du texte, ou il est trop volumineux."
+  }
+}
