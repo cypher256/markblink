@@ -417,5 +417,8 @@
   },
   "fileRefused": {
     "message": "Não é possível mostrar este arquivo aqui. Ele não é de texto ou é grande demais."
+  },
+  "uiFont": {
+    "message": "system-ui"
   }
 }

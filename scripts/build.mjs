@@ -33,6 +33,7 @@ const options = {
     code: 'src/features/code/part.ts',
     math: 'src/features/math/part.ts',
     mermaid: 'src/features/diagram/mermaid.ts',
+    'mermaid-common': 'src/features/diagram/mermaid-common.ts',
     plantuml: 'src/features/diagram/plantuml.ts',
     graphviz: 'src/features/diagram/graphviz.ts',
     popup: 'src/popup/popup.ts',

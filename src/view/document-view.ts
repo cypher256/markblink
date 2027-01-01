@@ -361,14 +361,17 @@ export class DocumentView {
     const blocks = frontMatter ? [toBlock(buildFrontMatter(frontMatter))] : []
     // Shows what is ready, and gives the page time to appear and to react. Answers whether to go on.
     const pause = async (ready: Block[]): Promise<boolean> => {
-      this.#show(ready, frontMatter)
+      this.#show(ready, frontMatter, started !== undefined)
+      const isAlone = !this.#toolbar.element.isConnected
       started?.()
       await nextFrame()
+      // What is around the text comes now, and has to appear before the rest is worked on.
+      if (isAlone) await nextFrame()
       // The file may have changed again in the meantime.
       return turn === this.#turn
     }
     let isFirst = true
-    for (const { html, preview } of renderMarkdown(body, { alertTitles })) {
+    for (const { html, preview } of renderMarkdown(body, { alertTitles, rows: innerHeight / 20 })) {
       if (preview && !started) continue
       if (started && !isFirst && !(await pause(blocks))) return
       const part = prepareBlocks(sanitize(html), preview ? new Slugger() : slugger, linesBefore)
@@ -380,18 +383,21 @@ export class DocumentView {
       blocks.push(...part)
       isFirst = false
     }
-    const update = this.#show(blocks, frontMatter)
+    const update = this.#show(blocks, frontMatter, started !== undefined)
     this.#sidebar.updateOutline()
     started?.()
     return update
   }
 
-  #show(blocks: Block[], frontMatter: FrontMatter | null): Update {
+  #show(blocks: Block[], frontMatter: FrontMatter | null, atOnce: boolean): Update {
     this.article.classList.toggle('long', blocks.length > LONG)
     const update = this.#blocks.update(blocks)
     this.#describePage(frontMatter)
     if (!this.article.isConnected) {
-      this.frame()
+      // The reader waits for the text, so what is around it comes with the next frame. Except when
+      // the page goes to a place first, because the contents have to follow.
+      if (atOnce) void nextFrame().then(() => this.frame())
+      else this.frame()
       document.body.replaceChildren(
         this.#panel.element,
         this.article,

@@ -85,14 +85,19 @@ test('a long document comes in parts that make the same whole', () => {
 
 test('a long document with its own HTML stays whole', () => {
   const text = `<details>\n\n${'Text\n\n'.repeat(500)}</details>`
-  expect(renderParts(text)).toHaveLength(1)
+  expect(renderParts(text).filter(({ preview }) => !preview)).toHaveLength(1)
 })
 
 test('begins with the beginning of a long text, unless the rest may change it', () => {
   const text = 'A [word][a] and more.\n\n'.repeat(5000)
   const [preview] = renderParts(text)
   expect(preview!.preview).toBe(true)
-  expect(preview!.html.length).toBeLessThan(40_000)
+  expect(preview!.html.match(/<p>/g)).toHaveLength(100)
+  const [shorter] = renderMarkdown(text, { alertTitles, rows: 20 })
+  expect(shorter!.html.match(/<p/g)).toHaveLength(20)
+  // One long line fills as much as many short ones.
+  const [long] = renderParts(`${'word '.repeat(4000)}\n\n`.repeat(3))
+  expect(long!.html.match(/<p>/g)).toHaveLength(1)
   for (const end of ['[a]: https://example.com', '[^1]: Source']) {
     const [all] = renderParts(`${text}${end}`)
     expect(all!.preview).toBeUndefined()

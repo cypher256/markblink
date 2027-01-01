@@ -1,34 +1,4 @@
 import mermaid from 'mermaid'
-import { providePart } from '../../parts'
+import { provideMermaid } from './mermaid-part'
 
-let count = 0
-let prepared: 'light' | 'dark' | undefined
-
-providePart('mermaid', async (source, theme) => {
-  if (theme !== prepared) prepare(theme)
-  prepared = theme
-  const { svg } = await mermaid.render(`markblink-mermaid-${count++}`, source)
-  return svg
-})
-
-function prepare(theme: 'light' | 'dark'): void {
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: 'strict',
-    suppressErrorRendering: true,
-    // A document must not change these, or it could load files from the web with a style sheet.
-    secure: [
-      'secure',
-      'securityLevel',
-      'startOnLoad',
-      'maxTextSize',
-      'suppressErrorRendering',
-      'maxEdges',
-      'themeCSS',
-      'fontFamily',
-      'altFontFamily',
-    ],
-    theme: theme === 'dark' ? 'dark' : 'default',
-    fontFamily: 'system-ui, sans-serif',
-  })
-}
+provideMermaid('mermaid', mermaid)

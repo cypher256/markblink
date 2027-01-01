@@ -8,6 +8,8 @@ import { taskList } from './syntax/task-list'
 
 export interface RenderOptions {
   alertTitles: AlertTitles
+  /** About how many lines fill the window. The beginning of a longer text is ready first. */
+  rows?: number
 }
 
 export interface Part {
@@ -21,10 +23,6 @@ const FIRST_BLOCKS = 80
 const MORE_BLOCKS = 1500
 /** More rows than fit into any window. */
 const FIRST_ROWS = 80
-/** Reading a text that is longer than this takes long enough to be noticed. */
-const LONG_TEXT = 50_000
-/** Enough letters to fill any window. */
-const FIRST_LETTERS = 20_000
 
 /**
  * Turns Markdown into HTML. Works without a browser.
@@ -35,7 +33,7 @@ const FIRST_LETTERS = 20_000
  */
 export function* renderMarkdown(
   text: string,
-  { alertTitles }: RenderOptions,
+  { alertTitles, rows = 100 }: RenderOptions,
 ): Generator<Part, void> {
   const md = new MarkdownIt({ html: true, linkify: true })
   // Link full addresses only. Otherwise names such as README.md become links to websites.
@@ -43,7 +41,7 @@ export function* renderMarkdown(
   md.use(footnote).use(taskList).use(alert, alertTitles).use(eastAsianBreaks).use(lines)
   for (const { sign, syntax } of features) if (!sign || sign.test(text)) syntax?.(md)
 
-  const start = cutBeginning(text)
+  const start = cutBeginning(text, rows)
   if (start) yield { html: md.render(start), preview: true }
   const env = {}
   const parts = split(md.parse(text, env))
@@ -52,12 +50,21 @@ export function* renderMarkdown(
   for (const part of parts) yield { html: md.renderer.render(part, md.options, env) }
 }
 
-/** The beginning of a long text, or `null` when it may look different without the rest. */
-function cutBeginning(text: string): string | null {
-  if (text.length < LONG_TEXT) return null
-  const end = text.lastIndexOf('\n\n', FIRST_LETTERS)
+/** What fills the window, or `null` when that is most of it, or may look different without the rest. */
+function cutBeginning(text: string, rows: number): string | null {
+  let end = 0
+  for (let filled = 0; filled < rows;) {
+    const next = text.indexOf('\n', end)
+    if (next < 0) return null
+    // A long line takes several on the page, and an empty one none.
+    filled += Math.ceil((next - end) / 100)
+    end = next + 1
+  }
+  end = text.indexOf('\n\n', end - 1)
+  // Nothing is won when little is left out.
+  if (end < 0 || text.length < 2 * end) return null
   // Addresses of links and footnotes may be written anywhere below.
-  return end > 0 && !/^ {0,3}\[[^\]\n]+\]:/m.test(text.slice(end)) ? text.slice(0, end) : null
+  return !/^ {0,3}\[[^\]\n]+\]:/m.test(text.slice(end)) ? text.slice(0, end) : null
 }
 
 /** Splits between top level blocks. */

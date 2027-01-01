@@ -8,11 +8,12 @@ export interface Parts {
   code: (code: string, language: string) => Promise<string | null>
   math: (tex: string, display: boolean) => string
   mermaid: (source: string, theme: 'light' | 'dark') => Promise<string>
+  'mermaid-common': (source: string, theme: 'light' | 'dark') => Promise<string>
 }
 
 export type PartName = keyof Parts
 
-const PART_NAMES: PartName[] = ['code', 'math', 'mermaid']
+const PART_NAMES: PartName[] = ['code', 'math', 'mermaid-common', 'mermaid']
 const store = globalThis as typeof globalThis & { markblinkParts?: Partial<Parts> }
 const loading = new Map<PartName, Promise<unknown>>()
 

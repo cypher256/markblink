@@ -17,6 +17,8 @@
     --beside: 1.1rem;
     --sidebar-width: 320px;
     --header: 3.3rem;
+    /* From the top of the window to the text. Below the header, that is as much as most viewers have. */
+    --above: 6.25rem;
   }
 
   /* Room for five digits. */
@@ -137,12 +139,12 @@
     box-sizing: border-box;
     max-width: calc(var(--content-width) + 2 * var(--side));
     margin-inline: auto;
-    padding: 4.75rem var(--side) 6rem;
+    padding: var(--above) var(--side) 6rem;
 
     /* The header has a second line there. */
     @media screen and (max-width: 40rem) {
       :is([data-changes], [data-new]) & {
-        padding-block-start: 6.75rem;
+        padding-block-start: calc(var(--above) + 2rem);
       }
     }
 
@@ -936,6 +938,14 @@
     }
   }
 
+  /*
+   * Chrome takes long to find a font for letters that the one of the system does not have. Chinese,
+   * Japanese and Korean name the one that it would find.
+   */
+  .ui {
+    font-family: system-ui, __MSG_uiFont__, sans-serif;
+  }
+
   .sidebar {
     position: fixed;
     z-index: 2;
@@ -1589,10 +1599,10 @@
       box-sizing: border-box;
       max-width: calc(var(--content-width) + 2 * var(--side));
       margin-inline: auto;
-      padding: 4.75rem var(--side) 0;
+      padding: var(--above) var(--side) 0;
 
       @media screen and (max-width: 40rem) {
-        padding-block-start: 6.75rem;
+        padding-block-start: calc(var(--above) + 2rem);
       }
     }
 

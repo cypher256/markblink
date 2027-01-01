@@ -8,7 +8,7 @@ import { Drawer } from './drawer'
 type Draw = (source: string, theme: 'light' | 'dark') => Promise<string | undefined>
 
 const LANGUAGES: Record<string, () => Draw | Promise<Draw | undefined>> = {
-  mermaid: () => loadPart('mermaid'),
+  mermaid: () => drawMermaid,
   plantuml: () => drawPlantUml,
   puml: () => drawPlantUml,
   uml: () => drawPlantUml,
@@ -60,6 +60,17 @@ export const diagram: Feature = {
     }
     for (const drawOther of later) await drawOther()
   },
+}
+
+/** The smaller part says when it does not know a kind of diagram. */
+const drawMermaid: Draw = async (source, theme) => {
+  const draw = await loadPart('mermaid-common')
+  try {
+    return await draw?.(source, theme)
+  } catch (error) {
+    if ((error as { code?: string }).code !== 'UNSUPPORTED_DIAGRAM') throw error
+  }
+  return (await loadPart('mermaid'))?.(source, theme)
 }
 
 const graphviz = new Drawer(['graphviz'])

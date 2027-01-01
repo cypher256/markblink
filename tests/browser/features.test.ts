@@ -25,6 +25,18 @@ test('shows formulas, and keeps prices', async ({ page, file }) => {
   await expect.poll(() => page.evaluate(loaded)).toBe(true)
 })
 
+test('draws the kinds of diagrams that few documents use, too', async ({ page, file }) => {
+  const blocks = ['graph LR\n  A[Common] --> B', 'kanban\n  Todo\n    [Rare]', 'pie\n  "Last" : 3']
+  const text = blocks.map((block) => `\`\`\`mermaid\n${block}\n\`\`\``).join('\n\n')
+  await page.goto(await file('a.md', `# A\n\n${text}\n`))
+  for (const word of ['Common', 'Rare', 'Last'])
+    await expect(page.locator('.diagram-light svg', { hasText: word })).toBeVisible()
+  await expect(page.locator('.diagram-error')).toHaveCount(0)
+  // The colors of a drawing go by its name.
+  const names = await page.locator('.diagram svg[id]').evaluateAll((all) => all.map(({ id }) => id))
+  expect(new Set(names).size).toBe(6)
+})
+
 test('draws diagrams for both themes, and nothing in them runs', async ({ page, file }) => {
   const requests: string[] = []
   page.on('request', (request) => requests.push(request.url()))

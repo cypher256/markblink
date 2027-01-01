@@ -417,5 +417,8 @@
   },
   "fileRefused": {
     "message": "이 파일은 여기에 표시할 수 없습니다. 텍스트 파일이 아니거나 너무 큽니다."
+  },
+  "uiFont": {
+    "message": "'Apple SD Gothic Neo'"
   }
 }

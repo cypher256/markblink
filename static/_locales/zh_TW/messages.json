@@ -417,5 +417,8 @@
   },
   "fileRefused": {
     "message": "無法在這裡顯示這個檔案。它不是文字檔，或檔案太大。"
+  },
+  "uiFont": {
+    "message": "'PingFang TC'"
   }
 }

@@ -420,5 +420,8 @@
   },
   "fileRefused": {
     "message": "このファイルは、ここでは表示できません。文字のファイルではないか、大きすぎます。"
+  },
+  "uiFont": {
+    "message": "'Hiragino Kaku Gothic ProN'"
   }
 }

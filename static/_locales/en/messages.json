@@ -420,5 +420,9 @@
   },
   "fileRefused": {
     "message": "This file can’t be shown here. It is not text, or it is too large."
+  },
+  "uiFont": {
+    "description": "For the style sheet. The font for letters that the font of the system does not have.",
+    "message": "system-ui"
   }
 }
