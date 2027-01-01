@@ -112,6 +112,7 @@ One thing to know: if a document includes images from the web, Chrome loads them
 - Links to the document you are reading. Below the table of contents, open the list of lines in the project that link to it, and go to any of them.
 - A sidebar with a table of contents, a tree of your project’s Markdown files and, if you turn it on, a list of recent files. You can pin the ones you use most. To make the sidebar wider or narrower, drag its edge or use the slider in the settings.
 - The other files of a project, beside the tree: images, code with colors and line numbers, web pages, PDF, audio and video.
+- Line numbers from the source file, shown beside the text if you turn them on in the settings. When an AI says that it changed line 120, you can find the place right away.
 - The Markdown source with line numbers and colors, one click away.
 - The file’s path above the text.
 - Each project remembers its theme, its text width, how wide the sidebar is, and whether it is open, so all documents in the tree look the same. One click applies the current theme, text width, and sidebar state (open or closed) to all projects.
