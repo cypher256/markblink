@@ -8,6 +8,9 @@ async function readFile(): Promise<string | null> {
   return text?.replace(/\r\n?/g, '\n') ?? null
 }
 
+/** These letters are the same in every encoding. Others start with an escape sign, so leave it out. */
+const isPlain = (text: string) => !/[^\t\n\r\x20-\x7e]/.test(text)
+
 /**
  * Returns the text of the document in the current page.
  *
@@ -19,7 +22,8 @@ export async function readSource(): Promise<string> {
   const shown = document.querySelector(
     isLocal ? 'body > pre:only-child' : 'body > pre',
   )?.textContent
-  if (!isLocal || (shown !== undefined && /^UTF-/i.test(document.characterSet))) return shown ?? ''
+  if (!isLocal) return shown ?? ''
+  if (shown !== undefined && (/^UTF-/i.test(document.characterSet) || isPlain(shown))) return shown
   return (await readFile()) ?? shown ?? ''
 }
 

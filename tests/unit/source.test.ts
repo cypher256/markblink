@@ -31,3 +31,25 @@ test('finds a change in the second in which the file was read, however late it l
   await come()
   expect(changed).toHaveBeenCalledExactlyOnceWith('new', saved.toUTCString())
 })
+
+test('reads the file again only when Chrome may have taken its letters for others', async () => {
+  const sendMessage = vi.fn(async () => 'from the file')
+  vi.stubGlobal('location', { protocol: 'file:' })
+  vi.stubGlobal('chrome', { runtime: { sendMessage } })
+  const show = (textContent: string) =>
+    vi.stubGlobal('document', {
+      characterSet: 'windows-1252',
+      querySelector: () => ({ textContent }),
+    })
+  const { readSource } = await import('../../src/source/source')
+
+  show('# Plain\n\n\tText ~')
+  expect(await readSource()).toBe('# Plain\n\n\tText ~')
+  expect(sendMessage).not.toHaveBeenCalled()
+
+  // Two bytes of UTF-8 as two letters, and the sign that begins Japanese in an older encoding.
+  for (const text of ['cafÃ©', 'a\x1b$B']) {
+    show(text)
+    expect(await readSource()).toBe('from the file')
+  }
+})

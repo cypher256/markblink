@@ -5,7 +5,8 @@ import { openZoom } from '../zoom'
 
 /**
  * Mermaid diagrams. Each one is drawn for both themes, and the style sheet shows the right one, so
- * that changing the theme, printing, and saved files need no drawing.
+ * that changing the theme, printing, and saved files need no drawing. The theme that the reader
+ * sees comes first, for all diagrams.
  */
 export const diagram: Feature = {
   name: 'diagram',
@@ -14,19 +15,23 @@ export const diagram: Feature = {
     if (sources.length === 0) return
     const draw = await loadPart('diagram')
     if (!draw) return
+    const theme = isDark() ? 'dark' : 'light'
+    const later: (() => Promise<void>)[] = []
     for (const source of sources) {
       const frame = source.closest('.code-frame')!
+      const text = source.textContent
+      const drawings = { light: buildDrawing('light'), dark: buildDrawing('dark') }
       try {
+        drawings[theme].innerHTML = await draw(text, theme)
         const figure = document.createElement('figure')
         figure.className = 'diagram'
-        for (const theme of ['light', 'dark'] as const) {
-          const drawing = document.createElement('div')
-          drawing.className = `diagram-${theme}`
-          drawing.innerHTML = await draw(source.textContent, theme)
-          figure.append(drawing)
-        }
+        figure.append(drawings.light, drawings.dark)
         frame.replaceChildren(figure)
         addZoom(figure)
+        const other = theme === 'dark' ? 'light' : 'dark'
+        later.push(async () => {
+          drawings[other].innerHTML = await draw(text, other)
+        })
       } catch (error) {
         const message = document.createElement('p')
         message.className = 'diagram-error'
@@ -34,7 +39,23 @@ export const diagram: Feature = {
         frame.prepend(message)
       }
     }
+    for (const drawOther of later) {
+      await drawOther().catch((error) => console.error('Markblink: diagram', error))
+    }
   },
+}
+
+function isDark(): boolean {
+  const { theme } = document.documentElement.dataset
+  return (
+    theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+  )
+}
+
+function buildDrawing(theme: 'light' | 'dark'): HTMLElement {
+  const drawing = document.createElement('div')
+  drawing.className = `diagram-${theme}`
+  return drawing
 }
 
 const firstLine = (error: unknown) =>

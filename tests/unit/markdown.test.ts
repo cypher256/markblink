@@ -84,6 +84,17 @@ test('a long document with its own HTML stays whole', () => {
   expect([...renderMarkdown(text, { alertTitles })]).toHaveLength(1)
 })
 
+test('begins with the beginning of a long text, unless the rest may change it', () => {
+  const text = 'A [word][a] and more.\n\n'.repeat(5000)
+  const [preview] = renderMarkdown(text, { alertTitles })
+  expect(preview!.preview).toBe(true)
+  expect(preview!.html.length).toBeLessThan(40_000)
+  for (const end of ['[a]: https://example.com', '[^1]: Source']) {
+    const [all] = renderMarkdown(`${text}${end}`, { alertTitles })
+    expect(all!.preview).toBeUndefined()
+  }
+})
+
 test('begins with a short version of a long table or list', () => {
   const rows = Array.from({ length: 200 }, (_, i) => i)
   for (const [text, row] of [

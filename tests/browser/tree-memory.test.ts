@@ -302,3 +302,29 @@ test('what the tab remembers is there again when Chrome has lost it', async ({ p
   await expect(page.locator('h1')).toHaveText('book/en/x.md')
   expect(await here()).toBe(0)
 })
+
+test('asks for what the tab remembers only when another document was open in it', async ({
+  page,
+  context,
+  file,
+}) => {
+  const worker = await background(context)
+  await worker.evaluate(() => {
+    const asked: string[] = []
+    Object.assign(globalThis, { asked })
+    chrome.runtime.onMessage.addListener(({ request }) => void asked.push(request))
+  })
+  const asked = () => worker.evaluate(() => (globalThis as unknown as { asked: string[] }).asked)
+  await page.goto(await file('a.md', '# A\n'))
+  // It comes after all that the page waits for.
+  await expect.poll(asked).toContain('opened')
+  expect(await asked()).not.toContain('recall')
+
+  // As Chrome does it now and then.
+  await page.addInitScript(() => sessionStorage.clear())
+  const count = async () => (await asked()).filter((request) => request === 'recall').length
+  await page.reload()
+  await expect.poll(count).toBe(1)
+  await page.goto(await file('b.md', '# B\n'))
+  await expect.poll(count).toBe(2)
+})

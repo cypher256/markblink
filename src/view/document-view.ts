@@ -55,6 +55,8 @@ export class DocumentView {
   readonly #enhancer = new Enhancer(this.article, (blocks) => this.#found.mark(blocks))
   #text = ''
   #turn = 0
+  /** Resolves when all of the document is on the page, not only its beginning. */
+  #opened: Promise<unknown> = Promise.resolve()
   #follows = 0
   /** The reader has not done anything on the page yet, so it may still show something else. */
   #isNew = true
@@ -184,7 +186,7 @@ export class DocumentView {
    * all of it when the promise resolves.
    */
   async open(text: string, started?: () => void): Promise<void> {
-    await this.#update(text, started)
+    await (this.#opened = this.#update(text, started))
   }
 
   /** Goes to what a search has found. */
@@ -460,6 +462,7 @@ export class DocumentView {
 
   async #save(): Promise<void> {
     if (this.#file.url) return
+    await this.#opened
     await this.#enhancer.finish()
     if (!(await savePage(this.article))) showNotice('saveFailed')
   }

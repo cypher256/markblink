@@ -21,7 +21,7 @@ export class LookPanel {
   #cssBefore: string
   #cssTimer = 0
   readonly #editor = document.createElement('textarea')
-  /** Shows the current value of each item. */
+  /** Shows the current value of each item. Empty until the panel is opened for the first time. */
   readonly #items = new Map<keyof Look | 'css', () => void>()
 
   constructor(
@@ -49,7 +49,6 @@ export class LookPanel {
       if (event.key === 'Escape') this.closed()
     })
     addEventListener('pagehide', () => this.#save())
-    this.#draw()
   }
 
   /** Follows a change made in another tab, but keeps what still has to be saved here. */
@@ -78,7 +77,7 @@ export class LookPanel {
     if (this.#cssTimer || css === this.#css) return
     this.#css = css
     this.#editor.value = css
-    this.#items.get('css')!()
+    this.#items.get('css')?.()
     applyCss(css)
   }
 
@@ -122,7 +121,7 @@ export class LookPanel {
 
   #change(changes: Partial<Look>): void {
     this.#look = { ...this.#look, ...changes }
-    for (const name of Object.keys(changes)) this.#items.get(name as keyof Look)!()
+    for (const name of Object.keys(changes)) this.#items.get(name as keyof Look)?.()
     this.#compare.disabled = false
     this.#show(false)
     this.#unsaved = { ...this.#unsaved, ...changes }
@@ -135,7 +134,8 @@ export class LookPanel {
 
   /** It can be used for all projects again after it changes. */
   layoutChanged(): void {
-    this.element.querySelector<HTMLButtonElement>('.look-share button')!.disabled = false
+    const button = this.element.querySelector<HTMLButtonElement>('.look-share button')
+    if (button) button.disabled = false
   }
 
   readonly #compare = document.createElement('button')

@@ -18,8 +18,14 @@ export interface FolderList {
   others: Entry[]
 }
 
+let collator: Intl.Collator | undefined
+
 /** `2.md` comes before `10.md`. */
-export const { compare } = new Intl.Collator(undefined, { numeric: true })
+export function compare(a: string, b: string): number {
+  // Making one takes longer than showing a short document, and most pages compare no names.
+  collator ??= new Intl.Collator(undefined, { numeric: true })
+  return collator.compare(a, b)
+}
 
 export function arrangeFolder(entries: Entry[]): FolderList {
   const sorted = entries.toSorted((a, b) => compare(a.name, b.name))

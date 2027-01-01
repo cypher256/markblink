@@ -2,8 +2,16 @@ import mermaid from 'mermaid'
 import { providePart } from '../../parts'
 
 let count = 0
+let prepared: 'light' | 'dark' | undefined
 
 providePart('diagram', async (source, theme) => {
+  if (theme !== prepared) prepare(theme)
+  prepared = theme
+  const { svg } = await mermaid.render(`markblink-diagram-${count++}`, source)
+  return svg
+})
+
+function prepare(theme: 'light' | 'dark'): void {
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'strict',
@@ -23,6 +31,4 @@ providePart('diagram', async (source, theme) => {
     theme: theme === 'dark' ? 'dark' : 'default',
     fontFamily: 'system-ui, sans-serif',
   })
-  const { svg } = await mermaid.render(`markblink-diagram-${count++}`, source)
-  return svg
-})
+}

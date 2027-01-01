@@ -18,7 +18,7 @@ export async function loadPartInto(tabId: number, part: PartName): Promise<void>
   const target = { tabId }
   await Promise.all([
     part === 'math' && chrome.scripting.insertCSS({ target, files: ['math.css'] }),
-    chrome.scripting.executeScript({ target, files: [`${part}.js`] }),
+    chrome.scripting.executeScript({ target, files: [`${part}.js`], injectImmediately: true }),
   ])
 }
 

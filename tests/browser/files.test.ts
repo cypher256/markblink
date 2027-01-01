@@ -103,6 +103,23 @@ test('saves one file that works alone', async ({ page, context, file }) => {
   expect(await saved.evaluate(fonts)).toBe(true)
 })
 
+test('saves all of a long document as soon as its beginning is there', async ({ page, file }) => {
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector('article h1')) return
+      observer.disconnect()
+      const keys = { code: 'KeyH', key: 'H', altKey: true, shiftKey: true, bubbles: true }
+      document.documentElement.dispatchEvent(new KeyboardEvent('keydown', keys))
+    })
+    observer.observe(document, { childList: true, subtree: true })
+  })
+  const saving = page.waitForEvent('download')
+  await page.goto(await file('long.md', `# Long\n\n${'Some text.\n\n'.repeat(20_000)}The end.\n`))
+  const html = await readFile((await (await saving).path())!, 'utf8')
+  expect(html.match(/Some text\./g)).toHaveLength(20_000)
+  expect(html).toContain('The end.')
+})
+
 test('saves and copies on a page in a sandbox', async ({
   page,
   context,

@@ -5,8 +5,12 @@ import { mathSyntax } from './syntax'
 export const math: Feature = {
   name: 'math',
   syntax: mathSyntax,
+  async early(blocks) {
+    // It arrives while the text is shown.
+    if (findFormulas(blocks).length > 0) void loadPart('math')
+  },
   async enhance(blocks) {
-    const formulas = findAll(blocks, '.math')
+    const formulas = findFormulas(blocks)
     if (formulas.length === 0) return
     const render = await loadPart('math')
     if (!render) return
@@ -16,3 +20,5 @@ export const math: Feature = {
     }
   },
 }
+
+const findFormulas = (blocks: Element[]) => findAll(blocks, '.math')

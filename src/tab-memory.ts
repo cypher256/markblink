@@ -19,7 +19,11 @@ export function keepForTab(key: string, text: string | null, copy = text): void 
 export async function recallTab(): Promise<void> {
   try {
     if (sessionStorage.getItem(MARK) !== null) return
-    const kept = await request('recall', {})
+    // No document was here before this one, so nothing is kept. Asking could take as long as Chrome
+    // needs to start the background.
+    const isFirst =
+      navigation.entries().length === 1 && navigation.activation?.navigationType !== 'reload'
+    const kept = isFirst ? {} : await request('recall', {})
     // The next page asks again.
     if (!kept) return
     for (const [key, text] of Object.entries(kept)) sessionStorage.setItem(key, text)
