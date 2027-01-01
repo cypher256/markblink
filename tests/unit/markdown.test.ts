@@ -8,8 +8,14 @@ const alertTitles = {
   warning: 'Warning',
   caution: 'Caution',
 }
+/** Without the lines of the source, which have tests of their own. */
+const renderParts = (text: string) =>
+  [...renderMarkdown(text, { alertTitles })].map((part) => ({
+    ...part,
+    html: part.html.replaceAll(/ data-markblink-line="\d+"/g, ''),
+  }))
 const render = (text: string) =>
-  [...renderMarkdown(text, { alertTitles })]
+  renderParts(text)
     .filter(({ preview }) => !preview)
     .map(({ html }) => html)
     .join('')
@@ -70,9 +76,7 @@ test('emoji and marked text', () => {
 
 test('a long document comes in parts that make the same whole', () => {
   const text = Array.from({ length: 500 }, (_, i) => `## H${i}\n\n- a\n- b[^1]`).join('\n\n')
-  const parts = [...renderMarkdown(`${text}\n\n[^1]: Note`, { alertTitles })].map(
-    ({ html }) => html,
-  )
+  const parts = [...renderParts(`${text}\n\n[^1]: Note`)].map(({ html }) => html)
   expect(parts.length).toBeGreaterThan(1)
   expect(parts[0]).toMatch(/<\/(?:ul|h2)>\n$/)
   expect(parts.join('').match(/<h2>/g)).toHaveLength(500)
@@ -81,16 +85,16 @@ test('a long document comes in parts that make the same whole', () => {
 
 test('a long document with its own HTML stays whole', () => {
   const text = `<details>\n\n${'Text\n\n'.repeat(500)}</details>`
-  expect([...renderMarkdown(text, { alertTitles })]).toHaveLength(1)
+  expect(renderParts(text)).toHaveLength(1)
 })
 
 test('begins with the beginning of a long text, unless the rest may change it', () => {
   const text = 'A [word][a] and more.\n\n'.repeat(5000)
-  const [preview] = renderMarkdown(text, { alertTitles })
+  const [preview] = renderParts(text)
   expect(preview!.preview).toBe(true)
   expect(preview!.html.length).toBeLessThan(40_000)
   for (const end of ['[a]: https://example.com', '[^1]: Source']) {
-    const [all] = renderMarkdown(`${text}${end}`, { alertTitles })
+    const [all] = renderParts(`${text}${end}`)
     expect(all!.preview).toBeUndefined()
   }
 })
@@ -101,12 +105,25 @@ test('begins with a short version of a long table or list', () => {
     [`# A\n\n| a |\n|---|\n${rows.map((i) => `| ${i} |`).join('\n')}\n\nEnd`, '<tr>'],
     [`# A\n\n${rows.map((i) => `- ${i}\n  - b`).join('\n')}\n\nEnd`, '<li>'],
   ] as const) {
-    const [preview, all, ...rest] = [...renderMarkdown(text, { alertTitles })]
+    const [preview, all, ...rest] = renderParts(text)
     expect(preview!.preview).toBe(true)
     expect(preview!.html.split(row).length).toBeLessThan(170)
     expect(preview!.html).toContain('End')
     expect(all!.html.split(row).length).toBeGreaterThan(200)
     expect(rest).toEqual([])
   }
-  expect([...renderMarkdown('- a\n- b', { alertTitles })]).toHaveLength(1)
+  expect([...renderParts('- a\n- b')]).toHaveLength(1)
+})
+
+test('says on which line of the source each part starts', () => {
+  const lines = (text: string) =>
+    [...renderMarkdown(text, { alertTitles })]
+      .flatMap(({ html }) => [...html.matchAll(/<(\w+)[^>]* data-markblink-line="(\d+)"/g)])
+      .map(([, name, line]) => `${name} ${line}`)
+  expect(lines('# A\n\nb\nc\n\n- d\n- e')).toEqual(['h1 1', 'p 3', 'li 6', 'li 7'])
+  // The first line of the code, and not its fence.
+  expect(lines('```js\na\n```\n\n    b')).toEqual(['code 2', 'pre 5'])
+  expect(lines('> [!NOTE]\n> a\n\n> [!TIP]\n>\n> b')).toEqual(['p 1', 'p 2', 'p 4', 'p 6'])
+  expect(lines('a\n\n<hr/>\n\n<div class="b">c</div>')).toEqual(['p 1', 'hr 3', 'div 5'])
+  expect(lines('| a |\n|---|\n| b |')).toEqual(['tr 1', 'tr 3'])
 })

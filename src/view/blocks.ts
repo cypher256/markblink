@@ -1,18 +1,49 @@
+import { LINE } from '../render/syntax/lines'
 import { Slugger } from './slug'
 
 export interface Block {
   /** The block as it came from the document, before features changed it. */
   key: string
   node: ChildNode
+  /** The parts of the block, each with the line of the source where it starts. */
+  lines: [part: Element, line: number][]
 }
 
-export const toBlock = (node: ChildNode): Block => ({
-  key: node instanceof Element ? node.outerHTML : node.textContent!,
-  node,
-})
+/** The lines are not part of the key, or one new line would change all that is below it. */
+export function toBlock(node: ChildNode, linesBefore = 0): Block {
+  if (!(node instanceof Element)) return { key: node.textContent!, node, lines: [] }
+  const lines: Block['lines'] = []
+  for (const part of [node, ...node.querySelectorAll(`[${LINE}]`)]) {
+    const line = Number(part.getAttribute(LINE))
+    part.removeAttribute(LINE)
+    if (line > 0) lines.push([part, line + linesBefore])
+  }
+  return { key: node.outerHTML, node, lines }
+}
+
+function showLines(lines: Block['lines']): void {
+  for (const [part, line] of lines) {
+    const count = part.matches('pre, code')
+      ? part.textContent.replace(/\n$/, '').split('\n').length
+      : 1
+    const text = Array.from({ length: count }, (_, i) => line + i).join('\n')
+    part.setAttribute(LINE, text)
+  }
+}
+
+/** Shows the lines of a block that is still the same, but may have moved in the source. */
+function moveLines(block: Block, { lines }: Block): void {
+  if (lines.every(([, line], i) => line === block.lines[i]![1])) return
+  block.lines = block.lines.map(([part], i) => [part, lines[i]![1]])
+  showLines(block.lines)
+}
 
 /** Prepares sanitized HTML for the page and returns its top level nodes. */
-export function prepareBlocks(content: DocumentFragment, slugger: Slugger): Block[] {
+export function prepareBlocks(
+  content: DocumentFragment,
+  slugger: Slugger,
+  linesBefore = 0,
+): Block[] {
   addHeadingIds(content, slugger)
   // Lets a wide table scroll by itself instead of widening the page.
   wrap(content, 'table', 'table-scroller')
@@ -24,7 +55,7 @@ export function prepareBlocks(content: DocumentFragment, slugger: Slugger): Bloc
       block.dir = 'auto'
   }
   dropSpaceBetweenBlocks(content)
-  return [...content.childNodes].map(toBlock)
+  return [...content.childNodes].map((node) => toBlock(node, linesBefore))
 }
 
 const INLINE = 'a, b, br, code, em, i, img, kbd, picture, span, strong, sub, sup, video'
@@ -87,8 +118,13 @@ export class BlockList {
     const kept = new Set<Node>()
     this.#shown = blocks.map((block) => {
       const same = unused.get(block.key)?.shift()
-      if (same) kept.add(this.#inPart(same.node))
-      else added.push(block)
+      if (same) {
+        kept.add(this.#inPart(same.node))
+        moveLines(same, block)
+      } else {
+        added.push(block)
+        showLines(block.lines)
+      }
       return same ?? block
     })
 

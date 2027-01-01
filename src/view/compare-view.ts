@@ -138,7 +138,7 @@ export class CompareView {
       first.tabIndex = -1
       first.focus({ preventScroll: true })
     })
-    return { key: `fold ${codeOf(codes.join())}`, node: button }
+    return { key: `fold ${codeOf(codes.join())}`, node: button, lines: [] }
   }
 
   /** Colors the words that are different, once the features are done with the row. */
@@ -194,7 +194,7 @@ function rowBlock(
   )
   // A change must not hide in something closed.
   if (isChanged) for (const details of row.querySelectorAll('details')) details.open = true
-  return { key: `${kind} ${time} ${codes.join('>')}`, node: row }
+  return { key: `${kind} ${time} ${codes.join('>')}`, node: row, lines: [] }
 }
 
 function cell(side: 'Old' | 'Now', codes: Codes, now: Codes, said?: Said): HTMLElement {

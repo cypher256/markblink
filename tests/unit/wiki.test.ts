@@ -6,7 +6,9 @@ import { renderMarkdown } from '../../src/render/markdown'
 
 const TITLES = { note: '', tip: '', important: '', warning: '', caution: '' }
 const render = (text: string) =>
-  [...renderMarkdown(text, { alertTitles: TITLES })].map(({ html }) => html).join('')
+  [...renderMarkdown(text, { alertTitles: TITLES })]
+    .map(({ html }) => html.replaceAll(/ data-markblink-line="\d+"/g, ''))
+    .join('')
 const written = (text: string) =>
   [...render(text).matchAll(/<span class="wiki-link">(.*?)<\/span>/g)].map(([, link]) => link)
 

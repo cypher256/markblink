@@ -209,6 +209,15 @@
   "font_mono": {
     "message": "고정폭"
   },
+  "lines": {
+    "message": "줄 번호"
+  },
+  "lines_show": {
+    "message": "표시"
+  },
+  "lines_hide": {
+    "message": "숨기기"
+  },
   "textWidth": {
     "message": "본문 너비"
   },

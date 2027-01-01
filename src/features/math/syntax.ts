@@ -1,4 +1,4 @@
-import type { MarkdownIt } from 'markdown-it'
+import type { MarkdownIt, Token } from 'markdown-it'
 
 /**
  * `$inline$`, `` $`inline`$ ``, `$$display$$` and fenced `math`, by GitHub's rules, so that a price
@@ -50,20 +50,23 @@ export function mathSyntax(md: MarkdownIt): void {
   )
 
   const { escapeHtml } = md.utils
-  const block = (tex: string) => `<div class="math math-display">${escapeHtml(tex.trim())}</div>\n`
+  const block = (token: Token) => {
+    token.attrJoin('class', 'math math-display')
+    return `<div${md.renderer.renderAttrs(token)}>${escapeHtml(token.content.trim())}</div>\n`
+  }
   md.renderer.rules.math_inline = (tokens, i) =>
     `<span class="math">${escapeHtml(tokens[i]!.content)}</span>`
   md.renderer.rules.math_block = (tokens, i) => {
     const { block: isBlock, content } = tokens[i]!
     // A `div` would end the paragraph that this is part of.
     return isBlock
-      ? block(content)
+      ? block(tokens[i]!)
       : `<span class="math math-display">${escapeHtml(content.trim())}</span>`
   }
 
   const fence = md.renderer.rules.fence!
   md.renderer.rules.fence = (tokens, i, ...rest) =>
-    tokens[i]!.info.trim() === 'math' ? block(tokens[i]!.content) : fence(tokens, i, ...rest)
+    tokens[i]!.info.trim() === 'math' ? block(tokens[i]!) : fence(tokens, i, ...rest)
 }
 
 interface InlineMath {

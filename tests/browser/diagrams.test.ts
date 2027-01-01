@@ -68,6 +68,13 @@ test('says what is wrong in a diagram, and keeps its source', async ({ page, fil
     /syntax error/,
   ])
   await expect(page.locator('pre code').first()).toContainText('A -> -> B ((')
+  // What is wrong comes first.
+  const top = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((one) => one.getBoundingClientRect().top)
+  expect(await top('.diagram-error')).toBeLessThan(await top('.code-frame pre'))
 })
 
 test('nothing in a diagram runs, or is loaded', async ({ page, context, file }) => {

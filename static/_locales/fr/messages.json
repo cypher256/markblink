@@ -209,6 +209,15 @@
   "font_mono": {
     "message": "Chasse fixe"
   },
+  "lines": {
+    "message": "Numéros de ligne"
+  },
+  "lines_show": {
+    "message": "Afficher"
+  },
+  "lines_hide": {
+    "message": "Masquer"
+  },
   "textWidth": {
     "message": "Largeur du texte"
   },

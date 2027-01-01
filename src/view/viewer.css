@@ -13,8 +13,17 @@
     --content-width: 1012px;
     /* Beside the text, when the window has no more room. */
     --side: clamp(2rem, 5vw, 4rem);
+    /* Between the numbers of the lines and the text, for the lines beside changes. */
+    --beside: 1.1rem;
     --sidebar-width: 320px;
     --header: 3.3rem;
+  }
+
+  /* Room for five digits. */
+  @media (min-width: 40rem) {
+    :root[data-lines='show'] {
+      --side: clamp(3.3rem, 5vw, 4rem);
+    }
   }
 
   :root[data-font='serif'] .markblink {
@@ -121,6 +130,7 @@
   }
 
   .markblink {
+    position: relative;
     box-sizing: border-box;
     max-width: calc(var(--content-width) + 2 * var(--side));
     margin-inline: auto;
@@ -141,9 +151,32 @@
     &.long > .part {
       content-visibility: auto;
       contain-intrinsic-size: auto 200rem;
-      /* Chrome cuts off what sticks out, so leave room for the lines beside changes. */
-      margin-inline: -1rem;
-      padding-inline: 1rem;
+      /* Chrome cuts off what sticks out, so leave room for what is beside the text. */
+      margin-inline: calc(-1 * var(--side));
+      padding-inline: var(--side);
+    }
+
+    /* The numbers are not part of the text, so they are not copied. */
+    @media screen and (min-width: 40rem) {
+      :root[data-lines='show'] & [data-markblink-line]::before {
+        /* As tall as a line of the text that the number belongs to. */
+        --number: calc(0.7 / var(--scale, 1));
+        content: attr(data-markblink-line);
+        position: absolute;
+        inset-inline-end: calc(100% - var(--side) + var(--beside));
+        color: var(--muted);
+        font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        font-size: calc(1em * var(--number));
+        font-style: normal;
+        font-weight: 400;
+        line-height: calc(var(--line-height, 1.75) / var(--number));
+        text-align: end;
+        white-space: pre;
+      }
+
+      :root[data-lines='show'] & tr[data-markblink-line]::before {
+        margin-block-start: 0.65em;
+      }
     }
 
     @media screen {
@@ -223,21 +256,25 @@
     h6 {
       margin-block: 2em 0.7em;
       font-weight: 650;
-      line-height: 1.35;
+      --line-height: 1.35;
+      line-height: var(--line-height);
       text-wrap: balance;
     }
 
     h1 {
+      --scale: 2;
       font-size: 2em;
     }
 
     h2 {
       padding-bottom: 0.3em;
       border-bottom: 1px solid var(--border);
+      --scale: 1.5;
       font-size: 1.5em;
     }
 
     h3 {
+      --scale: 1.25;
       font-size: 1.25em;
     }
 
@@ -344,7 +381,9 @@
       padding: 1em 1.2em;
       border-radius: 0.6em;
       background: var(--surface);
-      line-height: 1.6;
+      --scale: 0.9;
+      --line-height: 1.6;
+      line-height: var(--line-height);
       text-align: left;
       tab-size: 4;
 
@@ -400,12 +439,28 @@
     }
 
     .code-frame {
-      position: relative;
+      /* Not `position`, or the numbers of the lines would be placed from here. */
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      &:has(> pre) {
+        margin-block: 0 1.1em;
+      }
+
+      /* Above the code. */
+      & > .diagram-error {
+        grid-row: 1;
+      }
+
+      & > :is(pre, .copy-button) {
+        grid-area: 2 / 1;
+        margin: 0;
+      }
 
       & > .copy-button {
-        position: absolute;
-        inset-block-start: 0.5rem;
-        inset-inline-end: 0.5rem;
+        z-index: 1;
+        place-self: start end;
+        margin: 0.5rem;
         opacity: 0;
       }
 

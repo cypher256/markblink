@@ -212,6 +212,15 @@
   "font_mono": {
     "message": "Mono"
   },
+  "lines": {
+    "message": "Line numbers"
+  },
+  "lines_show": {
+    "message": "Show"
+  },
+  "lines_hide": {
+    "message": "Hide"
+  },
   "textWidth": {
     "message": "Text width"
   },

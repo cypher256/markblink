@@ -212,6 +212,15 @@
   "font_mono": {
     "message": "等幅"
   },
+  "lines": {
+    "message": "行番号"
+  },
+  "lines_show": {
+    "message": "表示"
+  },
+  "lines_hide": {
+    "message": "非表示"
+  },
   "textWidth": {
     "message": "本文の幅"
   },

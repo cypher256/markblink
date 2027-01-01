@@ -1,5 +1,6 @@
 export type Theme = 'auto' | 'light' | 'sepia' | 'dark' | 'dim' | 'warm'
 export type Font = 'sans' | 'serif' | 'mono'
+export type Lines = 'show' | 'hide'
 /** In the text itself, or with the old version above the new one, or beside it. */
 export type ChangesAs = 'text' | 'inline' | 'side'
 export type SidebarTab = 'outline' | 'folder' | 'recent'
@@ -7,6 +8,8 @@ export type SidebarTab = 'outline' | 'folder' | 'recent'
 export interface Settings {
   theme: Theme
   font: Font
+  /** Whether the lines of the source are numbered beside the text. */
+  lines: Lines
   /** The most the text may take of a wide window, in pixels. */
   textWidth: number
   sidebar: boolean
@@ -27,6 +30,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   theme: 'auto',
   font: 'sans',
+  lines: 'show',
   textWidth: 1012,
   sidebar: true,
   sidebarWidth: 320,
@@ -42,11 +46,12 @@ export const LIMITS = {
   sidebarWidth: { min: 220, max: 560, step: 1 },
 }
 
-export type Look = Pick<Settings, 'theme' | 'font' | 'textWidth' | 'sidebarWidth'>
+export type Look = Pick<Settings, 'theme' | 'font' | 'lines' | 'textWidth' | 'sidebarWidth'>
 
-export const lookOf = ({ theme, font, textWidth, sidebarWidth }: Look): Look => ({
+export const lookOf = ({ theme, font, lines, textWidth, sidebarWidth }: Look): Look => ({
   theme,
   font,
+  lines,
   textWidth,
   sidebarWidth,
 })

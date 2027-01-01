@@ -1,5 +1,6 @@
 import { request } from '../messages'
 import { loadedParts } from '../parts'
+import { LINE } from '../render/syntax/lines'
 import { readCss } from '../settings'
 import { GONE, MARK } from './changes'
 import { download } from './download'
@@ -18,7 +19,7 @@ export async function savePage(article: HTMLElement): Promise<boolean> {
   // It is behind its source, or behind an old version.
   copy.hidden = false
   for (const element of copy.querySelectorAll('.ui')) element.remove()
-  for (const name of [MARK, GONE])
+  for (const name of [MARK, GONE, LINE])
     for (const element of copy.querySelectorAll(`[${name}]`)) element.removeAttribute(name)
   for (const opener of copy.querySelectorAll('.image-button'))
     opener.replaceWith(...opener.childNodes)

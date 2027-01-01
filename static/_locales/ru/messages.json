@@ -209,6 +209,15 @@
   "font_mono": {
     "message": "Моноширинный"
   },
+  "lines": {
+    "message": "Номера строк"
+  },
+  "lines_show": {
+    "message": "Показывать"
+  },
+  "lines_hide": {
+    "message": "Скрывать"
+  },
   "textWidth": {
     "message": "Ширина текста"
   },

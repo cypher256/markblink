@@ -209,6 +209,15 @@
   "font_mono": {
     "message": "等寬"
   },
+  "lines": {
+    "message": "行號"
+  },
+  "lines_show": {
+    "message": "顯示"
+  },
+  "lines_hide": {
+    "message": "隱藏"
+  },
   "textWidth": {
     "message": "內文寬度"
   },

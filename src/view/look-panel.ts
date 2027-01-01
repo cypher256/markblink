@@ -93,8 +93,9 @@ export class LookPanel {
 
   /** Saves what is still waiting to be saved. */
   #save(): void {
-    const { font, ...layout } = this.#unsaved
+    const { font, lines, ...layout } = this.#unsaved
     if (font !== undefined) void saveSettings({ font })
+    if (lines !== undefined) void saveSettings({ lines })
     if (Object.keys(layout).length > 0) this.saveLayout()
     if (this.#cssTimer) void saveCss(this.#css)
     clearTimeout(this.#timer)
@@ -178,6 +179,7 @@ export class LookPanel {
       this.#share(),
       this.#heading('lookAllFiles'),
       this.#choice('font', ['sans', 'serif', 'mono']),
+      this.#choice('lines', ['show', 'hide']),
       this.#cssEditor(),
       footer,
       help,
@@ -247,7 +249,7 @@ export class LookPanel {
     return line
   }
 
-  #choice<K extends 'theme' | 'font'>(name: K, values: Look[K][]): HTMLElement {
+  #choice<K extends 'theme' | 'font' | 'lines'>(name: K, values: Look[K][]): HTMLElement {
     const group = document.createElement('div')
     group.className = 'look-choice'
     group.role = 'radiogroup'

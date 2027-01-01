@@ -356,6 +356,7 @@ export class DocumentView {
     if (!this.#source.element.hidden) void this.#source.show(text)
 
     const { frontMatter, body } = splitFrontMatter(text)
+    const linesBefore = frontMatter ? countLines(text) - countLines(body) : 0
     const slugger = new Slugger()
     const blocks = frontMatter ? [toBlock(buildFrontMatter(frontMatter))] : []
     // Shows what is ready, and gives the page time to appear and to react. Answers whether to go on.
@@ -370,7 +371,7 @@ export class DocumentView {
     for (const { html, preview } of renderMarkdown(body, { alertTitles })) {
       if (preview && !started) continue
       if (started && !isFirst && !(await pause(blocks))) return
-      const part = prepareBlocks(sanitize(html), preview ? new Slugger() : slugger)
+      const part = prepareBlocks(sanitize(html), preview ? new Slugger() : slugger, linesBefore)
       if (started && isFirst) await doEarly(part)
       if (preview) {
         if (!(await pause([...blocks, ...part]))) return
@@ -509,6 +510,8 @@ export async function createView(): Promise<DocumentView> {
   if (missed) follow()
   return view
 }
+
+const countLines = (text: string) => text.split(/\r\n?|\n/).length
 
 const elementsOf = (blocks: Block[]) =>
   blocks.map(({ node }) => node).filter((node) => node instanceof Element)

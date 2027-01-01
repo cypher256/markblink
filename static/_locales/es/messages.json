@@ -209,6 +209,15 @@
   "font_mono": {
     "message": "Monoespaciada"
   },
+  "lines": {
+    "message": "Números de línea"
+  },
+  "lines_show": {
+    "message": "Mostrar"
+  },
+  "lines_hide": {
+    "message": "Ocultar"
+  },
   "textWidth": {
     "message": "Ancho del texto"
   },

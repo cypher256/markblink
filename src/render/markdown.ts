@@ -3,6 +3,7 @@ import footnote from 'markdown-it-footnote'
 import { features } from '../features'
 import { alert, type AlertTitles } from './syntax/alert'
 import { eastAsianBreaks } from './syntax/east-asian-breaks'
+import { lines } from './syntax/lines'
 import { taskList } from './syntax/task-list'
 
 export interface RenderOptions {
@@ -39,7 +40,7 @@ export function* renderMarkdown(
   const md = new MarkdownIt({ html: true, linkify: true })
   // Link full addresses only. Otherwise names such as README.md become links to websites.
   md.linkify.set({ fuzzyLink: false, fuzzyEmail: false })
-  md.use(footnote).use(taskList).use(alert, alertTitles).use(eastAsianBreaks)
+  md.use(footnote).use(taskList).use(alert, alertTitles).use(eastAsianBreaks).use(lines)
   for (const { sign, syntax } of features) if (!sign || sign.test(text)) syntax?.(md)
 
   const start = cutBeginning(text)

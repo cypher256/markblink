@@ -209,6 +209,15 @@
   "font_mono": {
     "message": "A spaziatura fissa"
   },
+  "lines": {
+    "message": "Numeri di riga"
+  },
+  "lines_show": {
+    "message": "Mostra"
+  },
+  "lines_hide": {
+    "message": "Nascondi"
+  },
   "textWidth": {
     "message": "Larghezza del testo"
   },
