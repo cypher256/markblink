@@ -47,6 +47,9 @@
   "welcomeStep": {
     "message": "On the page that opens, turn on “Allow access to file URLs”."
   },
+  "fileAccessName": {
+    "message": "Allow access to file URLs"
+  },
   "readyTitle": {
     "message": "You’re all set"
   },

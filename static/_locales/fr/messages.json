@@ -21,7 +21,7 @@
     "message": "Attention"
   },
   "fileAccessHelp": {
-    "message": "Les fichiers Markdown de cet ordinateur s’ouvrent en texte brut tant que vous n’activez pas « Autoriser l'accès aux URL de fichier » sur la page de l’extension."
+    "message": "Les fichiers Markdown de cet ordinateur s’ouvrent en texte brut tant que vous n’activez pas « Autoriser l'accès aux URL de fichier » sur la page de l’extension."
   },
   "fileAccessMissing": {
     "message": "Markblink ne peut pas encore lire les fichiers de cet ordinateur. Cliquez pour corriger cela."
@@ -45,7 +45,10 @@
     "message": "Tant que ce réglage est désactivé, les fichiers Markdown de cet ordinateur s’ouvrent en texte brut. Pour votre sécurité, vous seul pouvez l’activer."
   },
   "welcomeStep": {
-    "message": "Sur la page qui s’ouvre, activez « Autoriser l'accès aux URL de fichier »."
+    "message": "Sur la page qui s’ouvre, activez « Autoriser l'accès aux URL de fichier »."
+  },
+  "fileAccessName": {
+    "message": "Autoriser l'accès aux URL de fichier"
   },
   "readyTitle": {
     "message": "Tout est prêt"
@@ -54,7 +57,7 @@
     "message": "Faites glisser un fichier Markdown dans un onglet du navigateur pour le lire."
   },
   "headingLink": {
-    "message": "Lien vers « $TITLE$ »",
+    "message": "Lien vers « $TITLE$ »",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -118,7 +121,7 @@
     "message": "Tout effacer"
   },
   "recentRemove": {
-    "message": "Retirer « $TITLE$ » de la liste",
+    "message": "Retirer « $TITLE$ » de la liste",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -126,7 +129,7 @@
     }
   },
   "pin": {
-    "message": "Épingler « $TITLE$ »",
+    "message": "Épingler « $TITLE$ »",
     "placeholders": {
       "title": {
         "content": "$1"
@@ -134,7 +137,7 @@
     }
   },
   "unpin": {
-    "message": "Désépingler « $TITLE$ »",
+    "message": "Désépingler « $TITLE$ »",
     "placeholders": {
       "title": {
         "content": "$1"

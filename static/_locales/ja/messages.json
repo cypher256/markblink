@@ -47,6 +47,9 @@
   "welcomeStep": {
     "message": "開いた画面で「ファイルの URL へのアクセスを許可する」をオンにしてください。"
   },
+  "fileAccessName": {
+    "message": "ファイルの URL へのアクセスを許可する"
+  },
   "readyTitle": {
     "message": "準備ができました"
   },

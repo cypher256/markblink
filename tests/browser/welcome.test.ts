@@ -14,6 +14,7 @@ test('says when the extension is ready after the user allows files', async ({
 
   await page.goto(`chrome-extension://${settings.id}/welcome.html`)
   await expect(page.getByRole('button')).toBeVisible()
+  await expect(page.locator('.switch')).toBeVisible()
   // What the first installation does when files are not allowed yet.
   await page.evaluate(() => chrome.storage.local.set({ waitingForFileAccess: true }))
 

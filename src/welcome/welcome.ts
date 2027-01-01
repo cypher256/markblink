@@ -10,6 +10,19 @@ function add<K extends 'h1' | 'p' | 'button'>(tag: K, name: string): HTMLElement
   return element
 }
 
+/** What to look for on the page of Chrome, which has many switches. */
+function drawSwitch(): void {
+  const picture = document.createElement('div')
+  picture.className = 'switch'
+  // The step says it in words, and the button before it does the same for the keyboard.
+  picture.ariaHidden = 'true'
+  picture.addEventListener('click', openFileAccessSetting)
+  const [off, on] = [document.createElement('span'), document.createElement('span')]
+  on.className = 'on'
+  picture.append(text('fileAccessName'), off, '→', on)
+  document.querySelector('main')!.append(picture)
+}
+
 async function start(): Promise<void> {
   document.documentElement.lang = chrome.i18n.getUILanguage()
   if (await hasFileAccess()) {
@@ -19,8 +32,9 @@ async function start(): Promise<void> {
   }
   add('h1', 'welcomeTitle')
   add('p', 'welcomeHelp')
-  add('p', 'welcomeStep')
   add('button', 'fileAccessOpen').addEventListener('click', openFileAccessSetting)
+  add('p', 'welcomeStep')
+  drawSwitch()
 }
 
 start().catch(console.error)

@@ -47,6 +47,9 @@
   "welcomeStep": {
     "message": "Nella pagina che si apre, attiva “Consenti l'accesso agli URL dei file”."
   },
+  "fileAccessName": {
+    "message": "Consenti l'accesso agli URL dei file"
+  },
   "readyTitle": {
     "message": "Tutto pronto"
   },

@@ -47,6 +47,9 @@
   "welcomeStep": {
     "message": "在打开的页面上，开启“允许访问文件网址”。"
   },
+  "fileAccessName": {
+    "message": "允许访问文件网址"
+  },
   "readyTitle": {
     "message": "准备就绪"
   },

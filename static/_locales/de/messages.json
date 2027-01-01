@@ -47,6 +47,9 @@
   "welcomeStep": {
     "message": "Aktivieren Sie auf der Seite, die sich öffnet, „Zugriff auf Datei-URLs zulassen“."
   },
+  "fileAccessName": {
+    "message": "Zugriff auf Datei-URLs zulassen"
+  },
   "readyTitle": {
     "message": "Alles bereit"
   },
