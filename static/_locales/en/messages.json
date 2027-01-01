@@ -1,9 +1,6 @@
 {
-  "name": {
-    "message": "Markblink – Markdown Viewer"
-  },
   "description": {
-    "message": "Opens Markdown files in a blink, ready to read. Your documents stay on your device."
+    "message": "A fast, private Markdown viewer. See what changed, even after AI edits. Diagrams, math and folder search. Files stay on your device."
   },
   "frontMatter": {
     "message": "Front matter"

@@ -1,17 +1,17 @@
 # Chrome Web Store listing
 
-The name and the short description are in `static/_locales`.
+The name is in `static/manifest.json`, and the short description is in `static/_locales`.
 
 Category: Developer Tools. Website: https://github.com/cypher256/markblink. Privacy policy: https://github.com/cypher256/markblink/blob/main/PRIVACY.md
 
 ## English
 
-Open a Markdown (.md) file in Chrome and read it. That is all you need to know.
+Markblink is a Markdown viewer for Chrome. Open a .md file, such as a README or a plan written by AI, and start reading.
 
 FAST
 Even a very long document does not keep you waiting. The text of a 100 KB file starts to appear in about 0.15 seconds (opened from disk in Chrome 151 on a Mac).
 
-ALWAYS UP TO DATE
+UPDATES WHEN THE FILE CHANGES
 Markblink is for reading. Keep writing in the editor you already use, and leave the document open here, even while an AI is working on it. About a second after it is saved on your computer, the page updates. A line in the margin marks what is new, and you can see it side by side with what was there before. The text you are reading does not move.
 
 YOUR WHOLE PROJECT
@@ -21,7 +21,7 @@ EASY TO READ
 Everything looks familiar if you use GitHub, including colored code, math and diagrams. Choose the theme, the font and the text width in the settings.
 
 SAFE
-Your documents are never sent anywhere. There is no server and no account. If a document includes images from the web, the browser loads them, just as it would on any web page. Markblink reads local files only after you turn on a setting in Chrome, and websites only if you allow them. It is open source under the MIT license.
+Your documents are never sent anywhere. There is no server and no account. If a document includes images from the web, the browser loads them, just as it would on any web page. Markblink reads from your disk only after you turn on a setting in Chrome, and from websites only if you allow them. It is open source under the MIT license.
 
 GET STARTED
 
@@ -33,12 +33,12 @@ Free for everyone, at home and at work. Questions and ideas: https://github.com/
 
 ## 日本語
 
-Markdown（.md）のファイルを Chrome で開くと、読みやすい形で表示されます。使い方は、これだけです。
+Markblink は、Chrome で使う Markdown ビューアです。README や、AI が書いた設計書などの .md ファイルを開くと、読みやすい形で表示されます。
 
 速い
 とても長い文書でも、待たずに読み始められます。100KB なら、最初の文字が出るまで約 0.15 秒です（パソコンにある文書を、Mac の Chrome 151 で開いて測定）。
 
-いつも最新
+ファイルの変更をすぐ画面に反映
 Markblink は、読むための拡張機能です。書くのは、いつものエディターで。AI やエディターが書き換えている間も、開いたままで大丈夫です。パソコンにあるファイルが保存されると、約1秒で画面に反映されます。新しくなった所には線が付き、前の内容と並べて見比べることもできます。読んでいる場所は動きません。
 
 プロジェクトをまるごと
@@ -54,6 +54,6 @@ GitHub で見慣れた形で表示します。コードには色が付き、数�
 
 1. Markblink を Chrome に追加します。
 2. 開いた案内ページのボタンを押し、「ファイルの URL へのアクセスを許可する」をオンにします。
-3. 読みたい Markdown ファイルを、ブラウザーのタブにドラッグします。
+3. README.md など、読みたいものをブラウザーのタブにドラッグします。
 
 個人でも会社でも、無料で使えます。ご質問とご要望: https://github.com/cypher256/markblink/issues

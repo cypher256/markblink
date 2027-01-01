@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "__MSG_name__",
+  "name": "Markdown Viewer - Markblink",
   "short_name": "Markblink",
   "description": "__MSG_description__",
   "version": "2027.101.157",

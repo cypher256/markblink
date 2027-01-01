@@ -1,9 +1,6 @@
 {
-  "name": {
-    "message": "Markblink – Markdown ビューア"
-  },
   "description": {
-    "message": "Markdown ファイルをすばやく開き、読みやすく表示します。文書が外部に送信されることはありません。"
+    "message": "高速で安全な Markdown ビューア。AI が書き換えても、変わった所が一目で分かります。図、数式、フォルダ全体の検索に対応。文書は外部に送信されません。"
   },
   "frontMatter": {
     "message": "文書の設定"

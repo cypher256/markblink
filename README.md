@@ -1,10 +1,10 @@
 <img src="assets/icon.svg" width="96" alt="" />
 
-# Markblink – Markdown Viewer
+# Markdown Viewer - Markblink
 
 **English** · [日本語](README.ja.md)
 
-Opens Markdown files in a blink. Your documents stay on your device.
+A fast, private Markdown viewer. See what changed, even after AI edits. Your documents stay on your device.
 
 ![A plan with a diagram, a task list and a table, next to its table of contents](store/images/en-1.png)
 
@@ -21,15 +21,6 @@ To see it in action, [watch the 21-second video](https://www.youtube.com/watch?v
 > This page describes the latest source. Some of it may not be in the version in the store yet. To use it now, [build it from source](#build-it-from-source).
 
 ## How to use
-
-### Open files with a double-click
-
-Once `.md` files open in Chrome or Edge, a double-click is all it takes to read one in Markblink. No extension can change which app opens your files, so you have to change it yourself, but only once.
-
-- **Mac:** In Finder, select an `.md` file and press <kbd>⌘I</kbd>. Under **Open with**, choose the browser that has Markblink, then click **Change All**.
-- **Windows:** In **Settings** > **Apps** > **Default apps**, search for `.md` and choose the browser that has Markblink.
-
-To open a file in your editor instead, right-click the file and choose your editor.
 
 ### What the marks mean
 
@@ -77,7 +68,7 @@ The lines and dots stay until you press ✓, even if you open another document o
 
 ![The panel for theme, width and font, open next to a document](store/images/en-3.png)
 
-## Always up to date
+## Updates when the file changes
 
 Leave a document open while an AI or an editor works on it. When the file on your computer is saved, the page updates in about a second. Images that are added or redrawn later show up, too. You never have to reload.
 
@@ -118,9 +109,18 @@ One thing to know: if a document includes images from the web, Chrome loads them
 
 Find in page, translate, the back button and links to headings work as on any page. You can also print a document, or save it as a single HTML file.
 
+## Open files with a double-click
+
+Once `.md` files open in Chrome or Edge, a double-click is all it takes to read one in Markblink. No extension can change which app opens your files, so you have to change it yourself, but only once.
+
+- **Mac:** In Finder, select an `.md` file and press <kbd>⌘I</kbd>. Under **Open with**, choose the browser that has Markblink, then click **Change All**.
+- **Windows:** In **Settings** > **Apps** > **Default apps**, search for `.md` and choose the browser that has Markblink.
+
+To open a file in your editor instead, right-click the file and choose your editor.
+
 ## Questions
 
-**How do I open a Markdown file?** Drag it into Chrome, or open a folder in Chrome and choose the file. You can also [open files with a double-click](#open-files-with-a-double-click).
+**How do I open an .md file in Chrome?** Add Markblink, allow it to read your files, and drag the file into a Chrome window, or open a folder in Chrome and choose the file. You can also [open files with a double-click](#open-files-with-a-double-click).
 
 **Why do I have to turn on “Allow access to file URLs”?** In Chrome, only you can decide whether an extension may read files on your computer. Markblink takes you to the switch when you install it. While the switch is off, Markdown files on your computer open as plain text and the toolbar button shows a “!”. Click the button to get back to the switch.
 
@@ -146,6 +146,8 @@ npm run build
 3. Drag a Markdown file into Chrome.
 
 Please [open an issue](https://github.com/cypher256/markblink/issues) to share an idea or report a problem. To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+If you find Markblink useful, [a review in the Chrome Web Store](https://chromewebstore.google.com/detail/gedabfjogljejpplkeimpjnlmmdphkil/reviews) helps other people find it.
 
 ## Author
 
