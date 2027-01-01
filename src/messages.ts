@@ -65,6 +65,8 @@ export interface Requests {
   styles: { input: { parts: PartName[] }; output: string }
   /** What Chrome shows for a local folder. Only a local file may ask. */
   folder: { input: { url: string }; output: string }
+  /** The text of a script for a worker, which cannot load it from the extension on every page. */
+  script: { input: { name: 'graphviz' | 'plantuml' }; output: string }
   /** The documents of the project that names stand for, as in `[[name]]`. Only a local file may ask. */
   named: { input: { names: string[] }; output: [name: string, href: string][] }
   /** Keep the layout for the project of the page, which may be closing. */

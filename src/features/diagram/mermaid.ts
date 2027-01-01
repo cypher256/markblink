@@ -4,10 +4,10 @@ import { providePart } from '../../parts'
 let count = 0
 let prepared: 'light' | 'dark' | undefined
 
-providePart('diagram', async (source, theme) => {
+providePart('mermaid', async (source, theme) => {
   if (theme !== prepared) prepare(theme)
   prepared = theme
-  const { svg } = await mermaid.render(`markblink-diagram-${count++}`, source)
+  const { svg } = await mermaid.render(`markblink-mermaid-${count++}`, source)
   return svg
 })
 

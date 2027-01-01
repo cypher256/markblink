@@ -20,6 +20,17 @@ const ALLOWED_STYLES = new Set([
 ])
 
 /**
+ * The same for a drawing that a library has made of a text in the document. Nothing in it may load a
+ * file or color the page around it.
+ */
+export const sanitizeDrawing = (svg: string): string =>
+  DOMPurify.sanitize(svg, {
+    USE_PROFILES: { svg: true },
+    FORBID_TAGS: ['image', 'style'],
+    FORBID_ATTR: ['style'],
+  })
+
+/**
  * Removes scripts and anything else that could act on its own from a document's HTML.
  *
  * Do not use DOMPurify's own nodes (`RETURN_DOM_FRAGMENT`) here. In a content script, removing an

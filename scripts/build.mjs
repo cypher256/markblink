@@ -32,7 +32,9 @@ const options = {
     folder: 'src/folder/folder.ts',
     code: 'src/features/code/part.ts',
     math: 'src/features/math/part.ts',
-    diagram: 'src/features/diagram/part.ts',
+    mermaid: 'src/features/diagram/mermaid.ts',
+    plantuml: 'src/features/diagram/plantuml.ts',
+    graphviz: 'src/features/diagram/graphviz.ts',
     popup: 'src/popup/popup.ts',
     welcome: 'src/welcome/welcome.ts',
   },
@@ -40,7 +42,8 @@ const options = {
   bundle: true,
   // Scripts that run in pages cannot be modules.
   format: 'iife',
-  external: ['chrome-extension:*'],
+  // Graphviz asks for `url` only outside a browser.
+  external: ['chrome-extension:*', 'url'],
   plugins: [katexFonts],
   target: 'chrome123',
   // The icon in the sidebar becomes a part of the style sheet.

@@ -5,7 +5,7 @@ test.use({ siteAccess: true })
 const pages = {
   '/readme.md': {
     type: 'text/plain; charset=utf-8',
-    body: '# Raw file\n\n| a |\n|---|\n| b |\n',
+    body: '# Raw file\n\n| a |\n|---|\n| b |\n\n```dot\ndigraph { a }\n```\n',
     // The headers of raw files on GitHub.
     headers: {
       'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
@@ -42,6 +42,9 @@ test('shows Markdown only on the sites the user allows', async ({
   await visit('/readme.md')
   await expect(page.locator('article h1')).toHaveText('Raw file')
   await expect(page.locator('td')).toHaveCSS('border-top-style', 'solid')
+  // This site lets nothing draw it.
+  await expect(page.locator('code.language-dot')).toBeVisible()
+  await expect(page.locator('.diagram-error')).toHaveCount(0)
   await visit('/api/readme')
   await expect(page.locator('article h1')).toHaveText('From an API')
   await visit('/notes.txt')

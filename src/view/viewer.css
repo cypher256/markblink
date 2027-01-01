@@ -597,6 +597,12 @@
     font-weight: 650;
   }
 
+  /* Also where a drawing is enlarged. */
+  .on-paper {
+    background: #ffffff;
+    color: #000000;
+  }
+
   .diagram-dark {
     display: none;
   }

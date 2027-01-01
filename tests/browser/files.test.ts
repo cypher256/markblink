@@ -80,11 +80,11 @@ test('saves one file that works alone', async ({ page, context, file }) => {
   await page.goto(
     await file(
       'a.md',
-      '# A: "test"\n\n![red](red.png) ![gone](gone.png)\n\n$x^2$\n\n```mermaid\ngraph LR\nA-->B\n```\n\n[next](b.md)\n',
+      '# A: "test"\n\n![red](red.png) ![gone](gone.png)\n\n$x^2$\n\n```mermaid\ngraph LR\nA-->B\n```\n\n```dot\ndigraph { a -> b }\n```\n\n[next](b.md)\n',
     ),
   )
   await expect(page.locator('.katex')).toBeVisible()
-  await expect(page.locator('.diagram')).toBeVisible()
+  await expect(page.locator('.diagram')).toHaveCount(2)
   const saving = page.waitForEvent('download')
   await page.keyboard.press('Alt+Shift+H')
   const download = await saving
@@ -99,6 +99,7 @@ test('saves one file that works alone', async ({ page, context, file }) => {
   await expect(saved.locator('h1')).toHaveText('A: "test"')
   expect(await saved.evaluate(() => document.images[0]!.naturalWidth)).toBe(1)
   await expect(saved.locator('.diagram svg').first()).toBeVisible()
+  await expect(saved.locator('.diagram').nth(1).locator('svg').first()).toBeVisible()
   const fonts = () => document.fonts.ready.then(() => document.fonts.check('16px KaTeX_Math'))
   expect(await saved.evaluate(fonts)).toBe(true)
 })

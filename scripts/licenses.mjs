@@ -15,6 +15,20 @@ export function bundledPackages(metafiles) {
   return [...folders]
 }
 
+/** What a package has inside besides its own code. Each license is a file in `licenses`. */
+const INSIDE = {
+  '@plantuml/core': [
+    ['Viz.js 3.24.0', 'MIT', 'https://github.com/mdaines/viz-js', 'viz-js'],
+    [
+      'Graphviz 14.1.1',
+      'EPL-1.0',
+      'https://gitlab.com/graphviz/graphviz/-/tree/14.1.1',
+      'graphviz',
+    ],
+    ['Expat', 'MIT', 'https://github.com/libexpat/libexpat', 'expat'],
+  ],
+}
+
 /** Writes down the license of every package, as their licenses ask for. */
 export async function licenseList(folders) {
   const packages = await Promise.all(
@@ -27,7 +41,13 @@ export async function licenseList(folders) {
       const text = file ? await readFile(join(folder, file), 'utf8') : await parentLicense(folder)
       if (!/copyright/i.test(text)) throw new Error(`No license text in ${folder}`)
       const url = typeof repository === 'string' ? repository : repository?.url
-      return { name, version, license, url, text }
+      const inside = await Promise.all(
+        (INSIDE[name] ?? []).map(async ([name, license, url, file]) => {
+          const text = await readFile(new URL(`../licenses/${file}.txt`, import.meta.url), 'utf8')
+          return `\n\nIt contains ${name}\nLicense: ${license}\nSource: ${url}\n\n${text.trim()}`
+        }),
+      )
+      return { name, version, license, url, text: text.trim() + inside.join('') }
     }),
   )
   const seen = new Map(packages.map((entry) => [`${entry.name}@${entry.version}`, entry]))

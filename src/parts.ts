@@ -7,12 +7,12 @@ import { request } from './messages'
 export interface Parts {
   code: (code: string, language: string) => Promise<string | null>
   math: (tex: string, display: boolean) => string
-  diagram: (source: string, theme: 'light' | 'dark') => Promise<string>
+  mermaid: (source: string, theme: 'light' | 'dark') => Promise<string>
 }
 
 export type PartName = keyof Parts
 
-const PART_NAMES: PartName[] = ['code', 'math', 'diagram']
+const PART_NAMES: PartName[] = ['code', 'math', 'mermaid']
 const store = globalThis as typeof globalThis & { markblinkParts?: Partial<Parts> }
 const loading = new Map<PartName, Promise<unknown>>()
 

@@ -57,6 +57,8 @@ async function answer(
       return readStyles(message.parts)
     case 'folder':
       return url.startsWith('file:') ? readFolder(message.url) : null
+    case 'script':
+      return (await fetch(chrome.runtime.getURL(`${message.name}.js`))).text()
     case 'named':
       return url.startsWith('file:') ? findDocuments(url, message.names) : null
     case 'layout': {
