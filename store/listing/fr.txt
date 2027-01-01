@@ -1,0 +1,24 @@
+Markblink affiche le Markdown dans Chrome, sous une forme agréable à lire. Ouvrez un fichier .md, par exemple un README ou un plan rédigé par une IA, et commencez à lire.
+
+RAPIDE
+Même un très long document ne vous fait pas attendre. Qu’il pèse 100 Ko ou 1 Mo, ses premières lignes apparaissent en 0,17 seconde environ (fichier local, mesuré avec Chrome 151 sur un Mac).
+
+SE MET À JOUR QUAND LE FICHIER CHANGE
+Markblink sert à lire. Continuez à écrire dans votre éditeur habituel et laissez le document ouvert ici, même pendant qu’une IA y travaille. Environ une seconde après l’enregistrement sur votre ordinateur, la page s’actualise. Un trait dans la marge signale les nouveautés, et vous pouvez les voir à côté de la version précédente. Le passage que vous lisez ne bouge pas.
+
+TOUT VOTRE PROJET
+La barre latérale présente les documents Markdown de votre projet. Cherchez dans l’ensemble des textes et allez directement à la ligne voulue.
+
+AGRÉABLE À LIRE
+Si vous utilisez GitHub, tout vous sera familier, y compris le code en couleur, les formules et les diagrammes. Choisissez le thème, la police et la largeur du texte dans les réglages.
+
+SÛR
+Vos documents ne sont jamais envoyés où que ce soit. Il n’y a ni serveur ni compte. Si un document contient des images du web, le navigateur les charge, comme sur n’importe quelle page. Markblink ne lit votre disque qu’après votre autorisation dans Chrome, et ne lit les sites web que si vous l’y autorisez. Le code source est publié sous licence MIT.
+
+POUR COMMENCER
+
+1. Ajoutez Markblink à Chrome.
+2. Cliquez sur le bouton de la page qui s’ouvre et activez « Autoriser l'accès aux URL de fichier ».
+3. Faites glisser un fichier Markdown dans un onglet.
+
+Gratuit pour tous, à la maison comme au travail. Questions et idées : https://github.com/cypher256/markblink/issues
