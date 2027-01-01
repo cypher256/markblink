@@ -105,7 +105,9 @@ One thing to know: if a document includes images from the web, Chrome loads them
 ## What it shows
 
 - GitHub Flavored Markdown: tables, task lists, footnotes, alerts and emoji names. Also `==marked text==` and YAML or TOML front matter.
-- Syntax-highlighted code with a copy button, math with KaTeX, and Mermaid diagrams. Diagrams and images can be enlarged.
+- Syntax-highlighted code with a copy button, and math with KaTeX.
+- Mermaid, PlantUML and Graphviz diagrams. They are drawn in your browser, and nothing in them is sent anywhere. Diagrams and images can be enlarged. PlantUML themes, `!include` and the standard library (such as C4) are not supported. On websites with strict security settings, such as `raw.githubusercontent.com`, PlantUML and Graphviz diagrams are shown as text.
+- Wiki links, as in Obsidian: `[[name]]`, `[[name|display text]]` and `[[name#heading]]` link to the document with that name, wherever it is in the project. Wiki links work only in local files.
 - A search through all Markdown files of a project. Results appear as you type, and open at the line you choose. Press **Aa** in the search field to match case.
 - Links to the document you are reading. Below the table of contents, open the list of lines in the project that link to it, and go to any of them.
 - A sidebar with a table of contents, a tree of your project’s Markdown files and, if you turn it on, a list of recent files. You can pin the ones you use most. To make the sidebar wider or narrower, drag its edge or use the slider in the settings.

@@ -12,17 +12,17 @@
 
 ## Permissions, and why
 
-| Permission              | When it is requested        | Why                                                                                                                                                  |
-| ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `file:///*`             | At installation             | To show local Markdown files. It has no effect until the user turns on “Allow access to file URLs”                                                   |
-| `activeTab`             | At installation             | To show the current page when the user presses the toolbar button. Access ends when the user leaves the page                                         |
-| `scripting`             | At installation             | To run the viewer on the pages listed here                                                                                                           |
-| `storage`               | At installation             | To keep the settings and, if turned on, the list of recent files. Also, in memory only, what was searched for and what the sidebar of each tab shows |
-| Websites, one at a time | When the user allows a site | To always show Markdown on that site. The user can revoke it in Chrome                                                                               |
+| Permission              | When it is requested        | Why                                                                                                                                                                  |
+| ----------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file:///*`             | At installation             | To show local Markdown files. It has no effect until the user turns on “Allow access to file URLs”                                                                   |
+| `activeTab`             | At installation             | To show the current page when the user presses the toolbar button. Access ends when the user leaves the page                                                         |
+| `scripting`             | At installation             | To run the viewer on the pages listed here                                                                                                                           |
+| `storage`               | At installation             | To store the settings and, if turned on, the list of recent files. Document content is kept in memory only. The [privacy policy](PRIVACY.md) explains what is stored |
+| Websites, one at a time | When the user allows a site | To always show Markdown on that site. The user can revoke it in Chrome                                                                                               |
 
 ## Protection against malicious documents
 
-A document can come from anyone. Its HTML goes through [DOMPurify](https://github.com/cure53/DOMPurify) and further checks that keep only what is needed for reading: no scripts, event handlers, forms or style sheets, and only styles that cannot load files or reposition text. Mermaid runs at its strictest security level, and KaTeX runs with trusted commands disabled.
+A document can come from anyone. Its HTML goes through [DOMPurify](https://github.com/cure53/DOMPurify) and further checks that keep only what is needed for reading: no scripts, event handlers, forms or style sheets, and only styles that cannot load files or reposition text. Mermaid runs at its strictest security level, and KaTeX runs with trusted commands disabled. PlantUML and Graphviz diagrams are drawn in a web worker, separate from the page, and the resulting images are sanitized before they are shown.
 
 ## Deploy Markblink across your organization
 
