@@ -1,4 +1,4 @@
-import { mkdir, utimes, writeFile } from 'node:fs/promises'
+import { mkdir, rename, utimes, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import type { BrowserContext, Locator, Page } from '@playwright/test'
 import { background, expect, hear, test } from './extension'
@@ -69,6 +69,51 @@ test('marks what is new when the file changes, and nothing before', async ({
   await expect(page.locator('article p')).toHaveCount(3)
   await expect(bar(page)).toBeHidden()
   await expect(gone(page)).toHaveCount(0)
+})
+
+test('lights up the count once for each change, and not when the page opens', async ({
+  page,
+  context,
+  file,
+}) => {
+  const url = await file('a.md', '# A\n\n![picture](one.svg)\n')
+  const box = (width: number) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="9"/>`
+  const picture = await file('one.svg', box(200))
+  // At once, because a file that is empty for a moment may count as another change.
+  const replace = async (url: string, text: string) => {
+    await save(`${url}.new`, text)
+    // Windows refuses it while Chrome reads the file.
+    await expect(() => rename(fileURLToPath(`${url}.new`), fileURLToPath(url))).toPass()
+  }
+  let flashes = 0
+  const session = await context.newCDPSession(page)
+  session.on('Animation.animationStarted', ({ animation }) => {
+    if (animation.type === 'WebAnimation') flashes++
+  })
+  await session.send('Animation.enable')
+  await page.goto(url)
+  await expect(page.locator('article img')).toBeVisible()
+  await pause(context)
+  const text = (words: string) => `# A\n\n![picture](one.svg)\n\n${words}\n`
+  await replace(url, text('One'))
+  await expect.poll(() => flashes).toBe(1)
+  await pause(context)
+  await replace(picture, box(300))
+  await expect.poll(() => flashes).toBe(2)
+
+  // The marks come back, but nothing has changed just now.
+  await pause(context)
+  await page.reload()
+  await counts(page, 2)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await replace(url, text('Two'))
+  await expect(marked(page).last()).toHaveText('Two')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await replace(url, text('Three'))
+  await expect.poll(() => flashes).toBe(3)
+  await pause(context)
+  expect(flashes).toBe(3)
 })
 
 test('marks single items of a list and rows of a table', async ({ page, context, file }) => {

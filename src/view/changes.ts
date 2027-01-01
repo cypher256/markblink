@@ -202,6 +202,13 @@ export class Changes {
     this.#paused = false
     this.#changedAt = Date.parse(modified ?? '')
     this.#mark()
+    this.#flash()
+  }
+
+  /** Lights up the count once, because what has just changed may be off the screen. */
+  #flash(): void {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    this.#count.animate({ backgroundColor: ['var(--mark)', 'transparent'] }, 1500)
   }
 
   /** Tells that `showPictures` has heard of all pictures on the page. */
@@ -222,6 +229,7 @@ export class Changes {
     // It may also be the one that the reader knows, again.
     if (isOther || found.some(([file, { code }]) => this.#knownPictures[file] !== code))
       this.#mark()
+    if (isOther) this.#flash()
     this.#keep(true)
   }
 

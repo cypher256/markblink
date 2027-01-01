@@ -779,6 +779,10 @@
       white-space: nowrap;
     }
 
+    & p > span {
+      border-radius: 0.2rem;
+    }
+
     & small {
       display: block;
       color: var(--muted);
