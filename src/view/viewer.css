@@ -67,6 +67,9 @@
 
     /* On the page of a folder, which has no header. */
     body > & {
+      /* The list of files begins at the same height, and must not cover the links. */
+      position: relative;
+      z-index: 1;
       box-sizing: border-box;
       max-width: calc(var(--content-width) + 2 * var(--side));
       height: 2.6rem;
