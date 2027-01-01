@@ -1,4 +1,5 @@
 import { decodeHTMLStrict } from 'entities'
+import { readWikiLink, WIKI } from './wiki'
 
 /** No longer than Markdown allows for a name, so that many brackets cannot take forever. */
 export const LABEL = String.raw`(?<!\\)\[((?:[^[\]\\]|\\[^]|\[(?:[^[\]\\]|\\[^]){0,999}\]){0,999})\]`
@@ -14,6 +15,7 @@ const LINK = new RegExp(
   String.raw`${CODE}|!?${LABEL}(?:\(\s*${ADDRESS}[^)\n]*\)|\[[^\]\n]*\])`,
   'g',
 )
+const WIKI_LINK = new RegExp(`${CODE}|${WIKI}`, 'g')
 const SIGNS = new RegExp(String.raw`${CODE}|${SIGN}|(${ENTITY})|<[^>\n]*>|[*\x60]`, 'g')
 
 /** Letters that Markdown lets a writer spell out, such as `\*` and `&nbsp;`. */
@@ -23,9 +25,14 @@ export const unescape = (text: string) =>
 const withoutLinks = (text: string) =>
   text.replace(LINK, (whole, _marks, _code, label?: string) => label ?? whole)
 
+const withoutWikiLinks = (text: string) =>
+  text.replace(WIKI_LINK, (whole, _marks, _code, target?: string, shown?: string) =>
+    target ? readWikiLink(target, shown).shown : whole,
+  )
+
 /** About what a reader sees of a piece of Markdown. */
 export const plain = (text: string) =>
-  withoutLinks(withoutLinks(text))
+  withoutLinks(withoutLinks(withoutWikiLinks(text)))
     .replace(
       SIGNS,
       (_, _marks, code?: string, sign?: string, entity?: string) =>

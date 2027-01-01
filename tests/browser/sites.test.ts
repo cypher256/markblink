@@ -12,7 +12,7 @@ const pages = {
       'x-content-type-options': 'nosniff',
     },
   },
-  '/api/readme': { type: 'text/markdown', body: '# From an API\n' },
+  '/api/readme': { type: 'text/markdown', body: '# From an API\n\n[[name]]\n' },
   '/notes.txt': { type: 'text/plain', body: '# Plain text\n' },
   '/page.md': { type: 'text/html', body: '<h1>Already a page</h1>' },
 }

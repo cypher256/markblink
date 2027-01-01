@@ -12,6 +12,7 @@ import { keepSearch, readPastSearches } from './past-searches'
 import { findChanged, keepReading, readAll, recallReading, takeOver } from './readings'
 import { answerSaved, isSaved, saveFile } from './save'
 import { answerSearch } from './search'
+import { findDocuments } from './named'
 import { syncSites } from './sites'
 import { readStyles } from './styles'
 import { keepForTab, recallTab } from './tabs'
@@ -56,6 +57,8 @@ async function answer(
       return readStyles(message.parts)
     case 'folder':
       return url.startsWith('file:') ? readFolder(message.url) : null
+    case 'named':
+      return url.startsWith('file:') ? findDocuments(url, message.names) : null
     case 'layout': {
       if (tab.incognito) return true
       // Looking for the project takes a moment, and what is chosen then is newer.

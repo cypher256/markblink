@@ -1,5 +1,6 @@
 import { decode } from '../view/decode'
 import { ADDRESS, LABEL, plain, plainAround, unescape } from './plain'
+import { leadsTo, readWikiLink, WIKI } from './wiki'
 import { cut, type Found, type Hit, LINES, matcher } from './search'
 
 /** Links in code, and in comments, are only examples. */
@@ -13,6 +14,7 @@ const DEFINITION = new RegExp(
   'gm',
 )
 const USE = new RegExp(String.raw`(?<!!)${LABEL}(?:\[([^[\]]*)\])?(?![(:[])`, 'g')
+const WIKI_LINK = new RegExp(WIKI, 'g')
 /** Only the beginning. A search for the end, too, would take forever where there is none. */
 const HTML = /<a\s[^<>]*?\bhref\s*=\s*(?:"([^"<>]*)"|'([^'<>]*)'|([^\s"'<>]+))[^<>]*>/gi
 
@@ -22,7 +24,11 @@ const nameOf = (address: string) => address.slice(address.lastIndexOf('/') + 1)
 
 /** A document must have this in it to link there. Most have not, which is quick to see. */
 function traceOf(target: string): RegExp {
-  const parts = decode(nameOf(target)).match(/[a-z0-9]+/gi) ?? ['']
+  const name = decode(nameOf(target))
+  // Other letters may be written in several ways, and a wiki link needs no extension.
+  const parts = name.replace(/\.[^.]*$/, '').match(/[a-z0-9]+/gi) ?? [
+    String.raw`${/[a-z0-9]*$/i.exec(name)![0]}|\[\[`,
+  ]
   return new RegExp(parts.toSorted((a, b) => b.length - a.length)[0]!, 'i')
 }
 
@@ -50,8 +56,18 @@ export function findLinks(href: string, source: string, target: string): Found |
   }
   const names = new Set<string>()
   const keyOf = (label: string) => label.trim().replace(/\s+/g, ' ').toLowerCase()
-  for (const { index, 0: whole, 1: label, 2: inner, 3: bare } of text.matchAll(DEFINITION))
-    if (leads(inner ?? bare!)) names.add(keyOf(labelAt(index + whole.indexOf('['), label!)))
+  const defined = new Set<string>()
+  for (const { index, 0: whole, 1: label, 2: inner, 3: bare } of text.matchAll(DEFINITION)) {
+    const key = keyOf(labelAt(index + whole.indexOf('['), label!))
+    defined.add(key)
+    if (leads(inner ?? bare!)) names.add(key)
+  }
+  for (const { index, 0: whole, 1: written, 2: shown } of text.matchAll(WIKI_LINK)) {
+    const { name: wikiName } = readWikiLink(written!, shown)
+    // Of several documents with one name, each has it in its list.
+    if (wikiName && !defined.has(keyOf(written!)) && leadsTo(wikiName, href, target))
+      links.push({ at: index, label: whole })
+  }
   if (names.size > 0)
     for (const { index, 0: whole, 1: shown, 2: named } of text.matchAll(USE)) {
       const label = labelAt(index, shown!)

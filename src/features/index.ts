@@ -6,6 +6,7 @@ import { diagram } from './diagram/diagram'
 import type { Feature } from './feature'
 import { headingLink } from './heading-link'
 import { math } from './math/math'
+import { wikiLink } from './wiki-link'
 import { zoom } from './zoom'
 
 export const features: Feature[] = [
@@ -13,6 +14,7 @@ export const features: Feature[] = [
   { name: 'emoji', sign: /:[\w+-]+:/, syntax: (md) => md.use(emoji, { shortcuts: {} }) },
   // `==marked==`
   { name: 'mark', syntax: (md) => md.use(mark) },
+  wikiLink,
   headingLink,
   math,
   diagram,
