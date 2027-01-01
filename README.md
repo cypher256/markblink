@@ -42,7 +42,7 @@ To compare the whole document, press one of the two compare buttons at the top. 
 
 ![The old and new versions of a document side by side, with a changed sentence, a redrawn chart, and a changed table row](store/images/en-compare.png)
 
-The lines and dots stay until you press ✓, even if you open another document or close this one and open it again. To clear all the dots at once, press the ✓ above the folder tree. Markblink remembers what you have read until you close the browser. When Markblink itself is updated, it remembers only the documents that are open at that moment. It keeps small copies of the images, and if there are many of them, the oldest copies make room for new ones.
+The lines and dots stay until you press ✓, even if you open another document or close this one and open it again. To clear all the dots at once, press the ✓ above the folder tree. Markblink remembers what you have read until you close the browser. When Markblink itself is updated, it keeps your reading history only for the documents that are open at that moment. The dots beside new documents stay, too. Markblink keeps small copies of the images, and if there are too many, it deletes the oldest ones.
 
 ### Shortcuts
 
@@ -122,7 +122,7 @@ One thing to know: if a document includes images from the web, Chrome loads them
 
 ![The same document in light and in dark colors](store/images/en-4.png)
 
-Find in page, translate, the back button and links to headings work as on any page. You can also print a document, or save it as a single HTML file. Even with a dark theme, it prints on a white background.
+Find in page, translate, the back button and links to headings work as on any page. You can also print a document, or save it as a single HTML file. Whatever the theme, it prints on a white background.
 
 ## Open files with a double-click
 

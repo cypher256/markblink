@@ -2,13 +2,13 @@
 
 ## At a glance
 
-|                  |                                                                                                           |
-| ---------------- | --------------------------------------------------------------------------------------------------------- |
-| Cost and license | Free, MIT. The licenses of all libraries come with the extension in `THIRD_PARTY_LICENSES.txt`            |
-| Sends documents? | Never. There is no server. The [privacy policy](PRIVACY.md) lists everything that is stored               |
-| Remote code      | None. All code is bundled with the extension                                                              |
-| Connections      | The background script can reach only the extension itself and local files. Chrome enforces this           |
-| Tests            | [Tests](tests/browser/privacy.test.ts) run in a real browser on Linux, macOS and Windows for every change |
+|                  |                                                                                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cost and license | Free, MIT. The licenses of all libraries come with the extension in `THIRD_PARTY_LICENSES.txt`                                                                                   |
+| Sends documents? | Never. There is no server. The [privacy policy](PRIVACY.md) lists everything that is stored                                                                                      |
+| Remote code      | None. All code is bundled with the extension                                                                                                                                     |
+| Connections      | The background script can reach only the extension itself and local files. Chrome enforces this                                                                                  |
+| Tests            | [Tests](tests/browser/privacy.test.ts) run in a real browser on Linux and Windows for every change. Every push to `main` is also tested on macOS when GitHub has a Mac available |
 
 ## Permissions, and why
 
