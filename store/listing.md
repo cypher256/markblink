@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-The name is in `static/manifest.json`, and the short description is in `static/_locales`. The description below is in nine more languages in `store/listing/`. Change all of them together.
+The name is in `static/manifest.json`, and the short description is in `static/_locales`. Translations of the description into nine more languages are in `store/listing/`. When you change it, change them too.
 
 Category: Developer Tools. Website: https://github.com/cypher256/markblink. Privacy policy: https://github.com/cypher256/markblink/blob/main/PRIVACY.md
 

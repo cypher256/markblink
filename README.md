@@ -64,9 +64,9 @@ The lines and dots stay until you press ✓, even if you open another document o
 
 - A 100 KB document is readable in about 0.17 seconds, and so is a 1 MB one. That is the time from opening a local file until its first text appears, measured with Chrome 151 on a Mac. Your times will vary with the computer and the document.
 - The text appears first. Colors, math and diagrams follow, starting with what is on your screen.
-- The theme, font and text width that you choose in the settings apply instantly.
+- The theme (light, sepia or one of three dark ones), font and text width that you choose in the settings apply instantly.
 
-![The panel for theme, width and font, open next to a document](store/images/en-3.png)
+![The settings panel for theme, width and font, next to a document in the sepia theme](store/images/en-3.png)
 
 ## Updates when the file changes
 
@@ -119,7 +119,7 @@ One thing to know: if a document includes images from the web, Chrome loads them
 
 ![The same document in light and in dark colors](store/images/en-4.png)
 
-Find in page, translate, the back button and links to headings work as on any page. You can also print a document, or save it as a single HTML file.
+Find in page, translate, the back button and links to headings work as on any page. You can also print a document, or save it as a single HTML file. Even with a dark theme, it prints on a white background.
 
 ## Open files with a double-click
 
@@ -140,7 +140,7 @@ To open a file in your editor instead, right-click the file and choose your edit
 
 **Can I edit documents with it?** No, it is for reading. Write in the editor you already use. When you save, the page updates in about a second.
 
-**Can I change the theme and the font?** Press the gear button in the corner to change the theme, font and width, or to add your own CSS. Your CSS overrides the built-in styles, without `!important`. To make everything larger, use Chrome’s zoom.
+**Can I change the theme and the font?** Press the gear button in the corner to change the theme (light, sepia or one of three dark ones), font and width, or to add your own CSS. The theme can also match that of your system. Your CSS overrides the built-in styles, without `!important`. To make everything larger, use Chrome’s zoom.
 
 **Can my company use it?** Yes, for free. The [enterprise page](SECURITY.md) lists the permissions, why each is needed, and how to deploy Markblink across your organization.
 
