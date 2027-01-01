@@ -184,6 +184,11 @@ for (const [language, name, word, other, edits, reports] of [
   }
   // The results follow the file a moment later.
   await page.waitForTimeout(12_000)
+  // Down and a little up again, because the buttons come back on the way up.
+  for (const by of [245, -80]) {
+    await page.evaluate((by) => scrollBy(0, by), by)
+    await page.waitForTimeout(500)
+  }
   await point()
   await shoot(5)
 
@@ -226,7 +231,7 @@ for (const [language, name, word, other, edits, reports] of [
   await page.waitForTimeout(500)
   await page.screenshot({
     path: `store/images/${language}-compare.png`,
-    clip: { x: 0, y: 0, width: 1280, height: 640 },
+    clip: { x: 0, y: 0, width: 1280, height: 672 },
   })
   await context.close()
 }
