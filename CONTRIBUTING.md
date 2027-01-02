@@ -12,13 +12,14 @@ npx playwright install chromium
 npm run watch
 ```
 
-| Command                | What it does                                                        |
-| ---------------------- | ------------------------------------------------------------------- |
-| `npm run watch`        | Rebuilds whenever a source file changes                             |
-| `npm run check`        | Checks formatting and types, and runs unit tests                    |
-| `npm run test:browser` | Builds, then tests in a real browser                                |
-| `npm run package`      | Builds the package for the Chrome Web Store and prints its checksum |
-| `npm run icons`        | Regenerates the icons from `assets/icon.svg`                        |
+| Command                | What it does                                                          |
+| ---------------------- | --------------------------------------------------------------------- |
+| `npm run watch`        | Rebuilds whenever a source file changes                               |
+| `npm run check`        | Checks formatting and types, and runs unit tests                      |
+| `npm run test:browser` | Builds, then tests in a real browser                                  |
+| `npm run package`      | Builds the package for the Chrome Web Store and prints its checksum   |
+| `npm run demo`         | Builds the [demo](https://cypher256.github.io/markblink/) into `site` |
+| `npm run icons`        | Regenerates the icons from `assets/icon.svg`                          |
 
 ## How the code is organized
 
@@ -34,6 +35,7 @@ src/
   background/  Does what pages may not do themselves
   popup/       The toolbar button
   welcome/     The first page after installation
+demo/          A web page that runs the viewer without the extension
 ```
 
 To add a feature, write a [`Feature`](src/features/feature.ts) and list it in [`features/index.ts`](src/features/index.ts). Large libraries are split into separate [files](src/parts.ts) that load only when a document needs them.

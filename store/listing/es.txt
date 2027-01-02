@@ -1,10 +1,10 @@
 Markblink muestra Markdown en Chrome de forma fácil de leer. Abre un archivo .md, como un README o un plan escrito por una IA, y empieza a leer.
 
+MIRA QUÉ HA CAMBIADO LA IA
+Deja un documento abierto mientras una IA lo reescribe. Más o menos un segundo después de guardarse en tu ordenador, la página se actualiza. Una línea en el margen señala lo nuevo, y puedes verlo junto a lo que había antes. La parte que estás leyendo no se mueve. Markblink sirve solo para leer y funciona con cualquier IA o editor que guarde archivos en tu ordenador.
+
 RÁPIDO
 Ni siquiera un documento muy largo te hace esperar. Tanto con 100 KB como con 1 MB, las primeras líneas aparecen en unos 0,12 segundos (abierto desde el disco, medido con Chrome 151 en un Mac).
-
-SE ACTUALIZA CUANDO CAMBIA EL ARCHIVO
-Markblink sirve para leer. Sigue escribiendo en tu editor de siempre y deja el documento abierto aquí, incluso mientras una IA trabaja en él. Más o menos un segundo después de guardarlo en tu ordenador, la página se actualiza. Una línea en el margen señala lo nuevo, y puedes verlo junto a lo que había antes. La parte que estás leyendo no se mueve.
 
 TODO TU PROYECTO
 La barra lateral muestra los documentos Markdown de tu proyecto. Busca en el texto de todos ellos y ve directamente a la línea que necesitas.

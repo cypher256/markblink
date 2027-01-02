@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Markblink demo: see what the AI changed</title>
+    <meta
+      name="description"
+      content="Try Markblink, a Markdown viewer for Chrome, without installing it. Ask the AI to change a document, and see each change marked."
+    />
+    <meta property="og:title" content="Markblink demo: see what the AI changed" />
+    <meta property="og:image" content="https://cypher256.github.io/markblink/social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://cypher256.github.io/markblink/" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="page.css" />
+    <script src="page.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <p class="name"><img src="icon.svg" width="32" height="32" alt="" />Markblink</p>
+      <a
+        class="install"
+        href="https://chromewebstore.google.com/detail/gedabfjogljejpplkeimpjnlmmdphkil"
+      ></a>
+    </header>
+    <main>
+      <h1></h1>
+      <p class="lead"></p>
+      <div class="desk">
+        <section class="chat" aria-labelledby="chat-title">
+          <h2 id="chat-title"></h2>
+          <ol aria-live="polite"></ol>
+          <button class="send" type="button"></button>
+        </section>
+        <section class="viewer" aria-label="Markblink">
+          <h2><span></span></h2>
+          <iframe title="Markblink"></iframe>
+        </section>
+      </div>
+      <p class="note"></p>
+    </main>
+  </body>
+</html>

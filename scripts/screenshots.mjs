@@ -133,8 +133,6 @@ for (const [language, name, word, other, edits, reports] of [
   const showTab = (number) => page.locator('.sidebar-tabs button').nth(number).click()
 
   await open('light')
-  await shoot(1)
-
   await showTab(1)
   for (const folder of ['guides', 'api'])
     await page.locator('.tree summary', { hasText: folder }).click()
@@ -191,6 +189,12 @@ for (const [language, name, word, other, edits, reports] of [
   }
   await point()
   await shoot(5)
+
+  // The same without the search, for the first picture.
+  await showTab(0)
+  await point()
+  await shoot(1)
+  await showTab(1)
 
   // All marks at once, for the explanation in the README.
   await page.locator('.tree input').fill('')

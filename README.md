@@ -4,7 +4,7 @@
 
 A fast, private Markdown viewer. See what changed, even after AI edits. Your documents stay on your device.
 
-![A plan with a diagram, a task list and a table, next to its table of contents](store/images/en-1.png)
+![A plan with green lines beside the items that changed, and a note with an old number crossed out and the new one underlined](store/images/en-1.png)
 
 Markblink is a free, open source extension that shows Markdown files in Chrome, ready to read. It is for anyone who works with `.md` files: developers reading READMEs, teams sharing documentation, and people reading what an AI has written.
 
@@ -14,9 +14,21 @@ Markblink is a free, open source extension that shows Markdown files in Chrome, 
 2. Press the button on the page that opens, and turn on “Allow access to file URLs”.
 3. Drag a Markdown file into Chrome.
 
-To see it in action, [watch the 23-second video](https://www.youtube.com/watch?v=0V5zJkA15wY).
+To try it before you install it, [open the demo](https://cypher256.github.io/markblink/). Watch an AI rewrite a document, and see a line appear beside each change. There is also [a short video](https://www.youtube.com/watch?v=If00bT7HJ2g).
 
 > This page describes the latest source. Some of it may not be in the version in the store yet. To use it now, [build it from source](#build-it-from-source).
+
+## Read along while an AI writes
+
+While an AI writes a plan or a design in Markdown, keep the document open in Markblink. Each passage it rewrites is marked in the margin, so you can read what has changed instead of reading it all again.
+
+Claude Code, ChatGPT (Codex), Antigravity, GitHub Copilot and Grok Build read the `AGENTS.md` in your project. Add this line to it, and an AI that can run commands on your computer opens each document in Chrome after writing it. If you use `CLAUDE.md` with Claude Code, add it there instead.
+
+```text
+When you finish writing a Markdown file for me to read, open it in Chrome.
+```
+
+Leave it open, and any later changes are marked. Markblink itself contains no AI, and never sends your documents to an AI service.
 
 ## How to use
 
@@ -79,18 +91,6 @@ Leave a document open while an AI or an editor works on it. When the file on you
 
 ![Search results for a project on the left, and changes in the open document on the right, with a note that shows the old text](store/images/en-5.png)
 
-## Read along while an AI writes
-
-While an AI writes a plan or a design in Markdown, keep the document open in Markblink. Each passage it rewrites is marked in the margin, so you can read what has changed instead of reading it all again.
-
-Claude Code, ChatGPT (Codex), Antigravity, GitHub Copilot and Grok Build read the `AGENTS.md` in your project. Add this line to it, and an AI that can run commands on your computer opens each document in Chrome after writing it. If you use `CLAUDE.md` with Claude Code, add it there instead.
-
-```text
-When you finish writing a Markdown file for me to read, open it in Chrome.
-```
-
-Leave it open, and any later changes are marked. Markblink itself contains no AI, and never sends your documents to an AI service.
-
 ## Safe
 
 - **Nothing you open is sent anywhere.** There is no server, no account and no tracking. Markblink’s [content security policy](static/manifest.json) makes Chrome itself block its background script from connecting to the web.
@@ -139,7 +139,7 @@ To open a file in your editor instead, right-click the file and choose your edit
 
 **Does it work with files on GitHub?** GitHub already shows them well. On a page that shows raw text, press the toolbar button to view it as Markdown, either just this once or always on that site.
 
-**Can I edit documents with it?** No, it is for reading. Write in the editor you already use. When you save, the page updates in about a second.
+**Can I edit documents with it?** No, it is for reading. When an AI or your own editor saves the file, the page updates in about a second.
 
 **Can I change the theme and the font?** Press the gear button in the corner to change the theme (light, sepia or one of three dark ones), font and width, or to add your own CSS. The theme can also match that of your system. Your CSS overrides the built-in styles, without `!important`. To make everything larger, use Chrome’s zoom.
 

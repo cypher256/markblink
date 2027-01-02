@@ -15,6 +15,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "package": "npm run build -- --release && node scripts/package.mjs",
+    "demo": "npm run build -- --release && node scripts/demo.mjs",
     "watch": "node scripts/build.mjs --watch",
     "screenshots": "npm run build -- --release && node scripts/screenshots.mjs",
     "icons": "node scripts/icons.mjs",
