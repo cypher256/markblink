@@ -32,6 +32,38 @@ test('finds a change in the second in which the file was read, however late it l
   expect(changed).toHaveBeenCalledExactlyOnceWith('new', saved.toUTCString())
 })
 
+test('waits for the text when the file is empty for a moment, also in the same second', async () => {
+  const saved = new Date(2027, 0, 1, 12)
+  vi.useFakeTimers({ now: saved })
+  let inFile = 'old'
+  vi.stubGlobal('location', { protocol: 'file:' })
+  vi.stubGlobal('document', { hidden: false, characterSet: 'UTF-8', addEventListener: vi.fn() })
+  vi.stubGlobal('window', globalThis)
+  const sendMessage = async ({ request }: { request: string }) =>
+    request === 'read' ? inFile : saved.toUTCString()
+  vi.stubGlobal('chrome', { runtime: { sendMessage } })
+
+  const { watchSource } = await import('../../src/source/source')
+  const changed = vi.fn()
+  const looked = vi.fn()
+  watchSource('old', { shown: async () => {}, changed, looked })
+  await vi.waitFor(() => expect(looked).toHaveBeenCalled())
+
+  // An editor or an AI empties the file before it writes the next text.
+  inFile = ''
+  await vi.advanceTimersToNextTimerAsync()
+  expect(changed).not.toHaveBeenCalled()
+  inFile = 'new'
+  await vi.advanceTimersToNextTimerAsync()
+  expect(changed).toHaveBeenCalledExactlyOnceWith('new', saved.toUTCString())
+
+  // It stays empty.
+  inFile = ''
+  await vi.advanceTimersToNextTimerAsync()
+  await vi.advanceTimersToNextTimerAsync()
+  expect(changed).toHaveBeenLastCalledWith('', saved.toUTCString())
+})
+
 test('reads the file again only when Chrome may have taken its letters for others', async () => {
   const sendMessage = vi.fn(async () => 'from the file')
   vi.stubGlobal('location', { protocol: 'file:' })

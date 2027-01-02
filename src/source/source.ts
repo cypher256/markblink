@@ -43,6 +43,7 @@ export function watchSource(text: string, { shown, changed, looked }: Watcher): 
   let modified: string | null = null
   /** Times have whole seconds, so a file may change again unnoticed soon after it was saved. */
   let wasFresh = false
+  let wasEmpty = false
   let timer = 0
   let isFirst = true
 
@@ -56,8 +57,9 @@ export function watchSource(text: string, { shown, changed, looked }: Watcher): 
       // Not at the next look, which may come much later.
       const isFresh = Date.now() - Date.parse(now) < 3000
       const next = await readFile()
-      // Some editors empty a file before they write it.
-      isWritten = next !== null && (next !== '' || now === modified)
+      // Many programs empty a file before they write it, so it must be empty at two looks.
+      isWritten = next !== null && (next !== '' || text === '' || wasEmpty)
+      wasEmpty = next === ''
       if (next !== null && isWritten) {
         modified = now
         wasFresh = isFresh
