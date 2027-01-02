@@ -2,8 +2,6 @@
 
 # Markdown Viewer - Markblink
 
-**English** · [日本語](README.ja.md)
-
 A fast, private Markdown viewer. See what changed, even after AI edits. Your documents stay on your device.
 
 ![A plan with a diagram, a task list and a table, next to its table of contents](store/images/en-1.png)
