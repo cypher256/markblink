@@ -71,6 +71,50 @@ test('marks what is new when the file changes, and nothing before', async ({
   await expect(gone(page)).toHaveCount(0)
 })
 
+test('marks the headings in the contents whose text has changed', async ({
+  page,
+  context,
+  file,
+}) => {
+  const text = (one: string, two: string, three: string) =>
+    `Above\n\n# Title\n\n## One\n\n${one}\n\n## Two\n\n${two}\n\n### Three\n\n${three}\n\n## Four\n\nEnd\n`
+  const url = await file('a.md', text('First', 'Second\n\nGone', '- a\n- b'))
+  const links = (change: string) => page.locator(`.outline a[data-changed='${change}']`)
+  await page.goto(url)
+  await expect(page.locator('.outline a')).toHaveCount(5)
+  await pause(context)
+  await expect(page.locator('.outline a[data-changed]')).toHaveCount(0)
+
+  await save(url, text('First', 'Second\n\nGone', '- a\n- c'))
+  await expect(links('new')).toHaveText(['Three'])
+  await expect(links('new')).not.toHaveCSS('box-shadow', 'none')
+  await pause(context)
+  // What is gone was at the end of `Two`, and not in `Three`, which comes after it.
+  await save(url, text('First', 'Second', '- a\n- c'))
+  await expect(links('gone')).toHaveText(['Two'])
+  await expect(links('new')).toHaveText(['Three'])
+
+  // They come back with the marks in the text, and go with them.
+  await pause(context)
+  await page.reload()
+  await expect(links('gone')).toHaveText(['Two'])
+  await expect(links('new')).toHaveText(['Three'])
+  await done(page).click()
+  await expect(page.locator('.outline a[data-changed]')).toHaveCount(0)
+
+  // The heading itself, and the text above the first one.
+  await pause(context)
+  const other = text('First', 'Second', '- a\n- c').replace('## Four', '## Four, too')
+  await save(url, other.replace('Above', 'Above all'))
+  await expect(links('new')).toHaveText(['Title', 'Four, too'])
+
+  // Nothing is left below the last one.
+  await done(page).click()
+  await pause(context)
+  await save(url, other.replace('Above', 'Above all').replace('\n\nEnd', ''))
+  await expect(links('gone')).toHaveText(['Four, too'])
+})
+
 test('lights up the count once for each change, and not when the page opens', async ({
   page,
   context,

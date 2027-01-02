@@ -118,6 +118,7 @@ export class DocumentView {
     this.#toolbar.group('changes'),
     (progress, reading) => void request('keepReading', { progress, reading }),
     () => this.#compareAs(undefined),
+    () => this.#sidebar.markOutline(),
   )
 
   constructor({ settings, css }: Saved) {

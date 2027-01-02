@@ -1,3 +1,7 @@
+import { GONE, MARK } from '../changes'
+
+const HEADING = ':is(h1, h2, h3, h4, h5, h6)[id]'
+
 /** The headings of a document, next to the text, with the current one marked. */
 export class Outline {
   readonly element = document.createElement('div')
@@ -24,9 +28,7 @@ export class Outline {
   }
 
   update(): void {
-    this.#headings = [
-      ...this.article.querySelectorAll<HTMLElement>(':is(h1, h2, h3, h4, h5, h6)[id]'),
-    ]
+    this.#headings = [...this.article.querySelectorAll<HTMLElement>(HEADING)]
     const levels = this.#headings.map(({ tagName }) => Number(tagName[1]))
     const top = Math.min(...levels)
     this.#links = this.#headings.map((heading, i) => {
@@ -46,7 +48,24 @@ export class Outline {
     const list = document.createElement('ul')
     for (const link of this.#links) list.appendChild(document.createElement('li')).append(link)
     this.element.replaceChildren(list)
+    this.markChanges()
     this.#markCurrent()
+  }
+
+  /** Marks the headings with a change in the text below them, before the next heading. */
+  markChanges(): void {
+    for (const link of this.#links) delete link.dataset.changed
+    let link = this.#links[0]
+    if (!link) return
+    let next = 0
+    for (const element of this.article.querySelectorAll(`${HEADING}, [${MARK}], [${GONE}]`)) {
+      const gone = element.getAttribute(GONE)
+      // What was above a heading belongs to the one before.
+      if (gone === 'before') link.dataset.changed ??= 'gone'
+      if (element === this.#headings[next]) link = this.#links[next++]!
+      if (gone === 'after') link.dataset.changed ??= 'gone'
+      if (element.hasAttribute(MARK)) link.dataset.changed = 'new'
+    }
   }
 
   #markCurrent(): void {

@@ -990,6 +990,22 @@
 
     & .outline a {
       padding-inline-start: calc(0.6em + var(--depth) * 0.9em);
+
+      /* In the colors of the lines beside the text. */
+      &[data-changed] {
+        --line: var(--tip);
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+        box-shadow: inset 3px 0 var(--line);
+
+        &:dir(rtl) {
+          box-shadow: inset -3px 0 var(--line);
+        }
+      }
+
+      &[data-changed='gone'] {
+        --line: var(--caution);
+      }
     }
   }
 

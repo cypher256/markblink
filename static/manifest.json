@@ -3,7 +3,7 @@
   "name": "Markdown Viewer - Markblink",
   "short_name": "Markblink",
   "description": "__MSG_description__",
-  "version": "2027.102.2154",
+  "version": "2027.102.2221",
   "default_locale": "en",
   "icons": {
     "16": "icons/16.png",

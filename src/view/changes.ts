@@ -85,6 +85,8 @@ export class Changes {
     private readonly keep: (progress: Progress, reading?: Reading) => void,
     /** Hears when nothing is left to compare. */
     private readonly emptied: () => void,
+    /** Hears when other passages are marked. */
+    private readonly marked: () => void,
   ) {
     const label = document.createElement('p')
     label.append(this.#count, this.#times)
@@ -290,6 +292,7 @@ export class Changes {
     }
     this.#observe()
     this.update()
+    this.marked()
   }
 
   /** What the files have now that passages name, where the reader knows another picture. */

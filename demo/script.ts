@@ -32,7 +32,7 @@ interface Script {
 const en: Script = {
   title: 'See what the AI changed',
   lead: 'Ask the AI to edit this plan. Markblink marks every change with a green line.',
-  note: 'The AI is not part of Markblink, and its replies here were written in advance. Markblink itself is really running, with a sample document.',
+  note: 'The AI is not part of Markblink, and its replies here were written in advance. Markblink itself is the real thing, running on a sample document.',
   chat: 'The AI you use',
   app: 'Markdown viewer',
   send: 'Ask',
@@ -82,7 +82,7 @@ graph LR
       answer: 'The shop now opens on 19 May, and the load test is back on the list.',
     },
     {
-      ask: 'Emma will translate the help pages into 12 languages. It takes her 4 days.',
+      ask: 'Emma will translate the help pages into 12 languages. It will take her 4 days.',
       saves: [
         [
           [
@@ -109,7 +109,7 @@ graph LR
 const ja: Script = {
   title: 'AI が変えた所が、線で分かる',
   lead: 'AI に、計画書の修正を頼んでみてください。変わった所に、Markblink が緑の線を付けます。',
-  note: 'AI は Markblink の機能ではなく、ここでの返事はあらかじめ用意したものです。Markblink は、見本の文書を使って実際に動いています。',
+  note: 'AI は Markblink の機能ではありません。ここでの AI の返事は、あらかじめ用意したものです。このデモでは、本物の Markblink が見本の文書を表示しています。',
   chat: 'いつも使っている AI',
   app: 'Markdown ビューア',
   send: '頼む',
@@ -150,13 +150,13 @@ graph LR
 `,
   asks: [
     {
-      ask: '開店を1週間延ばして。テストは、2万人のアクセスでやり直す。',
+      ask: '開店を1週間延ばして。テストは、2万人がアクセスする想定でやり直して。',
       saves: [
         [['**5月12日**', '**5月19日**']],
         [['- [x] 1万人のアクセス', '- [ ] 2万人のアクセス']],
       ],
       place: 'h1',
-      answer: '開店日を5月19日に変え、テストのチェックを外しました。',
+      answer: '開店日を5月19日に変え、テストを「まだ」に戻しました。',
     },
     {
       ask: 'ヘルプの翻訳は、田中さんの担当にして。12か国語で、4日かかる。',

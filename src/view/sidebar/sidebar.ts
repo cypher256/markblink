@@ -110,6 +110,11 @@ export class Sidebar {
     this.#outline.update()
   }
 
+  /** Call this when other passages are marked as changed. */
+  markOutline(): void {
+    this.#outline.markChanges()
+  }
+
   /** Shows the chosen tab. Lists of files are read each time, because they change on their own. */
   show(): void {
     for (const [name, button] of this.#buttons) button.ariaPressed = String(name === this.#tab)
